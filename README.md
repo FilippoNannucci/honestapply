@@ -53,6 +53,19 @@ If your laptop has less than 16 GB of RAM, use a free online tier instead (Groq 
 uv run python -m ipykernel install --user --name honestapply --display-name "Python 3.12 (HonestApply)"
 ```
 
+## Run the eval cases
+
+```bash
+uv run python -m honestapply.run_case E1
+```
+
+Runs one case: prints the trace step by step, compares the result with our labels in `evals/cases.yaml`,
+asks "Apply? (y/n)" and saves the trace in `traces/`. To run every case that has a posting and labels:
+
+```bash
+uv run python -m honestapply.run_case --ready --no-gate
+```
+
 ### Local model: what we learned (18 Nov)
 - Qwen3 "thinks" before answering, which makes a trivial request take 30–70 s. Turn it off in the code with
   `OpenAIChatModelSettings(openai_reasoning_effort="none")`: answers then take about 1 s. Writing `/no_think` in the prompt does not work.

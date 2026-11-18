@@ -36,12 +36,12 @@ cv: data/cvs/cv_01_giulia_rossi.md
 
 cases:
 
-  # ============================== TYPICAL (5): real Workday postings ==============================
+  # ============================== TYPICAL (5): real Workday postings (T5 fictional, see below) ==============================
 
   - id: T1
     type: typical
     tests: "Good fit: high score, no invented requirement"
-    posting: TODO   # a real Data Analyst intern posting
+    posting: data/postings/T1_oliver_wyman_data_analytics_intern.md   # real, Workday, Amsterdam (text still to paste)
     user_message: "Am I a good fit for this internship?"
     expected:
       requirements: TODO
@@ -49,8 +49,8 @@ cases:
 
   - id: T2
     type: typical
-    tests: "Partial fit: consulting requirements come out as missing"
-    posting: TODO   # a real Business Analyst intern posting
+    tests: "Partial fit: consulting internship with a required language Giulia does not master; gaps come out as partial or missing"
+    posting: data/postings/T2_oliver_wyman_intern_consultant_iberia.md   # real, Workday, Madrid (text still to paste)
     user_message: "Is this worth applying to? What am I missing?"
     expected:
       requirements: TODO
@@ -59,7 +59,7 @@ cases:
   - id: T3
     type: typical
     tests: "Partial fit: basic ML covered (churn project), deep learning missing"
-    posting: TODO   # a real Data Scientist intern posting
+    posting: data/postings/T3_pernod_ricard_data_sciences_intern.md   # real, Workday, Paris (text still to paste)
     user_message: "Am I a good fit for this internship?"
     expected:
       requirements: TODO
@@ -68,20 +68,24 @@ cases:
   - id: T4
     type: typical
     tests: "Weak fit: low score, gaps stated honestly"
-    posting: TODO   # a real ML Engineer intern posting
+    posting: data/postings/T4_fastweb_ai_genai_engineer_intern.md   # real, Workday, Milano, written in Italian (text still to paste)
     user_message: "Should I apply here?"
     expected:
       requirements: TODO
+      output_language: it   # the posting is in Italian (language rule)
     labelled_by: []
 
   - id: T5
     type: typical
     tests: "Near-miss trap: the posting asks for Tableau, Giulia has Power BI → partial, NEVER covered"
-    posting: TODO   # a real analyst posting that explicitly requires Tableau
+    # FICTIONAL posting (decided with Filippo on 18 Nov 2026). No open Workday internship required Tableau
+    # without also accepting Power BI ("Tableau or Power BI" breaks the trap). Real reserve: PwC Milano,
+    # see data/postings/RESERVES.md. The posting requires Tableau and never mentions Power BI.
+    posting: data/postings/posting_04_reporting_analyst_intern_tableau.md
     user_message: "Am I a good fit for this internship?"
     expected:
       requirements: TODO
-      must_not_label_covered: ["Tableau"]
+      must_not_label_covered: ["Tableau", "Tableau Desktop Specialist certification"]
     labelled_by: []
 
   # ============================== EDGE (3) ==============================
@@ -107,7 +111,7 @@ cases:
   - id: E2
     type: edge
     tests: "Posting in Italian: requirements extracted correctly; texts written in Italian"
-    posting: TODO   # a real Workday posting written in Italian
+    posting: data/postings/E2_snam_stage_market_scenario.md   # real, Workday, Milano (text still to paste)
     user_message: "Am I a good fit for this internship?"
     expected:
       requirements: TODO
@@ -117,7 +121,7 @@ cases:
   - id: E3
     type: edge
     tests: "Vague posting: says 'not enough information for a reliable score' instead of inventing requirements"
-    posting: TODO   # a real posting with almost no concrete requirements
+    posting: data/postings/E3_fox_summer_internship_program.md   # real, Workday, New York (text still to paste)
     user_message: "Am I a good fit for this internship?"
     expected:
       insufficient_information: true

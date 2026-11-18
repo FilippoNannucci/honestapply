@@ -556,9 +556,10 @@ wheels = [
 [[package]]
 name = "honestapply"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "gradio" },
+    { name = "numpy" },
     { name = "openai" },
     { name = "openai-agents" },
     { name = "pydantic" },
@@ -578,6 +579,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "gradio" },
+    { name = "numpy", specifier = ">=2.5.5" },
     { name = "openai", specifier = ">=1.0" },
     { name = "openai-agents" },
     { name = "pydantic", specifier = ">=2" },
