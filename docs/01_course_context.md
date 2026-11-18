@@ -9,7 +9,7 @@ Sources: `Module 4 - Practice/Project Work guidelines - 13 Nov.pdf`, the three p
 - **Course:** AI Frontiers: Large Language Models (EM84), LUISS.
 - **Prof. Vincenzo Lomonaco** sets the presentation format and the grading.
 - **Prof. Simone Di Somma** runs the labs and the project work, and gives feedback on tools and ideas.
-- **Our team: Group E.** Project: **HonestApply**. Chiara Baldoni, Linus Tristan Eickmeier, Filippo Nannucci, Nurkhanym Ziyabek.
+- **Our team: Group E.** Project: **HonestApply**. Chiara Baldoni, Linus Tristan Eickmeier, Filippo Nannucci (three members since 18 Nov 2026).
 
 | Date | What |
 |---|---|

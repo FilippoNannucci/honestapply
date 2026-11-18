@@ -1,7 +1,7 @@
 # HonestApply
 
 **AI Frontiers: Large Language Models (EM84) · LUISS · Project work · Group E**
-Chiara Baldoni · Linus Tristan Eickmeier · Filippo Nannucci · Nurkhanym Ziyabek
+Chiara Baldoni · Linus Tristan Eickmeier · Filippo Nannucci
 
 An **honest job application agent** for Workday (working name). See the team proposal for the idea.
 **Status: design agreed (17 Nov), nothing built yet.** See the canvas for the decisions.
@@ -13,6 +13,7 @@ An **honest job application agent** for Workday (working name). See the team pro
 | [docs/01_course_context.md](docs/01_course_context.md) | Everything the slides say: deadlines, grading, method, lab lessons, theory to cite |
 | [docs/02_project_canvas.md](docs/02_project_canvas.md) | **Canvas** with the decisions agreed on 17 Nov; [OPEN] items still to decide |
 | [evals/cases.yaml](evals/cases.yaml) | Early draft of the 10 eval cases (5 typical, 3 edge, 2 attacks), to be rewritten by the eval owner |
+| [evals/labelling/](evals/labelling/) | **Labelling the eval cases:** guide + one Excel workbook per team member (FN, CB, LE) |
 | [data/](data/) | A fictional CV and postings (one with a prompt-injection attack). Real CVs go in `data/private/` (git-ignored). |
 
 ## Setup (once per laptop)

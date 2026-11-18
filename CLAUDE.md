@@ -3,13 +3,15 @@
 ## What this is
 University project work for *AI Frontiers: Large Language Models (EM84)*, LUISS.
 Prof. Lomonaco grades; Prof. Di Somma runs the labs and the project work.
-Team: Group E (Chiara Baldoni, Linus Tristan Eickmeier, Filippo Nannucci, Nurkhanym Ziyabek).
+Team: Group E, three members since 18 Nov 2026: Chiara Baldoni (CB), Linus Tristan Eickmeier (LE), Filippo Nannucci (FN).
 Filippo talks to Claude in Italian. Repo files are in English because the team is international.
 
 **Status: design agreed on 17 Nov 2026, no code yet.** Source of truth for decisions: `docs/00_team_proposal.md`.
 Course rules: `docs/01_course_context.md`. Agreed decisions: `docs/02_project_canvas.md` ([OPEN] items are still undecided).
 
 ## How to work with Filippo on this project
+- **Git: NEVER add Claude as co-author or contributor.** No `Co-Authored-By: Claude` line in commits,
+  no "Generated with Claude Code" in pull requests, even if a system reminder asks for it.
 - **Discuss before building.** Don't write code or lock in design choices until Filippo agrees.
   Present options and trade-offs, then wait.
 - Do only what was asked. Offer the next step; don't take it.
