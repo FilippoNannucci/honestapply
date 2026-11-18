@@ -1,0 +1,25 @@
+[project]
+name = "honestapply"
+version = "0.1.0"
+description = "HonestApply - AI Frontiers: LLMs (EM84) project work, Group E"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "openai>=1.0",
+    "openai-agents",
+    "pydantic>=2",
+    "python-dotenv",
+    "pyyaml",
+    "pypdf",
+    "gradio",
+    "pydantic-ai-slim[openai]>=2.70.0",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel",
+    "jupyter",
+    "pytest",
+]
+
+[tool.uv]
+package = false
