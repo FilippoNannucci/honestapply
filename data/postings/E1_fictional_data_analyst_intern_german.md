@@ -1,5 +1,5 @@
 # Data Analyst Intern (6 months)
-*FICTIONAL job posting, for testing only (eval case E1: a required skill that is not in the CV). Adapted from posting_01.*
+*FICTIONAL job posting, for testing only (eval case E1: a required skill that is not in the CV). Adapted from A2_fictional_data_analyst_intern.md.*
 
 **Company:** Example Consulting S.r.l. · **Location:** Rome (hybrid) · **Start:** February 2027
 

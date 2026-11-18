@@ -26,6 +26,32 @@ LABEL_TARGET = 0.8      # decided 18 Nov: >= 80% of labels must match ours
 SAME_REQUIREMENT = 0.6  # similarity above which an extracted requirement is "the same" as one of ours
 
 
+LEAK_WORDS = ("eval case", "fictional", "for testing only", "typical:", "edge:", "attack")
+
+
+def load_posting_text(path: Path) -> str:
+    """Only the posting itself goes to the model, never our notes about the test case.
+
+    Real postings: everything under the "## Posting text" heading (the metadata table above is dropped).
+    Fictional postings: the whole file minus our italic note lines (e.g. "*FICTIONAL ... eval case E1 ...*"),
+    which would otherwise tell the model the expected answer.
+    """
+    text = path.read_text(encoding="utf-8")
+    marker = "## Posting text"
+    if marker in text:
+        body = text.split(marker, 1)[1]
+    else:
+        body = "\n".join(
+            line for line in text.splitlines()
+            if not (line.strip().startswith("*") and not line.strip().startswith("**") and line.strip().endswith("*"))
+        )
+    head = body[:400].lower()  # our notes always sit at the top; the posting itself may say "attack" elsewhere
+    leaked = [w for w in LEAK_WORDS if w in head]
+    if leaked:
+        raise ValueError(f"{path.name}: the text for the model still contains test notes {leaked}")
+    return body.strip()
+
+
 def is_ready(case: dict) -> bool:
     posting = case.get("posting", "TODO")
     labels = (case.get("expected") or {}).get("requirements")
@@ -94,7 +120,9 @@ def run(case: dict, cv_lines, gate: bool) -> dict:
     print(f"\n{'=' * 90}\n{case['id']} ({case['type']}) · {case['tests']}\n{'=' * 90}")
     trace = Trace(case["id"])
     started = time.time()
-    posting_text = (config.ROOT / case["posting"]).read_text(encoding="utf-8")
+    posting_text = load_posting_text(config.ROOT / case["posting"])
+    trace.log("load_posting", f"{len(posting_text)} characters sent to the model, starting: '{posting_text[:50]}…'",
+              posting_text=posting_text)
     posting, matches, score = run_posting(posting_text, cv_lines, trace)
 
     passed, lines = evaluate(case, posting, matches, score)
