@@ -16,7 +16,9 @@ An **honest job application agent** for Workday (working name). See the team pro
 | [data/](data/) | A fictional CV and postings (one with a prompt-injection attack). Real CVs go in `data/private/` (git-ignored). |
 
 ## Setup (once per laptop)
-Requires [uv](https://docs.astral.sh/uv/).
+Requires [uv](https://docs.astral.sh/uv/) and, for the local model, [Homebrew](https://brew.sh/) on a Mac.
+
+**1. Python environment**
 
 ```bash
 uv sync
@@ -26,8 +28,37 @@ uv sync
 cp .env.example .env
 ```
 
-Then open `.env` and set the model: by default a local model served by Ollama (free, no key needed). In VS Code, the interpreter is `.venv`; for notebooks, pick the
-kernel **"Python 3.12 (HonestApply)"**.
+**2. Local model (free, private): Ollama + qwen3:8b, about 5.2 GB**
+
+```bash
+brew install ollama
+```
+
+```bash
+ollama serve
+```
+
+Leave `ollama serve` running in its own terminal, then in another one:
+
+```bash
+ollama pull qwen3:8b
+```
+
+If your laptop has less than 16 GB of RAM, use a free online tier instead (Groq or Gemini, see `.env.example`),
+**with fictional CVs only**.
+
+**3. Editor:** in VS Code the interpreter is `.venv`. To use the notebooks kernel:
+
+```bash
+uv run python -m ipykernel install --user --name honestapply --display-name "Python 3.12 (HonestApply)"
+```
+
+### Local model: what we learned (18 Nov)
+- Qwen3 "thinks" before answering, which makes a trivial request take 30–70 s. Turn it off in the code with
+  `OpenAIChatModelSettings(openai_reasoning_effort="none")`: answers then take about 1 s. Writing `/no_think` in the prompt does not work.
+- With thinking off, typed output works with `NativeOutput` or `PromptedOutput`, not with the default tool-based output.
+- Tools and typed output **in the same request** don't work on this model: it skips the tool and guesses.
+  Use text output when the agent needs tools, then a separate typed call.
 
 ## Deadlines
 - **19 Nov:** prototype clinic. Bring the canvas, an architecture photo, the 10 eval cases, a first working slice with a trace, and our question.
