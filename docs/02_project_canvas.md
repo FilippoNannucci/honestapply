@@ -210,7 +210,7 @@ and a head-to-head comparison with Simplify on the same test cases.
 ## Questions for the 19 Nov clinic
 
 **Our blocker (the question we ask Simone):** on qwen3:8b via Ollama, a tool call and typed (Pydantic) output
-don't work in the same request: the model skips the tool and guesses. With thinking on it is about 40x slower.
+don't work in the same request: the model skips the tool and guesses. We measured thinking on the judge (19 Nov, E1 A1 A2): about 5x slower per case and no more accurate (19/20 vs 20/20 labels).
 So the code calls the tool and the model only fills a schema, with thinking off (today's slice). The Application
 Questions agent needs the model to choose its own tools: is it fine to keep this split (a tool loop with text output,
 then a separate typed call), or should that step use a bigger free-tier model with fictional CVs? Would a weaker
