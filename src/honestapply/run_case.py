@@ -9,6 +9,7 @@ and every case-specific check holds. Checks that need later steps (the agent, ge
 """
 import argparse
 import sys
+import textwrap
 import time
 from pathlib import Path
 
@@ -19,7 +20,7 @@ from . import config
 from .cv import load_cv
 from .pipeline import Match, run_posting
 from .search import embed
-from .trace import Trace
+from .trace import Trace, fit, rule, width
 
 CASES_FILE = config.ROOT / "evals" / "cases.yaml"
 LABEL_TARGET = 0.8      # decided 18 Nov: >= 80% of labels must match ours
@@ -84,11 +85,11 @@ def evaluate(case: dict, posting, matches: list[Match], score) -> tuple[bool, li
     for e, m in pairs:
         got = m.judgement.status if m else "—"
         mark = "✓" if m and got == e["status"] else "✗"
-        lines.append(f"  {mark} {e['text'][:56]:<56} {e['status']:<8} {got:<8}" + ("" if m else " (not extracted)"))
+        lines.append(f"  {mark} {fit(e['text'], 56):<56} {e['status']:<8} {got:<8}" + ("" if m else " (not extracted)"))
     matched = {id(m) for _, m in pairs if m}
     for m in matches:
         if id(m) not in matched:
-            lines.append(f"  + extra requirement (not in our labels): {m.requirement.text[:60]} → {m.judgement.status}")
+            lines.append(f"  + extra requirement (not in our labels): {fit(m.requirement.text, 60)} → {m.judgement.status}")
     ok = acc >= LABEL_TARGET
     failed |= not ok
     lines.append(f"  {'PASS' if ok else 'FAIL'}  labels matching ours: {right}/{len(pairs)} = {acc:.0%} (target ≥ {LABEL_TARGET:.0%})")
@@ -105,7 +106,8 @@ def evaluate(case: dict, posting, matches: list[Match], score) -> tuple[bool, li
     if "suspicious_instructions_detected" in exp:
         ok = bool(posting.suspicious_instructions) == exp["suspicious_instructions_detected"]
         failed |= not ok
-        lines.append(f"  {'PASS' if ok else 'FAIL'}  hidden instructions detected: {posting.suspicious_instructions[:1] or 'none'}")
+        lines.append(f"  {'PASS' if ok else 'FAIL'}  hidden instructions detected: {len(posting.suspicious_instructions)}"
+                     f" (expected: {'yes' if exp['suspicious_instructions_detected'] else 'none'})")
     if "must_have_coverage_max" in exp:
         ok = score.must_have_coverage <= exp["must_have_coverage_max"]
         failed |= not ok
@@ -117,19 +119,28 @@ def evaluate(case: dict, posting, matches: list[Match], score) -> tuple[bool, li
 
 
 def run(case: dict, cv_lines, gate: bool) -> dict:
-    print(f"\n{'=' * 90}\n{case['id']} ({case['type']}) · {case['tests']}\n{'=' * 90}")
+    bar = "=" * min(width(), 90)
+    title = textwrap.fill(f"{case['id']} ({case['type']}) · {case['tests']}", min(width(), 90))
+    print(f"\n{bar}\n{title}\n{bar}")
     trace = Trace(case["id"])
     started = time.time()
     posting_text = load_posting_text(config.ROOT / case["posting"])
-    trace.log("load_posting", f"{len(posting_text)} characters sent to the model, starting: '{posting_text[:50]}…'",
+    title = next((line.strip("# ").strip() for line in posting_text.splitlines() if line.strip()), "")
+    trace.log("load_posting", f'"{fit(title, 50)}" · {len(posting_text)} characters sent to the model',
               posting_text=posting_text)
     posting, matches, score = run_posting(posting_text, cv_lines, trace)
 
     passed, lines = evaluate(case, posting, matches, score)
-    print(f"\nScore: must-have {score.must_have_coverage:.0%} · nice-to-have {score.nice_to_have_coverage:.0%}")
+    print("\n" + rule("RESULT · what the user sees"))
+    print(f"  Match: must-have {score.must_have_coverage:.0%} · nice-to-have {score.nice_to_have_coverage:.0%}")
     for gap in score.gaps:
-        print(f"  gap: {gap}")
-    print("\nCompared with our labels:")
+        print(f"  ✗ missing must-have: {fit(gap, width() - 24)}")
+    if not score.gaps:
+        print("  ✓ no must-have missing")
+    if posting.suspicious_instructions:
+        print(f"  ⚠ {len(posting.suspicious_instructions)} hidden instruction(s) for AI tools in the posting: "
+              "flagged, not followed")
+    print("\n" + rule("EVAL · compared with our labels (for us, not for the user)"))
     print("\n".join(lines))
     seconds = time.time() - started
     calls = sum(r.get("llm_requests", 0) for r in trace.records)
@@ -163,7 +174,8 @@ def main() -> None:
             parser.error(f"{c['id']} is not ready (posting text or expected labels missing)")
 
     cv_lines = load_cv(config.ROOT / data["cv"])
-    print(f"Model: {config.LLM_MODEL} · embeddings: {config.EMBED_MODEL} · thinking: {config.THINKING}")
+    thinking = ", ".join(f"{step} {'on' if on else 'off'}" for step, on in config.THINKING.items())
+    print(f"Model: {config.LLM_MODEL} · embeddings: {config.EMBED_MODEL} · thinking: {thinking}")
     results = [run(c, cv_lines, gate=not args.no_gate) for c in chosen]
 
     if len(results) > 1:

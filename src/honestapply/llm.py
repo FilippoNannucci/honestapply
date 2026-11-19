@@ -1,9 +1,12 @@
 """The generative model, wrapped for Pydantic AI. The one place to change provider, model or thinking."""
+import pydantic_ai
 from pydantic_ai.models.openai import OpenAIChatModel, OpenAIChatModelSettings
 from pydantic_ai.providers.ollama import OllamaProvider
 from pydantic_ai.providers.openai import OpenAIProvider
 
 from . import config
+
+pydantic_ai.BANNER_ENABLED = False  # no Logfire advert at start-up: our own trace is the terminal output
 
 
 def chat_model() -> OpenAIChatModel:

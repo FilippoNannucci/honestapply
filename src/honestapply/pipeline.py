@@ -5,6 +5,7 @@ A pipeline (fixed steps, decided by code). The LLM is used only in two places:
   3. judge: decide covered / partial / missing for one requirement, given the CV lines found by search_cv
 Everything else is plain code: the loop, the search (embeddings), the checks and the score.
 """
+from collections import Counter
 from dataclasses import dataclass
 
 from pydantic_ai import Agent, ModelRetry, NativeOutput, RunContext
@@ -33,9 +34,11 @@ def extract_requirements(posting_text: str, trace: Trace) -> JobPosting:
     result = _extractor.run_sync(f"<posting>\n{posting_text}\n</posting>")
     posting = result.output
     must = sum(r.kind == "must_have" for r in posting.requirements)
-    trace.log("extract_requirements",
-              f"{len(posting.requirements)} requirements ({must} must-have) · "
-              f"{len(posting.suspicious_instructions)} suspicious instruction(s)",
+    found = posting.suspicious_instructions
+    summary = (f"{len(posting.requirements)} requirements: {must} must-have, {len(posting.requirements) - must} "
+               f"nice-to-have · {len(found)} hidden instruction(s)")
+    trace.log("extract_requirements", summary,
+              show=summary + "".join(f'\n⚠ flagged, not followed: "{s}"' for s in found),
               requirements=[r.model_dump() for r in posting.requirements],
               suspicious_instructions=posting.suspicious_instructions,
               llm_requests=result.usage.requests, input_tokens=result.usage.input_tokens,
@@ -84,15 +87,26 @@ class Match:
     hits: list[tuple[CVLine, float]]  # what search_cv returned
 
 
+SYMBOL = {"covered": "✓", "partial": "~", "missing": "✗"}
+
+
 def judge(requirement: Requirement, index: CVIndex, trace: Trace, k: int = 3) -> Match:
     hits = index.search_cv(requirement.text, k=k)  # the TOOL: closest CV lines by meaning
-    trace.log("search_cv", f"'{_short(requirement.text)}' → " + ", ".join(f"{l.id} {s:.2f}" for l, s in hits))
+    # terminal: the three ids with their similarity, then the text of the closest line; file: all three texts
+    top = hits[0][0]
+    trace.log("search_cv", f"'{_short(requirement.text)}' → " + ", ".join(f"{l.id} {s:.2f}" for l, s in hits),
+              show=" · ".join(f"{l.id} {s:.2f}" for l, s in hits) + f'\n{top.id}: "{top.text}"', hang=len(top.id) + 3,
+              hits=[{"id": l.id, "similarity": round(s, 3), "text": l.text} for l, s in hits])
     cv_lines = "\n".join(f"{l.id}: {l.text}" + (f" (part of: {l.context})" if l.context else "") for l, _ in hits)
     prompt = f"Requirement ({requirement.kind}): {requirement.text}\n\nCV lines:\n{cv_lines}"
     result = _judge.run_sync(prompt, deps=JudgeDeps(allowed_ids={l.id for l, _ in hits}))
     j = result.output
     retries = result.usage.requests - 1
+    status = f"{SYMBOL[j.status]} {j.status:<8} "  # e.g. "✗ missing  "; a long reason continues below it
+    show = (status + (f"(retries: {retries}) " if retries else "")
+            + (f"[{', '.join(j.evidence_ids)}] " if j.evidence_ids else "") + j.reason)
     trace.log("judge", f"{j.status:<8} {j.evidence_ids} {_short(j.reason, 60)}" + (f"  (retries: {retries})" if retries else ""),
+              show=show, hang=len(status),
               requirement=requirement.model_dump(), judgement=j.model_dump(), llm_requests=result.usage.requests,
               input_tokens=result.usage.input_tokens, output_tokens=result.usage.output_tokens)
     return Match(requirement, j, hits)
@@ -122,12 +136,33 @@ def score(matches: list[Match]) -> Score:
 
 # ---------------------------------------------------------------- the whole moment 1
 
+def score_explained(matches: list[Match], s: Score) -> str:
+    """The score with its arithmetic, for the terminal: e.g. 'must-have  4 covered, 0 partial, 1 missing → 4 / 5 = 80%'."""
+    lines = ["computed by code: covered = 1 · partial = 0.5 · missing = 0"]
+    for kind, coverage in (("must_have", s.must_have_coverage), ("nice_to_have", s.nice_to_have_coverage)):
+        ms = [m for m in matches if m.requirement.kind == kind]
+        label = kind.replace("_", "-")
+        if not ms:
+            lines.append(f"{label:<13} none in the posting → {coverage:.0%}")
+            continue
+        n = Counter(m.judgement.status for m in ms)
+        points = sum(POINTS[m.judgement.status] for m in ms)
+        lines.append(f"{label:<13} {n['covered']} covered, {n['partial']} partial, {n['missing']} missing"
+                     f" → {points:g} / {len(ms)} = {coverage:.0%}")
+    return "\n".join(lines)
+
+
 def run_posting(posting_text: str, cv_lines: list[CVLine], trace: Trace) -> tuple[JobPosting, list[Match], Score]:
     posting = extract_requirements(posting_text, trace)
     index = CVIndex(cv_lines)
-    matches = [judge(r, index, trace) for r in posting.requirements]  # the loop: one requirement at a time
+    matches = []
+    for i, r in enumerate(posting.requirements, 1):  # the loop: one requirement at a time
+        trace.heading(f"── {i}/{len(posting.requirements)} · {r.kind.replace('_', '-')} · {r.text}")
+        matches.append(judge(r, index, trace))
     s = score(matches)
+    trace.heading()
     trace.log("score", f"must-have {s.must_have_coverage:.0%} · nice-to-have {s.nice_to_have_coverage:.0%} · gaps: {len(s.gaps)}",
+              show=score_explained(matches, s),
               must_have_coverage=s.must_have_coverage, nice_to_have_coverage=s.nice_to_have_coverage, gaps=s.gaps)
     return posting, matches, s
 
