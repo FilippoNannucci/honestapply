@@ -210,10 +210,12 @@ and a head-to-head comparison with Simplify on the same test cases.
 ## Questions for the 19 Nov clinic
 
 **Our blocker (the question we ask Simone):** on qwen3:8b via Ollama, a tool call and typed (Pydantic) output
-don't work in the same request: the model skips the tool and guesses. We measured thinking on the judge (19 Nov, E1 A1 A2): about 5x slower per case and no more accurate (19/20 vs 20/20 labels).
-So the code calls the tool and the model only fills a schema, with thinking off (today's slice). The Application
-Questions agent needs the model to choose its own tools: is it fine to keep this split (a tool loop with text output,
-then a separate typed call), or should that step use a bigger free-tier model with fictional CVs? Would a weaker
-local model count against us?
+don't work in the same request. Measured on 19 Nov (`experiments/tool_and_schema.py`, the 20 labelled requirements
+of E1 A1 A2, one run): with the schema imposed or described, the model never called search_cv, got 8/20 and 6/20
+right and invented CV line ids. Two steps work: a tool loop with plain-text notes, then a separate typed call that
+copies them: tool used 20/20, correct 20/20, every cited line real, about twice the time (4.7 s vs 2.2 s per
+requirement, 3 LLM calls). Thinking on the judge: about 5x slower per case, no more accurate (19/20 vs 20/20).
+Question: is the two-step design acceptable for the Application Questions agent, or do you expect native tool
+calling with a bigger model? Does a small local model count against us?
 
 If there is time: scope (which part would you cut first?). Full list: `docs/03_questions_for_professors.md`.

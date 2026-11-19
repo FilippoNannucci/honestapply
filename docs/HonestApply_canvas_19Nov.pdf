@@ -1188,7 +1188,7 @@ endobj
 /AP <<
 /N 68 0 R
 >>
-/Contents (Prompt injection\072 the posting is data\054 outputs follow schemas\054 code computes the score \050case A1\051\056\012\012Invented content\072 every claim cites a CV line\054 checked by NLI and code\073 gaps are flagged\054 never filled\056\012\012Irreversible actions\072 it stops at Review\056 Sensitive fields\072 blocklist in code\056 Privacy\072 real CVs only on local models\056\012\012Test notes leaking into the prompt\072 found in our traces and fixed\056 Fragile Workday pages\072 values to copy by hand\056\012\012Blocker \050our question\051\072 on qwen3\0728b\054 tools and typed output fail in one request\073 thinking made our judge \1765x slower\054 no more accurate \05019\05720 vs 20\05720\051\056 We split them\056 OK for the agent step\054 or a bigger free model\077)
+/Contents (Prompt injection\072 the posting is data\054 outputs follow schemas\054 code computes the score \050case A1\051\056\012\012Invented content\072 every claim cites a CV line\054 checked by NLI and code\073 gaps are flagged\054 never filled\056\012\012Irreversible actions\072 it stops at Review\056 Sensitive fields\072 blocklist in code\056 Privacy\072 real CVs only on local models\056\012\012Test notes leaking into the prompt\072 found in our traces and fixed\056 Fragile Workday pages\072 values to copy by hand\056\012\012Blocker \050our question\051\072 tool \053 typed output in one call\072 qwen3\0728b skips the tool \0500\05720\054 invents CV ids\051\056 Two steps \050search \053 notes\054 then the form\051\072 20\05720\054 \1762x time\056 Thinking\072 \1765x slower\054 no gain\056 OK for the agent\054 or a bigger model\077)
 /T (Linus Eickmeier)
 >>
 endobj
@@ -1314,7 +1314,7 @@ endobj
 /Font 40 0 R
 /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >>
-/Length 1155
+/Length 1176
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -1328,10 +1328,10 @@ BT 1 0 0 1 3 82.532 Tm (Irreversible actions: it stops at Review. Sensitive fiel
 BT 1 0 0 1 3 72.652 Tm (blocklist in code. Privacy: real CVs only on local models.) Tj T* ET
 BT 1 0 0 1 3 57.338 Tm (Test notes leaking into the prompt: found in our traces and) Tj T* ET
 BT 1 0 0 1 3 47.458 Tm (fixed. Fragile Workday pages: values to copy by hand.) Tj T* ET
-BT 1 0 0 1 3 32.144 Tm (Blocker \(our question\): on qwen3:8b, tools and typed output) Tj T* ET
-BT 1 0 0 1 3 22.264 Tm (fail in one request; thinking made our judge ~5x slower, no) Tj T* ET
-BT 1 0 0 1 3 12.384 Tm (more accurate \(19/20 vs 20/20\). We split them. OK for the) Tj T* ET
-BT 1 0 0 1 3 2.504 Tm (agent step, or a bigger free model?) Tj T* ET
+BT 1 0 0 1 3 32.144 Tm (Blocker \(our question\): tool + typed output in one call:) Tj T* ET
+BT 1 0 0 1 3 22.264 Tm (qwen3:8b skips the tool \(0/20, invents CV ids\). Two steps) Tj T* ET
+BT 1 0 0 1 3 12.384 Tm (\(search + notes, then the form\): 20/20, ~2x time. Thinking:) Tj T* ET
+BT 1 0 0 1 3 2.504 Tm (~5x slower, no gain. OK for the agent, or a bigger model?) Tj T* ET
 
 endstream
 endobj
@@ -1647,32 +1647,32 @@ xref
 0000129845 00000 n 
 0000141362 00000 n 
 0000142627 00000 n 
-0000149522 00000 n 
-0000150636 00000 n 
-0000150736 00000 n 
-0000150773 00000 n 
-0000151988 00000 n 
-0000152624 00000 n 
-0000152876 00000 n 
-0000162757 00000 n 
-0000164101 00000 n 
-0000170515 00000 n 
-0000171515 00000 n 
-0000171615 00000 n 
-0000171652 00000 n 
-0000172867 00000 n 
-0000173491 00000 n 
-0000173743 00000 n 
-0000183076 00000 n 
-0000184197 00000 n 
-0000184230 00000 n 
-0000184338 00000 n 
-0000184382 00000 n 
-0000184490 00000 n 
-0000184603 00000 n 
-0000186540 00000 n 
-0000186562 00000 n 
-0000186596 00000 n 
+0000149571 00000 n 
+0000150685 00000 n 
+0000150785 00000 n 
+0000150822 00000 n 
+0000152037 00000 n 
+0000152673 00000 n 
+0000152925 00000 n 
+0000162806 00000 n 
+0000164171 00000 n 
+0000170585 00000 n 
+0000171585 00000 n 
+0000171685 00000 n 
+0000171722 00000 n 
+0000172937 00000 n 
+0000173561 00000 n 
+0000173813 00000 n 
+0000183146 00000 n 
+0000184267 00000 n 
+0000184300 00000 n 
+0000184408 00000 n 
+0000184452 00000 n 
+0000184560 00000 n 
+0000184673 00000 n 
+0000186610 00000 n 
+0000186632 00000 n 
+0000186666 00000 n 
 trailer
 <<
 /Size 87
@@ -1681,5 +1681,5 @@ trailer
 /ID [ <> <15905bf7a3bfc3d33d0c58c3ed9ad01c> ]
 >>
 startxref
-186761
+186831
 %%EOF
