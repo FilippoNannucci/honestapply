@@ -87,7 +87,7 @@ questions honestly, and fixing autofill errors.
 |---|---|---|---|
 | 1 | `parse_cv` | Splits the CV into numbered facts that everything else cites | LLM (structured output) |
 | 2 | `extract_requirements` | Reads the posting into must-haves and nice-to-haves; flags hidden instructions | LLM; the posting is untrusted data |
-| 3 | `match_and_score` | Embeddings retrieve the closest CV lines → NLI verifies → score per requirement | encoders + **code computes the score** |
+| 3 | `match_and_score` | Embeddings (bge-m3, `search_cv`) retrieve the closest CV lines → an LLM judge decides covered / partial / missing, citing line ids that code checks → score per requirement (built in the first slice, 18 Nov) | encoder + LLM; **code computes the score** |
 | 4 | `map_form_fields` | A value for each field, fixing Workday's autofill errors. **CV tailoring (proposed, to confirm with Simone):** descriptive fields such as *Role Description* are reworded to highlight what the posting asks for, using only facts from the original CV; every line passes tool 5 | **rules first**, LLM only when needed; code validates dates, options and blocked fields |
 | 5 | `faithfulness_check` | Every generated sentence is checked against the CV line it cites | NLI + code |
 | + | `ask_user` | Asks the user instead of guessing (e.g. work authorization, salary) | agent proposes, user answers |
@@ -108,11 +108,11 @@ those steps *are* known. We prove this with the eval (below).
 |---|---|
 | Generative LLM (decoder, GPT-type) | **No OpenAI models for now.** First **local models via Ollama** (7–8B, fits our 16 GB Mac), then **free tiers** (Groq, Gemini Flash-Lite) if needed. The code is **provider-agnostic**: it uses the common chat format that Ollama, Groq and Gemini all accept, so switching model means changing `.env`. **Final model chosen with numbers.** No paid model planned |
 | Embeddings + NLI (encoder, BERT-type) | **Local and free** (e.g. sentence-transformers + an NLI cross-encoder) |
-| Agent framework | **Proposed: Pydantic AI with a free model** (provider-agnostic, works directly with Ollama, Groq and Gemini). Alternative: OpenAI Agents SDK (used in Lab 3; works with free models too, but its tracing goes to OpenAI by default). Both are free libraries; only paid models cost money. [OPEN: confirm with the team, discuss with Simone on 19 Nov] |
+| Agent framework | **Decided on 19 Nov: Pydantic AI with a free model** (provider-agnostic, works directly with Ollama, Groq and Gemini; typed output with validators that send errors back to the model; already used in the first slice). Alternative considered: OpenAI Agents SDK (used in Lab 3; works with free models too, but its tracing goes to OpenAI by default). Both are free libraries; only paid models cost money. Switching framework would not fix the qwen3:8b limit on tools + typed output in one request: that comes from the model |
 | Backend | Python |
 | Extension | Chrome Manifest V3, JavaScript. Base goal: read the page and fill **text fields**. Stretch: dropdowns and dates. Fallback: the approval screen shows values to copy by hand |
 | Interface | Approval screen (score, gaps, values with sources) |
-| Data | 10 real public postings · 1–2 real forms walked through (stop before Submit) · **local mock Workday page** for the eval and demo · fictional CVs (real CVs only locally) |
+| Data | 10 postings (6 real public ones, 4 fictional) · 1–2 real forms walked through (stop before Submit) · **local mock Workday page** for the eval and demo · fictional CVs (real CVs only locally) |
 | Quality | A trace for every model call, the 10-case eval, cost logged per application |
 
 **Roles:** [OPEN]. Filippo has offered to take the Chrome extension.
@@ -185,7 +185,7 @@ Full list with expected results: `evals/cases.yaml`. Written **before** tuning a
 | Concept | Lecture / lab | Where |
 |---|---|---|
 | Embeddings, RAG | L4, L9 | `match_and_score` |
-| BERT / NLI (encoders) | L5 | `match_and_score`, `faithfulness_check` |
+| BERT / NLI (encoders) | L5 | `match_and_score` (bge-m3 embeddings), `faithfulness_check` (NLI) |
 | GPT, generation (decoders) | L6 | answers, letter |
 | Tools, agents, frameworks | L11, Labs 2–3 | Application Questions agent, agent framework |
 | Extraction / generation / interaction | L14 | the whole flow |
@@ -209,5 +209,11 @@ and a head-to-head comparison with Simplify on the same test cases.
 
 ## Questions for the 19 Nov clinic
 
-Full list: `docs/03_questions_for_professors.md`. Priority: scope, CV tailoring inside the form,
-mock page + recorded run, Pydantic AI with a free model.
+**Our blocker (the question we ask Simone):** on qwen3:8b via Ollama, a tool call and typed (Pydantic) output
+don't work in the same request: the model skips the tool and guesses. With thinking on it is about 40x slower.
+So the code calls the tool and the model only fills a schema, with thinking off (today's slice). The Application
+Questions agent needs the model to choose its own tools: is it fine to keep this split (a tool loop with text output,
+then a separate typed call), or should that step use a bigger free-tier model with fictional CVs? Would a weaker
+local model count against us?
+
+If there is time: scope (which part would you cut first?). Full list: `docs/03_questions_for_professors.md`.

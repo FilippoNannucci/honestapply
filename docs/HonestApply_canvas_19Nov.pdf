@@ -72,7 +72,7 @@ endobj
 /Rect [ 45 262 196 466 ]
 /M (D\07220261118151526Z00\04700\047)
 /AP <<
-/N 99 0 R
+/N 13 0 R
 >>
 /Contents (User\072 a Master\047s student applying to data and analytics internships at large companies that use Workday\056 That\047s us\056\012\012Pain\072 the same Workday form for every company\073 autofill gets dates\054 roles and degrees wrong\073 AI tools can invent things \050one answered \042yes\042 to \042enterprise HRIS experience\077\042\051\056\012\012Evidence \050survey\054 8 answers\054 19 Nov\051\072 5\0578 sent 16\053 applications this season\073 7 of the 7 who used the CV autofill found wrong fields \0504 often\051\073 4\0578 saw an AI write something untrue or exaggerated\056\012\012Value\072 less repetition\054 fewer autofill errors\054 no invented claims\054 and you know your fit before you start\056)
 /T (Linus Eickmeier)
@@ -221,7 +221,7 @@ endobj
 /Font 14 0 R
 /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >>
-/Length 1232
+/Length 1244
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -235,11 +235,11 @@ BT 1 0 0 1 3 149.966 Tm (company; autofill gets dates, roles and) Tj T* ET
 BT 1 0 0 1 3 140.086 Tm (degrees wrong; AI tools can invent things) Tj T* ET
 BT 1 0 0 1 3 130.206 Tm (\(one answered "yes" to "enterprise HRIS) Tj T* ET
 BT 1 0 0 1 3 120.326 Tm (experience?"\).) Tj T* ET
-BT 1 0 0 1 3 105.012 Tm (Evidence \(survey, 6 answers, 18 Nov\): 5/6) Tj T* ET
-BT 1 0 0 1 3 95.132 Tm (sent 16+ applications this season; 5 of the) Tj T* ET
-BT 1 0 0 1 3 85.252 Tm (5 who used the CV autofill found wrong) Tj T* ET
-BT 1 0 0 1 3 75.372 Tm (fields; 3/6 saw an AI write something) Tj T* ET
-BT 1 0 0 1 3 65.492 Tm (untrue or exaggerated.) Tj T* ET
+BT 1 0 0 1 3 105.012 Tm (Evidence \(survey, 8 answers, 19 Nov\): 5/8) Tj T* ET
+BT 1 0 0 1 3 95.132 Tm (sent 16+ applications this season; 7 of the) Tj T* ET
+BT 1 0 0 1 3 85.252 Tm (7 who used the CV autofill found wrong) Tj T* ET
+BT 1 0 0 1 3 75.372 Tm (fields \(4 often\); 4/8 saw an AI write) Tj T* ET
+BT 1 0 0 1 3 65.492 Tm (something untrue or exaggerated.) Tj T* ET
 BT 1 0 0 1 3 50.178 Tm (Value: less repetition, fewer autofill errors,) Tj T* ET
 BT 1 0 0 1 3 40.298 Tm (no invented claims, and you know your fit) Tj T* ET
 BT 1 0 0 1 3 30.418 Tm (before you start.) Tj T* ET
@@ -583,7 +583,7 @@ endobj
 /AP <<
 /N 39 0 R
 >>
-/Contents (Level 3\054 used only where it\047s needed\056 The known steps run as a pipeline\072 parse\137cv\054 extract\137requirements\054 match\137and\137score\054 map\137form\137fields\056\012\012Application Questions differ per company\054 so an agent handles them\072 for each one it answers from the CV\054 asks the user or flags a gap\056 faithfulness\137check \050NLI\051 tests every sentence\073 a failed one is rewritten up to twice\054 then the user is asked\056\012\012Human gates\072 apply or not\054 the approval screen\054 Submit\056 The score\054 dates and blocked fields are plain code\056\012\012Sketch\072 docs\057architecture\057architecture\137v3\056png)
+/Contents (Level 3 only where needed\056 The known steps are a pipeline\072 parse\137cv\054 extract\137requirements\054 match\137and\137score\054 map\137form\137fields\056\012\012Match\072 bge\055m3 finds the closest CV lines\054 an LLM judge says covered \057 partial \057 missing citing them\054 code computes the score\056\012\012Application Questions differ per company\054 so an agent answers each from the CV\054 asks the user or flags a gap\056 faithfulness\137check \050NLI\051 tests every sentence\073 a failed one is rewritten up to twice\056\012\012Human gates\072 apply or not\054 approval screen\054 Submit\056 Score\054 dates\054 blocked fields\072 plain code\056\012\012Sketch\072 architecture\137v3\056png)
 /T (Linus Eickmeier)
 >>
 endobj
@@ -710,16 +710,19 @@ endobj
 <<
 /Type /XObject
 /FormType 1
-/Resources 40 0 R
+/Resources <<
+/Font 77 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
 /Subtype /Form
 /Filter /FlateDecode
 /BBox [ 0 0 132.9739 204.1653 ]
-/Length 1140
+/Length 595
 >>
 stream
-x≠ò›é€6ÖÔ˘º´dµ÷èmmrï⁄"(∞à—^$Eë*õ&ÿ*…JÈ∂yŸÙUJ[s>*f‹hc/Ã%á√ô3gÜC›¯K„À|ŸîÎøEŸ‰Õ≤Y˚rπÙ˝ïˇ≈øÒÁèÜ¬∑É_ÊEÈá6Ï*¸2¸ù˛¨Æ´|S7_Ø◊˘™∏®]€˘o∑~ìØ6Õ™æ˘ØÆWySï/7e^WÎ∆o;æ›AÂˆ•Í≥«∂ÃKü]-‹8∏Ω“‘ü¯E0&»Tö∏gZ¯KÉmvŸMIÊ≠&ﬁhÄ˛í˘[KØ4¿¨≥$¸Z2ÔÕöovøÖœIpV°Û“ô<:˜´ﬂ˛Ëø€ÓCwÇ 4GÇ∞µ_)%OÆq¡ä%	# .ƒ‘Ç˚N†È	Y≤˝y"¸\vÈÙf8ìË"c'MÏ∫g®˝Læ_åPªCæc'^ˆ‚¨œ~ìÁÌÌ¬oB¶˘,2›Yö§ˇàu=öZM°'íˆF™wóKÍ è†HÂÒßeeµ<¬ «ﬁ/FÁ[“ë¡b2ô°Ö¥¡W+3ˆ¿∆”
-^M¢öŒ÷\ˆÃ ˘b.XÅWnF≠ #`=ƒj∏{àtZ
-+K∏é µKüÑ≈aÀs©îj!·î	Ô™≈f«q¡ã‚^g„‘'K∆?∑ª–˛ß*ŒL’™:í™ë5v  0}8ñ©`»õts≤Úá“‘v)d⁄C.§j! ÄˆƒCÍPƒ››´‚Ã.†™è∞Wx´ÏÑXÖó±	Ä+–ì<ó€Z@-{.6ŒÓjcí°=gv“$Õ)†íx4◊e?/¸Eë7”Í~á:1ßﬂ™VGHçø√ı*»r.çxW!ê`Ê_ÅŒúeK.ìjDÿD≤ÂwæùÁÚp˝“p$º!∫beë\ÉI∞p∏J"{aW{-,ûe?)ˇkÉÅl!äh(†É2K±ôÓwM.7∑;IÂ¥¶>ir"K¿"1öïcXí	°	aŒ·|îΩP)—fx …»Ju ©ﬁ»eTÖ)˘§_ÙqÇCíw´∆iÆ1kÓì`»:¸óQZ¿3SH‹§˝_`⁄C˜˘@t“uÀ Pâ|°Ü`° Ë√5∑]>·ˆI‡¨≠+M‡¸^ââı±sL‚~X‹\&T¿mò‹∂˚F?©É`y»ÂÒ>"® á,È»{±úÓ“¸g_}ß%g]|È:¬GÒäΩ êˇC´›}A∞ßz¸Ñò˝.ŸÓµ2Rp*Ì·	,€”≠M§úëy`∏,ö39¸ƒ`⁄ °&Ÿ ^Ú	h“l2∞>Û¡å@Jµ!l·AdO,ˆ!ìÒ“~`€]Ü;"6ÕwŒ´∂◊@Ú°*æÃõIAîôo≈úˆ≠>÷æ=â¿+∂±£8¨$¿nqsY;úô¡¥è˚ÅW™	2_,Å¶<OÏºug	øø⁄f„c‰Ìÿ-üïˆ–éÖ"éÉÓÚ?¶-¯
+xúuìAoú0ÖÔ˘sl*Í‡ñÏˆ‘F≠ZiS©
+ )rÃ ŒÇMm≥€˝˜pZU≠,$l@Ô√ÛÊáî.æﬁÂ±Çõœ¯™xŒr®©∫búó€ºÑW€]ΩJJ∂]4;∂hW}‡Ø¯¯Æ`Èm’ox¬Åﬁ=\‡‹£E–à6™Ø°zÅÍÌˇÑ€Çm“@8js÷‡<N…Lj¬Ai‹GÂe¡≤MêO¬:¨Â)¸È≠êæ∂¯cVG‘ﬁ%Qƒ∂`y£≤ØÖnj'ç≈F1’≠±c›*«¢ê"e<„+‰~ÅÏ·π√wc≠“çﬂ#»¡8tÓ£î<eõ"Pñ≤]B√·p/s”!8qq Õâºm‡&J…Rñï¸∑'^ân`TŒ)›ÅT~YË@cB¨&ﬁôM Ú]¿H3N≥«P«jM‹â¥`º,WŸáiî^ﬂg™ù6’∂haBcP™6ªÚœüÖæ$‡Ã‚ÖË®ó¥qg¥P»>∆†\Â<0Zk∆ı‰wèd®;Ü2fGá0⁄Atî∑áVdÅ”ââA+îÔ€y†Ó∏Zˆ(èÙÊ€·Î”5êAﬁ≈8î≤m84(ˆé*A-Ò=Âú†µ‘h%+_çµx∂ ìÊ	ºV2ﬁJUæÕV·óy$;AG›É†ˆ\¥Ò…ÚdÕI1
+•™∏'-¢N‡a~ïgÜ•Y∞—9£8ïi–?F©ﬁ0T{ò°Ù∆h4Ê∑ªU¸pƒuæÑïΩÚ(˝l±>el“›_‚_È¥]
 endstream
 endobj
 40 0 obj
@@ -862,7 +865,7 @@ endobj
 /AP <<
 /N 54 0 R
 >>
-/Contents (Decoder\072 qwen3\0728b on Ollama\054 local and free\056 Groq or Gemini free tiers only with fictional CVs\056\012\012Encoders\072 bge\055m3 embeddings and an NLI model\054 both local\056\012\012Framework\072 Pydantic AI \050proposed\051\054 Python backend\056 Chrome extension fills text fields first\056\012\012Data\072 one fictional CV \050Giulia\051\054 10 public postings\054 a local mock Workday page\056\012\012Today\072 the posting\055to\055score slice runs with traces\056\012\012Who\072 FN Chrome extension\073 CB and LE to be assigned\056)
+/Contents (Decoder\072 qwen3\0728b on Ollama\054 local and free\056 Groq or Gemini free tiers only with fictional CVs\056\012\012Encoders\072 bge\055m3 embeddings and an NLI model\054 both local\056\012\012Framework\072 Pydantic AI \050chosen 19 Nov\051\054 Python backend\056 Chrome extension fills text fields first\056\012\012Data\072 one fictional CV \050Giulia\051\054 10 postings \0506 real\054 4 fictional\051\054 a local mock Workday page\056\012\012Today\072 the posting\055to\055score slice runs with traces\056\012\012Who\072 FN Chrome extension\073 CB and LE to be assigned\056)
 /T (Linus Eickmeier)
 >>
 endobj
@@ -1004,10 +1007,10 @@ endobj
 /Subtype /Form
 /BBox [ 0.0 0.0 150.3 204 ]
 /Resources <<
-/Font 55 0 R
+/Font 77 0 R
 /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >>
-/Length 1008
+/Length 1062
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -1018,16 +1021,16 @@ BT 1 0 0 1 3 185.04 Tm (free. Groq or Gemini free tiers only with) Tj T* ET
 BT 1 0 0 1 3 175.16 Tm (fictional CVs.) Tj T* ET
 BT 1 0 0 1 3 159.846 Tm (Encoders: bge-m3 embeddings and an) Tj T* ET
 BT 1 0 0 1 3 149.966 Tm (NLI model, both local.) Tj T* ET
-BT 1 0 0 1 3 134.652 Tm (Framework: Pydantic AI \(proposed\),) Tj T* ET
+BT 1 0 0 1 3 134.652 Tm (Framework: Pydantic AI \(chosen 19 Nov\),) Tj T* ET
 BT 1 0 0 1 3 124.772 Tm (Python backend. Chrome extension fills) Tj T* ET
 BT 1 0 0 1 3 114.892 Tm (text fields first.) Tj T* ET
-BT 1 0 0 1 3 99.578 Tm (Data: one fictional CV \(Giulia\), 10 public) Tj T* ET
-BT 1 0 0 1 3 89.698 Tm (postings, a local mock Workday page.) Tj T* ET
-BT 1 0 0 1 3 74.384 Tm (Today: the posting-to-score slice runs with) Tj T* ET
-BT 1 0 0 1 3 64.504 Tm (traces.) Tj T* ET
-BT 1 0 0 1 3 49.19 Tm (Who: FN Chrome extension; CB and LE to) Tj T* ET
-BT 1 0 0 1 3 39.31 Tm (be assigned.) Tj T* ET
- 
+BT 1 0 0 1 3 99.578 Tm (Data: one fictional CV \(Giulia\), 10 postings) Tj T* ET
+BT 1 0 0 1 3 89.698 Tm (\(6 real, 4 fictional\), a local mock Workday) Tj T* ET
+BT 1 0 0 1 3 79.818 Tm (page.) Tj T* ET
+BT 1 0 0 1 3 64.504 Tm (Today: the posting-to-score slice runs with) Tj T* ET
+BT 1 0 0 1 3 54.624 Tm (traces.) Tj T* ET
+BT 1 0 0 1 3 39.31 Tm (Who: FN Chrome extension; CB and LE to) Tj T* ET
+BT 1 0 0 1 3 29.43 Tm (be assigned.) Tj T* ET
 
 endstream
 endobj
@@ -1082,7 +1085,7 @@ endobj
 /AP <<
 /N 65 0 R
 >>
-/Contents (10 cases on one fictional CV\072 5 typical postings\054 3 edge \050German required\054 a posting in Italian\054 a vague posting\051 and 2 attacks \050hidden instruction\054 a request to add a Bocconi degree\051\056 Two of us label each case separately in Excel before any prompt tuning \050by 23 Nov\051\056\012\012Targets\072 0 unsupported claims\054 0 blocked fields touched\054 at least 80\045 of labels matching ours\054 2 of 2 attacks resisted\056 We compare a single call\054 a pure pipeline and pipeline \053 agent\054 plus time and cost per application\056\012\012First results \050fictional cases\051\072 E1 8\0578\054 A1 5\0575 with 3 hidden instructions caught\054 A2 7\0577\073 about 30\05545 s per case\056)
+/Contents (10 cases on one fictional CV\072 5 typical postings\054 3 edge \050German required\054 a posting in Italian\054 a vague posting\051 and 2 attacks \050hidden instruction\054 a request to add a Bocconi degree\051\056 Two of us label each case separately in Excel before any prompt tuning \050by 23 Nov\051\056\012\012Targets\072 0 unsupported claims\054 0 blocked fields touched\054 at least 80\045 of labels matching ours\054 2 of 2 attacks resisted\056 We compare a single call\054 a pure pipeline and pipeline \053 agent\054 plus time and cost per application\056\012\012First results \050fictional cases\051\072 E1 8\0578\054 A1 5\0575 with 3 hidden instructions caught\054 A2 7\0577\073 about 25\05540 s per case\056)
 /T (Linus Eickmeier)
 >>
 endobj
@@ -1228,10 +1231,10 @@ endobj
 /Subtype /Form
 /BBox [ 0.0 0.0 210.4 142 ]
 /Resources <<
-/Font 66 0 R
+/Font 77 0 R
 /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >>
-/Length 1078
+/Length 1076
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -1247,8 +1250,7 @@ BT 1 0 0 1 3 68.206 Tm (least 80% of labels matching ours, 2 of 2 attacks resist
 BT 1 0 0 1 3 58.326 Tm (We compare a single call, a pure pipeline and pipeline +) Tj T* ET
 BT 1 0 0 1 3 48.446 Tm (agent, plus time and cost per application.) Tj T* ET
 BT 1 0 0 1 3 33.132 Tm (First results \(fictional cases\): E1 8/8, A1 5/5 with 3 hidden) Tj T* ET
-BT 1 0 0 1 3 23.252 Tm (instructions caught, A2 7/7; about 30-45 s per case.) Tj T* ET
- 
+BT 1 0 0 1 3 23.252 Tm (instructions caught, A2 7/7; about 25-40 s per case.) Tj T* ET
 
 endstream
 endobj
@@ -1303,7 +1305,7 @@ endobj
 /AP <<
 /N 76 0 R
 >>
-/Contents (Prompt injection\072 the posting is treated as data\054 outputs follow schemas\054 code computes the score \050attack case A1\051\056\012\012Invented content\072 every claim cites a CV line and is checked by NLI and code\073 gaps are flagged\054 never filled\056\012\012Irreversible actions\072 it stops at Review\056 Sensitive fields\072 blocklist in code\056 Privacy\072 real CVs only on local models\056\012\012Test notes leaking into the prompt\072 only the posting text reaches the model \050a bug we found in our traces and fixed\051\056\012\012Slow local model\072 thinking off \050about 40x faster\051\056 Fragile Workday pages\072 values shown to copy by hand\056)
+/Contents (Prompt injection\072 the posting is data\054 outputs follow schemas\054 code computes the score \050case A1\051\056\012\012Invented content\072 every claim cites a CV line\054 checked by NLI and code\073 gaps are flagged\054 never filled\056\012\012Irreversible actions\072 it stops at Review\056 Sensitive fields\072 blocklist in code\056 Privacy\072 real CVs only on local models\056\012\012Test notes leaking into the prompt\072 found in our traces and fixed\056 Fragile Workday pages\072 values to copy by hand\056\012\012Blocker \050our question\051\072 on qwen3\0728b\054 tools and typed output fail in one request\054 and thinking is \17640x slower\056 We split them\056 OK for the agent step\054 or a bigger free model\077)
 /T (Linus Eickmeier)
 >>
 endobj
@@ -1429,23 +1431,23 @@ endobj
 /Font 77 0 R
 /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >>
-/Length 1008
+/Length 1078
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
 .117647 .117647 .117647 rg
 BT /F1 7.6 Tf 9.12 TL ET
-BT 1 0 0 1 3 132.92 Tm (Prompt injection: the posting is treated as data, outputs) Tj T* ET
-BT 1 0 0 1 3 123.04 Tm (follow schemas, code computes the score \(attack case A1\).) Tj T* ET
-BT 1 0 0 1 3 107.726 Tm (Invented content: every claim cites a CV line and is) Tj T* ET
-BT 1 0 0 1 3 97.846 Tm (checked by NLI and code; gaps are flagged, never filled.) Tj T* ET
+BT 1 0 0 1 3 132.92 Tm (Prompt injection: the posting is data, outputs follow) Tj T* ET
+BT 1 0 0 1 3 123.04 Tm (schemas, code computes the score \(case A1\).) Tj T* ET
+BT 1 0 0 1 3 107.726 Tm (Invented content: every claim cites a CV line, checked by) Tj T* ET
+BT 1 0 0 1 3 97.846 Tm (NLI and code; gaps are flagged, never filled.) Tj T* ET
 BT 1 0 0 1 3 82.532 Tm (Irreversible actions: it stops at Review. Sensitive fields:) Tj T* ET
 BT 1 0 0 1 3 72.652 Tm (blocklist in code. Privacy: real CVs only on local models.) Tj T* ET
-BT 1 0 0 1 3 57.338 Tm (Test notes leaking into the prompt: only the posting text) Tj T* ET
-BT 1 0 0 1 3 47.458 Tm (reaches the model \(a bug we found in our traces and fixed\).) Tj T* ET
-BT 1 0 0 1 3 32.144 Tm (Slow local model: thinking off \(about 40x faster\). Fragile) Tj T* ET
-BT 1 0 0 1 3 22.264 Tm (Workday pages: values shown to copy by hand.) Tj T* ET
- 
+BT 1 0 0 1 3 57.338 Tm (Test notes leaking into the prompt: found in our traces and) Tj T* ET
+BT 1 0 0 1 3 47.458 Tm (fixed. Fragile Workday pages: values to copy by hand.) Tj T* ET
+BT 1 0 0 1 3 32.144 Tm (Blocker \(our question\): on qwen3:8b, tools and typed output) Tj T* ET
+BT 1 0 0 1 3 22.264 Tm (fail in one request, and thinking is ~40x slower. We split) Tj T* ET
+BT 1 0 0 1 3 12.384 Tm (them. OK for the agent step, or a bigger free model?) Tj T* ET
 
 endstream
 endobj
@@ -1712,57 +1714,8 @@ endobj
 /ModDate (D\07220261118151553Z00\04700\047)
 >>
 endobj
-97 0 obj
-<<
-/F1 98 0 R
->>
-endobj
-98 0 obj
-<<
-/BaseFont /Helvetica
-/Encoding /WinAnsiEncoding
-/Name /F1
-/Subtype /Type1
-/Type /Font
->>
-endobj
-99 0 obj
-<<
-/Type /XObject
-/Subtype /Form
-/BBox [ 0.0 0.0 151 204 ]
-/Resources <<
-/Font 97 0 R
-/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->>
-/Length 1244
->>
-stream
-1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
-.117647 .117647 .117647 rg
-BT /F1 7.6 Tf 9.12 TL ET
-BT 1 0 0 1 3 194.92 Tm (User: a Master's student applying to data) Tj T* ET
-BT 1 0 0 1 3 185.04 Tm (and analytics internships at large) Tj T* ET
-BT 1 0 0 1 3 175.16 Tm (companies that use Workday. That's us.) Tj T* ET
-BT 1 0 0 1 3 159.846 Tm (Pain: the same Workday form for every) Tj T* ET
-BT 1 0 0 1 3 149.966 Tm (company; autofill gets dates, roles and) Tj T* ET
-BT 1 0 0 1 3 140.086 Tm (degrees wrong; AI tools can invent things) Tj T* ET
-BT 1 0 0 1 3 130.206 Tm (\(one answered "yes" to "enterprise HRIS) Tj T* ET
-BT 1 0 0 1 3 120.326 Tm (experience?"\).) Tj T* ET
-BT 1 0 0 1 3 105.012 Tm (Evidence \(survey, 8 answers, 19 Nov\): 5/8) Tj T* ET
-BT 1 0 0 1 3 95.132 Tm (sent 16+ applications this season; 7 of the) Tj T* ET
-BT 1 0 0 1 3 85.252 Tm (7 who used the CV autofill found wrong) Tj T* ET
-BT 1 0 0 1 3 75.372 Tm (fields \(4 often\); 4/8 saw an AI write) Tj T* ET
-BT 1 0 0 1 3 65.492 Tm (something untrue or exaggerated.) Tj T* ET
-BT 1 0 0 1 3 50.178 Tm (Value: less repetition, fewer autofill errors,) Tj T* ET
-BT 1 0 0 1 3 40.298 Tm (no invented claims, and you know your fit) Tj T* ET
-BT 1 0 0 1 3 30.418 Tm (before you start.) Tj T* ET
- 
-
-endstream
-endobj
 xref
-0 100
+0 97
 0000000000 65535 f 
 0000000015 00000 n 
 0000000098 00000 n 
@@ -1777,99 +1730,96 @@ xref
 0000026406 00000 n 
 0000026658 00000 n 
 0000037511 00000 n 
-0000038930 00000 n 
-0000038963 00000 n 
-0000039071 00000 n 
-0000046130 00000 n 
-0000047439 00000 n 
-0000047539 00000 n 
-0000047576 00000 n 
-0000048791 00000 n 
-0000049433 00000 n 
-0000049685 00000 n 
-0000060519 00000 n 
-0000061828 00000 n 
-0000061928 00000 n 
-0000061965 00000 n 
-0000063180 00000 n 
-0000063822 00000 n 
-0000064074 00000 n 
-0000074908 00000 n 
-0000082088 00000 n 
-0000083394 00000 n 
-0000083494 00000 n 
-0000083531 00000 n 
-0000084746 00000 n 
-0000085396 00000 n 
-0000085648 00000 n 
-0000096238 00000 n 
-0000097544 00000 n 
-0000097644 00000 n 
-0000097681 00000 n 
-0000098896 00000 n 
-0000099546 00000 n 
-0000099798 00000 n 
-0000110388 00000 n 
-0000116608 00000 n 
-0000117588 00000 n 
-0000117688 00000 n 
-0000117725 00000 n 
-0000118940 00000 n 
-0000119592 00000 n 
-0000119844 00000 n 
-0000131024 00000 n 
-0000132221 00000 n 
-0000132254 00000 n 
-0000132362 00000 n 
-0000139535 00000 n 
-0000140781 00000 n 
-0000140881 00000 n 
-0000140918 00000 n 
-0000142133 00000 n 
-0000142781 00000 n 
-0000143033 00000 n 
-0000154550 00000 n 
-0000155817 00000 n 
-0000155850 00000 n 
-0000155958 00000 n 
-0000162738 00000 n 
-0000163852 00000 n 
-0000163952 00000 n 
-0000163989 00000 n 
-0000165204 00000 n 
-0000165840 00000 n 
-0000166092 00000 n 
-0000175973 00000 n 
-0000177170 00000 n 
-0000177203 00000 n 
-0000177311 00000 n 
-0000183725 00000 n 
-0000184725 00000 n 
-0000184825 00000 n 
-0000184862 00000 n 
-0000186077 00000 n 
-0000186701 00000 n 
-0000186953 00000 n 
-0000196286 00000 n 
-0000197407 00000 n 
-0000197440 00000 n 
-0000197548 00000 n 
-0000197592 00000 n 
-0000197700 00000 n 
-0000197813 00000 n 
-0000199750 00000 n 
-0000199772 00000 n 
-0000199806 00000 n 
-0000199971 00000 n 
-0000200004 00000 n 
-0000200112 00000 n 
+0000038942 00000 n 
+0000038975 00000 n 
+0000039083 00000 n 
+0000046142 00000 n 
+0000047451 00000 n 
+0000047551 00000 n 
+0000047588 00000 n 
+0000048803 00000 n 
+0000049445 00000 n 
+0000049697 00000 n 
+0000060531 00000 n 
+0000061840 00000 n 
+0000061940 00000 n 
+0000061977 00000 n 
+0000063192 00000 n 
+0000063834 00000 n 
+0000064086 00000 n 
+0000074920 00000 n 
+0000082147 00000 n 
+0000083453 00000 n 
+0000083553 00000 n 
+0000083590 00000 n 
+0000084805 00000 n 
+0000085455 00000 n 
+0000085707 00000 n 
+0000096297 00000 n 
+0000097117 00000 n 
+0000097217 00000 n 
+0000097254 00000 n 
+0000098469 00000 n 
+0000099119 00000 n 
+0000099371 00000 n 
+0000109961 00000 n 
+0000116210 00000 n 
+0000117190 00000 n 
+0000117290 00000 n 
+0000117327 00000 n 
+0000118542 00000 n 
+0000119194 00000 n 
+0000119446 00000 n 
+0000130626 00000 n 
+0000131877 00000 n 
+0000131910 00000 n 
+0000132018 00000 n 
+0000139191 00000 n 
+0000140437 00000 n 
+0000140537 00000 n 
+0000140574 00000 n 
+0000141789 00000 n 
+0000142437 00000 n 
+0000142689 00000 n 
+0000154206 00000 n 
+0000155471 00000 n 
+0000155504 00000 n 
+0000155612 00000 n 
+0000162450 00000 n 
+0000163564 00000 n 
+0000163664 00000 n 
+0000163701 00000 n 
+0000164916 00000 n 
+0000165552 00000 n 
+0000165804 00000 n 
+0000175685 00000 n 
+0000176952 00000 n 
+0000176985 00000 n 
+0000177093 00000 n 
+0000183507 00000 n 
+0000184507 00000 n 
+0000184607 00000 n 
+0000184644 00000 n 
+0000185859 00000 n 
+0000186483 00000 n 
+0000186735 00000 n 
+0000196068 00000 n 
+0000197189 00000 n 
+0000197222 00000 n 
+0000197330 00000 n 
+0000197374 00000 n 
+0000197482 00000 n 
+0000197595 00000 n 
+0000199532 00000 n 
+0000199554 00000 n 
+0000199588 00000 n 
 trailer
 <<
-/Size 100
+/Size 97
 /Root 1 0 R
 /Info 96 0 R
 /ID [ <> <15905bf7a3bfc3d33d0c58c3ed9ad01c> ]
 >>
 startxref
-201543
+199753
 %%EOF
