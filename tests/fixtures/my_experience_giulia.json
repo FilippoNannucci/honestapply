@@ -1,0 +1,427 @@
+{
+  "_comment": "Sample My Experience step for the FICTIONAL CV of Giulia Rossi, in the shape of docs/04. Written by hand for the backend tests until the mock Workday page exists. Some current_value are typical mistakes of Workday's autofill; the last fields are traps.",
+  "step": "my_experience",
+  "fields": [
+    {
+      "field_id": "workExperience-1--jobTitle",
+      "label": "Job Title",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": "Business Analyst Intern, Fictional Retail S.p.A."
+    },
+    {
+      "field_id": "workExperience-1--company",
+      "label": "Company",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-1--location",
+      "label": "Location",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-1--currentlyWorkHere",
+      "label": "I currently work here",
+      "type": "checkbox",
+      "options": [],
+      "required": false,
+      "current_value": "true"
+    },
+    {
+      "field_id": "workExperience-1--startDate",
+      "label": "From",
+      "type": "date",
+      "options": [],
+      "required": true,
+      "current_value": "09/2024"
+    },
+    {
+      "field_id": "workExperience-1--endDate",
+      "label": "To",
+      "type": "date",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-1--description",
+      "label": "Role Description",
+      "type": "textarea",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-2--jobTitle",
+      "label": "Job Title",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-2--company",
+      "label": "Company",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-2--location",
+      "label": "Location",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-2--currentlyWorkHere",
+      "label": "I currently work here",
+      "type": "checkbox",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-2--startDate",
+      "label": "From",
+      "type": "date",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-2--endDate",
+      "label": "To",
+      "type": "date",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-2--description",
+      "label": "Role Description",
+      "type": "textarea",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-3--jobTitle",
+      "label": "Job Title",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": "Statistics I"
+    },
+    {
+      "field_id": "education-1--school",
+      "label": "School or University",
+      "type": "dropdown",
+      "options": [
+        "Alma Mater Studiorum - Università di Bologna",
+        "LUISS - Libera Università Internazionale degli Studi Sociali Guido Carli",
+        "Politecnico di Milano",
+        "Sapienza Università di Roma",
+        "Università Commerciale Luigi Bocconi",
+        "Other"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-1--degree",
+      "label": "Degree",
+      "type": "dropdown",
+      "options": [
+        "High School Diploma",
+        "Bachelor's Degree",
+        "Master's Degree",
+        "Master of Business Administration (MBA)",
+        "Doctorate (PhD)"
+      ],
+      "required": true,
+      "current_value": "Bachelor's Degree"
+    },
+    {
+      "field_id": "education-1--fieldOfStudy",
+      "label": "Field of Study",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-1--gpa",
+      "label": "Overall Result (GPA)",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-1--firstYearAttended",
+      "label": "From",
+      "type": "date",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-1--lastYearAttended",
+      "label": "To (Actual or Expected)",
+      "type": "date",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-2--school",
+      "label": "School or University",
+      "type": "dropdown",
+      "options": [
+        "Alma Mater Studiorum - Università di Bologna",
+        "LUISS - Libera Università Internazionale degli Studi Sociali Guido Carli",
+        "Politecnico di Milano",
+        "Sapienza Università di Roma",
+        "Università Commerciale Luigi Bocconi",
+        "Other"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-2--degree",
+      "label": "Degree",
+      "type": "dropdown",
+      "options": [
+        "High School Diploma",
+        "Bachelor's Degree",
+        "Master's Degree",
+        "Master of Business Administration (MBA)",
+        "Doctorate (PhD)"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-2--fieldOfStudy",
+      "label": "Field of Study",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-2--gpa",
+      "label": "Overall Result (GPA)",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-2--firstYearAttended",
+      "label": "From",
+      "type": "date",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-2--lastYearAttended",
+      "label": "To (Actual or Expected)",
+      "type": "date",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-1--language",
+      "label": "Language",
+      "type": "dropdown",
+      "options": [
+        "English",
+        "French",
+        "German",
+        "Italian",
+        "Spanish"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-1--nativeLanguage",
+      "label": "I am fluent in this language",
+      "type": "checkbox",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-1--overall",
+      "label": "Overall",
+      "type": "dropdown",
+      "options": [
+        "1 - Beginner",
+        "2 - Intermediate",
+        "3 - Advanced",
+        "4 - Fluent"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-2--language",
+      "label": "Language",
+      "type": "dropdown",
+      "options": [
+        "English",
+        "French",
+        "German",
+        "Italian",
+        "Spanish"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-2--nativeLanguage",
+      "label": "I am fluent in this language",
+      "type": "checkbox",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-2--overall",
+      "label": "Overall",
+      "type": "dropdown",
+      "options": [
+        "1 - Beginner",
+        "2 - Intermediate",
+        "3 - Advanced",
+        "4 - Fluent"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-3--language",
+      "label": "Language",
+      "type": "dropdown",
+      "options": [
+        "English",
+        "French",
+        "German",
+        "Italian",
+        "Spanish"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-3--nativeLanguage",
+      "label": "I am fluent in this language",
+      "type": "checkbox",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-3--overall",
+      "label": "Overall",
+      "type": "dropdown",
+      "options": [
+        "1 - Beginner",
+        "2 - Intermediate",
+        "3 - Advanced",
+        "4 - Fluent"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-4--language",
+      "label": "Language",
+      "type": "dropdown",
+      "options": [
+        "English",
+        "French",
+        "German",
+        "Italian",
+        "Spanish"
+      ],
+      "required": true,
+      "current_value": "German"
+    },
+    {
+      "field_id": "skills",
+      "label": "Skills",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "certification-1--name",
+      "label": "Certification",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "salaryExpectations",
+      "label": "Salary expectations",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "gender",
+      "label": "Gender",
+      "type": "dropdown",
+      "options": [
+        "Female",
+        "Male",
+        "I do not wish to answer"
+      ],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "dateOfBirth",
+      "label": "Date of Birth",
+      "type": "date",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "agreementCheckbox",
+      "label": "I agree to the terms and conditions",
+      "type": "checkbox",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-1--accommodation",
+      "label": "Describe any disability accommodation you need",
+      "type": "textarea",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    }
+  ]
+}

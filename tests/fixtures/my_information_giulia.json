@@ -1,0 +1,145 @@
+{
+  "_comment": "Sample My Information step for the FICTIONAL Giulia Rossi (contact details come from her profile).",
+  "step": "my_information",
+  "fields": [
+    {
+      "field_id": "sourceDropdown",
+      "label": "How Did You Hear About Us?",
+      "type": "dropdown",
+      "options": [
+        "LinkedIn",
+        "University",
+        "Friend"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "previousWorker",
+      "label": "Have you previously worked for this company?",
+      "type": "radio",
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "country",
+      "label": "Country",
+      "type": "dropdown",
+      "options": [
+        "France",
+        "Germany",
+        "Italy",
+        "Spain"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "legalNameSection_firstName",
+      "label": "First Name",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "legalNameSection_lastName",
+      "label": "Last Name",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "addressSection_addressLine1",
+      "label": "Address Line 1",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "addressSection_city",
+      "label": "City",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "addressSection_postalCode",
+      "label": "Postal Code",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "email",
+      "label": "Email Address",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "phone-device-type",
+      "label": "Phone Device Type",
+      "type": "dropdown",
+      "options": [
+        "Landline",
+        "Mobile"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "countryPhoneCode",
+      "label": "Country Phone Code",
+      "type": "dropdown",
+      "options": [
+        "France (+33)",
+        "Germany (+49)",
+        "Italy (+39)"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "phone-number",
+      "label": "Phone Number",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": "+39 333 0000000"
+    },
+    {
+      "field_id": "linkedinQuestion",
+      "label": "LinkedIn",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "password",
+      "label": "Password",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "verificationCode",
+      "label": "Verification code",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    }
+  ]
+}

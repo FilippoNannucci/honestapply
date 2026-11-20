@@ -1,0 +1,116 @@
+"""The local API the Chrome extension talks to (docs/04_extension_backend_contract.md).
+
+    uv run honestapply-server        # http://127.0.0.1:8000
+
+Two calls: POST /match (posting → score) and POST /fill (one Workday step → a proposal per field).
+This file only connects things: the work is in pipeline.py and form_fields.py. Every call writes its trace to traces/.
+The server listens on 127.0.0.1 only and answers browser requests only from the extension (CORS), so a web page
+open in Chrome cannot read the CV through it.
+"""
+import hashlib
+import os
+from functools import lru_cache
+
+import uvicorn
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+from . import config
+from .contract import FillRequest, FillResponse, MatchRequest, MatchResponse, RequirementResult
+from .cv import CVLine, load_cv
+from .cv_entries import CVEntries, ProfileFact, load_profile, parse_cv_entries
+from .form_fields import Context, map_form_fields
+from .pipeline import extract_requirements, run_posting
+from .schemas import JobPosting, Requirement
+from .trace import Trace
+
+# Whose application this is. Default: the fictional Giulia. A real user sets these two in .env (files in data/private/).
+CV_PATH = config.ROOT / os.getenv("CV_PATH", "data/cvs/cv_01_giulia_rossi.md")
+PROFILE_PATH = config.ROOT / os.getenv("PROFILE_PATH", "data/cvs/cv_01_giulia_rossi.profile.yaml")
+
+app = FastAPI(title="HonestApply local backend")
+app.add_middleware(CORSMiddleware, allow_origin_regex=r"chrome-extension://.*", allow_methods=["GET", "POST"],
+                   allow_headers=["*"])
+
+
+@lru_cache(maxsize=1)
+def user_data() -> tuple[list[CVLine], CVEntries, dict[str, ProfileFact]]:
+    """The CV and the profile, read once."""
+    cv_lines = load_cv(CV_PATH)
+    return cv_lines, parse_cv_entries(cv_lines), load_profile(PROFILE_PATH) if PROFILE_PATH.exists() else {}
+
+
+_postings: dict[str, JobPosting] = {}  # requirements already extracted by /match, so /fill does not ask the model again
+
+
+def _key(posting_text: str) -> str:
+    return hashlib.sha256(" ".join(posting_text.split()).encode()).hexdigest()
+
+
+def _fail(trace: Trace, error: Exception) -> HTTPException:
+    """A readable error for the side panel (most often: Ollama is not running), saved in the trace too."""
+    trace.log("error", f"{type(error).__name__}: {error}")
+    trace.save()
+    return HTTPException(status_code=503, detail=f"HonestApply backend error ({type(error).__name__}): {error}. "
+                                                 "Is Ollama running (ollama serve)?")
+
+
+@app.get("/health")
+def health() -> dict:
+    return {"status": "ok", "model": config.LLM_MODEL, "cv": CV_PATH.name}
+
+
+@app.post("/match")
+def match(request: MatchRequest) -> MatchResponse:
+    trace = Trace("match")
+    trace.log("request", f"POST /match · {len(request.posting_text)} characters · {request.posting_url or 'no url'}",
+              posting_url=request.posting_url, posting_text=request.posting_text)
+    try:
+        posting, matches, score = run_posting(request.posting_text, user_data()[0], trace)
+    except Exception as error:
+        raise _fail(trace, error)
+    _postings[_key(request.posting_text)] = posting
+    response = MatchResponse(
+        title=posting.title, company=posting.company,
+        requirements=[RequirementResult(text=m.requirement.text, kind=m.requirement.kind, status=m.judgement.status,
+                                        evidence_ids=m.judgement.evidence_ids, reason=m.judgement.reason) for m in matches],
+        must_have_coverage=score.must_have_coverage, nice_to_have_coverage=score.nice_to_have_coverage,
+        gaps=score.gaps, suspicious_instructions=posting.suspicious_instructions)
+    trace.save()
+    return response
+
+
+@app.post("/fill")
+def fill(request: FillRequest) -> FillResponse:
+    trace = Trace(f"fill_{request.step}")
+    trace.log("request", f"POST /fill · step {request.step} · {len(request.fields)} fields",
+              workday_step=request.step, posting_characters=len(request.posting_text),
+              fields=[f.model_dump() for f in request.fields])
+    cv_lines, cv, profile = user_data()
+
+    def requirements() -> list[Requirement]:
+        """What the posting asks for: from /match if it ran on this posting, otherwise extracted now."""
+        if not request.posting_text.strip():
+            return []
+        key = _key(request.posting_text)
+        if key not in _postings:
+            _postings[key] = extract_requirements(request.posting_text, trace)
+        return _postings[key].requirements
+
+    try:
+        context = Context(cv_lines, cv, profile, requirements, request.posting_text, trace)
+        proposals = map_form_fields(request.step, request.fields, context)
+    except Exception as error:
+        raise _fail(trace, error)
+    counts = {state: sum(p.state == state for p in proposals) for state in ("fill", "ask_user", "gap", "blocked")}
+    trace.log("response", " · ".join(f"{n} {state}" for state, n in counts.items()), **counts)
+    trace.save()
+    return FillResponse(proposals=proposals)
+
+
+def main() -> None:
+    uvicorn.run(app, host="127.0.0.1", port=8000)
+
+
+if __name__ == "__main__":
+    main()

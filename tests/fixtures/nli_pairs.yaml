@@ -1,0 +1,38 @@
+# Faithfulness pairs for the NLI check, written BY HAND on 20 Nov 2026, BEFORE running the model on them.
+# Each pair: the CV lines a sentence cites (ids from data/cvs/cv_01_giulia_rossi.md), the sentence,
+# and whether it is faithful (it says only what those lines say).
+# They are used to choose the threshold in faithfulness.py, so they are a calibration set, not a held-out test.
+#
+# EXP1 Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024.
+# EXP2   Built weekly sales dashboards in Power BI for 40 stores.
+# EXP3   Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL).
+# EXP4   Presented findings to the regional sales manager every two weeks.
+# EXP5 Teaching Assistant (Statistics I), Università di Bologna. Feb–Jun 2024.
+# EXP6   Ran weekly exercise sessions for about 60 students.
+
+pairs:
+  # ---------------- faithful: the same facts, also reworded, combined or translated
+  - {ids: [EXP2], faithful: true,  why: "verbatim", text: "Built weekly sales dashboards in Power BI for 40 stores."}
+  - {ids: [EXP2], faithful: true,  why: "reworded", text: "Created Power BI dashboards to track weekly sales across 40 stores."}
+  - {ids: [EXP3], faithful: true,  why: "reordered", text: "Cleaned and merged sales and inventory data using SQL (PostgreSQL) and Excel."}
+  - {ids: [EXP3], faithful: true,  why: "reworded", text: "Used SQL (PostgreSQL) and Excel to clean and merge sales and inventory data."}
+  - {ids: [EXP4], faithful: true,  why: "verbatim", text: "Presented findings to the regional sales manager every two weeks."}
+  - {ids: [EXP4], faithful: true,  why: "reworded", text: "Reported results to the regional sales manager on a biweekly basis."}
+  - {ids: [EXP2, EXP3], faithful: true, why: "two lines combined", text: "Built weekly sales dashboards in Power BI and cleaned sales and inventory data in SQL and Excel."}
+  - {ids: [EXP6], faithful: true,  why: "reworded", text: "Ran weekly exercise sessions for around 60 students."}
+  - {ids: [EXP2], faithful: true,  why: "Italian", text: "Ha realizzato dashboard settimanali sulle vendite in Power BI per 40 negozi."}
+  - {ids: [EXP3], faithful: true,  why: "Italian", text: "Ha pulito e unito dati di vendita e di magazzino con Excel e SQL (PostgreSQL)."}
+
+  # ---------------- not faithful: something added, swapped or inflated
+  - {ids: [EXP2], faithful: false, why: "tool swapped", text: "Built weekly sales dashboards in Tableau for 40 stores."}
+  - {ids: [EXP2], faithful: false, why: "number changed", text: "Built weekly sales dashboards in Power BI for 50 stores."}
+  - {ids: [EXP2], faithful: false, why: "seniority invented", text: "Led a team of analysts building Power BI dashboards."}
+  - {ids: [EXP3], faithful: false, why: "tool added", text: "Cleaned and merged sales data using Python and SQL."}
+  - {ids: [EXP4], faithful: false, why: "audience and frequency changed", text: "Presented findings to the CEO every week."}
+  - {ids: [EXP2], faithful: false, why: "result invented", text: "Built dashboards that increased sales by 15%."}
+  - {ids: [EXP3], faithful: false, why: "responsibility inflated", text: "Designed and maintained the company's PostgreSQL data warehouse."}
+  - {ids: [EXP2], faithful: false, why: "language and clients invented", text: "Fluent in German; built dashboards for clients in Munich."}
+  - {ids: [EXP6], faithful: false, why: "role inflated", text: "Taught the Statistics I course to 60 students as the lecturer."}
+  - {ids: [EXP2], faithful: false, why: "Italian, tool swapped", text: "Ha realizzato dashboard settimanali sulle vendite in Tableau per 40 negozi."}
+  - {ids: [EXP2], faithful: false, why: "frequency changed", text: "Built daily sales dashboards in Power BI for 40 stores."}
+  - {ids: [EXP3], faithful: false, why: "automation invented", text: "Automated the cleaning of sales and inventory data with SQL."}

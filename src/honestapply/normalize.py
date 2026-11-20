@@ -1,0 +1,195 @@
+"""The fixes for what Workday's autofill gets wrong: dates, degree names, university names, language levels.
+
+Rules, not an LLM. Each function turns something written in the CV into what the form expects,
+or returns None when it cannot decide. None never becomes a guess: the caller asks the user.
+"""
+import re
+import unicodedata
+from dataclasses import dataclass
+from difflib import SequenceMatcher
+
+# ---------------------------------------------------------------- dates
+
+# the first three letters of a month, English and Italian ("June" and "giugno" both work)
+MONTHS = {"jan": 1, "gen": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "mag": 5, "jun": 6, "giu": 6, "jul": 7, "lug": 7,
+          "aug": 8, "ago": 8, "sep": 9, "set": 9, "oct": 10, "ott": 10, "nov": 11, "dec": 12, "dic": 12}
+_MONTH = "(?:" + "|".join(MONTHS) + r")[a-z]*\.?"
+_NOW = "present|current|now|today|ongoing|oggi|presente|attuale|in corso"
+_PERIOD = re.compile(
+    rf"(?:\b(?P<m1>{_MONTH})\s*)?(?P<y1>\b\d{{4}})?\s*[–—-]\s*(?:(?P<m2>{_MONTH})\s*)?(?P<y2>\d{{4}}\b|{_NOW})",
+    re.IGNORECASE,
+)
+
+
+@dataclass
+class Period:
+    start_month: int | None
+    start_year: int | None
+    end_month: int | None
+    end_year: int | None
+    current: bool          # "Sep 2025–Present"
+    span: tuple[int, int]  # where the dates are in the text, so the caller can read what is before and after
+
+
+def parse_period(text: str) -> Period | None:
+    """'Jun–Sep 2024' → 06/2024 to 09/2024 · '2025–2027' → 2025 to 2027 · 'Mar 2025–Present' → current."""
+    for m in _PERIOD.finditer(text):
+        if not (m["m1"] or m["y1"]):
+            continue  # a dash with nothing before it (e.g. "scikit-learn") is not a period
+        current = not m["y2"].isdigit()
+        end_year = None if current else int(m["y2"])
+        start_month = MONTHS[m["m1"][:3].lower()] if m["m1"] else None
+        end_month = MONTHS[m["m2"][:3].lower()] if m["m2"] else None
+        start_year = int(m["y1"]) if m["y1"] else None
+        if start_year is None and end_year and start_month and end_month:
+            # "Jun–Sep 2024": the year is written once. "Nov–Feb 2024" started the year before.
+            start_year = end_year if start_month <= end_month else end_year - 1
+        if any(y is not None and not 1950 <= y <= 2100 for y in (start_year, end_year)):
+            continue
+        return Period(start_month, start_year, end_month, end_year, current, m.span())
+    return None
+
+
+def month_year(month: int | None, year: int | None) -> str | None:
+    """Workday's work-experience format: '06/2024'. None if the CV does not give both."""
+    return f"{month:02d}/{year}" if month and year else None
+
+
+# ---------------------------------------------------------------- matching a value to the options of a menu
+
+def simplify(text: str) -> str:
+    """Lower case, no accents, no punctuation: 'Università di Bologna' → 'universita di bologna'."""
+    plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", " ", plain.lower()).strip()
+
+
+def _contains(longer: str, shorter: str) -> bool:
+    return f" {shorter} " in f" {longer} "  # whole words only
+
+
+def choose_option(value: str, options: list[str], min_similarity: float = 0.85) -> str | None:
+    """The option that says the same as value: equal, or one containing the other, or almost equal.
+    None when no option matches or when two match equally well."""
+    target = simplify(value)
+    if not target:
+        return None
+    same = [o for o in options if simplify(o) == target]
+    if same:
+        return same[0]
+    inside = [o for o in options if simplify(o) and (_contains(simplify(o), target) or _contains(target, simplify(o)))]
+    if len(inside) == 1:
+        return inside[0]
+    scored = sorted(((SequenceMatcher(None, target, simplify(o)).ratio(), o) for o in options), reverse=True)
+    if scored and scored[0][0] >= min_similarity and (len(scored) == 1 or scored[0][0] > scored[1][0]):
+        return scored[0][1]
+    return None
+
+
+# ---------------------------------------------------------------- degree names
+
+# (level, kind, pattern), checked in this order: the specific names before the general ones
+_DEGREES = [
+    ("doctorate", None, r"\bph\.?\s?d\b|doctor|dottorato"),
+    ("master", "business", r"\bmba\b|master of business administration"),
+    ("master", "science", r"\bm\.?\s?sc\b|master of science"),
+    ("master", "arts", r"\bm\.?a\b\.?|master of arts"),
+    ("master", None, r"master|magistrale|specialistica|postgraduate"),
+    ("bachelor", "science", r"\bb\.?\s?sc\b|bachelor of science"),
+    ("bachelor", "arts", r"\bb\.?a\b\.?|bachelor of arts"),
+    ("bachelor", None, r"bachelor|triennale|undergraduate"),
+    ("high_school", None, r"high school|secondary school|diploma|maturit"),
+]
+_DEGREE_PREFIX = re.compile(
+    r"^(?:m\.?\s?sc\.?|b\.?\s?sc\.?|mba|ph\.?\s?d\.?|m\.?a\.?|b\.?a\.?|laurea (?:magistrale|triennale)|"
+    r"(?:master|bachelor)(?:'s)?(?: degree)?(?: of (?:science|arts))?)\s+(?:(?:degree )?in\s+)?",
+    re.IGNORECASE,
+)
+
+
+def degree_level(text: str) -> tuple[str | None, str | None]:
+    """'MSc Data Science' → ('master', 'science') · "Master's Degree" → ('master', None) · unknown → (None, None)."""
+    for level, kind, pattern in _DEGREES:
+        if re.search(pattern, text, re.IGNORECASE):
+            return level, kind
+    return None, None
+
+
+def field_of_study(degree_text: str) -> str | None:
+    """'MSc Data Science and Management' → 'Data Science and Management'. None if we don't recognise the degree name."""
+    m = _DEGREE_PREFIX.match(degree_text)
+    return degree_text[m.end():].strip() or None if m else None
+
+
+def choose_degree_option(degree_text: str, options: list[str]) -> str | None:
+    """The option of the same level as the CV's degree (an MSc is never offered as a Bachelor or a PhD).
+    With several options of that level: the same kind (science, arts), else the general one, else None."""
+    level, kind = degree_level(degree_text)
+    same_level = [o for o in options if level and degree_level(o)[0] == level]
+    if len(same_level) <= 1:
+        return same_level[0] if same_level else None
+    same_kind = [o for o in same_level if kind and degree_level(o)[1] == kind]
+    general = [o for o in same_level if degree_level(o)[1] is None]
+    for candidates in (same_kind, general):
+        if len(candidates) == 1:
+            return candidates[0]
+    return None
+
+
+# ---------------------------------------------------------------- university names
+
+# The same university under its different names. Workday lists often use the long official one.
+SCHOOL_ALIASES = [
+    {"luiss", "luiss guido carli", "libera universita internazionale degli studi sociali"},
+    {"universita di bologna", "university of bologna", "alma mater studiorum", "unibo"},
+    {"bocconi", "universita bocconi", "bocconi university", "universita commerciale luigi bocconi"},
+    {"sapienza", "la sapienza", "sapienza university of rome", "sapienza universita di roma"},
+    {"politecnico di milano", "polytechnic university of milan", "polimi"},
+    {"politecnico di torino", "polytechnic university of turin", "polito"},
+    {"universita cattolica del sacro cuore", "catholic university of the sacred heart", "cattolica"},
+    {"universita di roma tor vergata", "university of rome tor vergata", "tor vergata"},
+    {"universita di padova", "university of padua", "university of padova", "unipd"},
+    {"universita di milano", "university of milan", "la statale", "unimi"},
+]
+
+
+def choose_school_option(school: str, options: list[str]) -> str | None:
+    """The option that is the CV's university, also under another of its names. None if it is not in the list."""
+    target = simplify(school)
+    for names in SCHOOL_ALIASES:
+        if any(_contains(target, name) for name in names):
+            found = [o for o in options if any(_contains(simplify(o), name) for name in names)]
+            if len(found) == 1:
+                return found[0]
+    return choose_option(school, options)
+
+
+# ---------------------------------------------------------------- language levels
+
+# rank 1 (lowest) to 6. A level in the CV and an option of the form are both placed on this scale.
+_LEVELS = [
+    (6, r"native|mother tongue|madrelingua|bilingual"),
+    (5, r"\bc2\b|fluent|proficient|full professional|fluente"),
+    (4, r"\bc1\b|advanced|avanzato"),
+    (3, r"\bb2\b|upper[ -]intermediate|professional working|intermedio superiore"),
+    (2, r"\bb1\b|intermediate|limited working|conversational|intermedio"),
+    (1, r"\ba[12]\b|beginner|basic|elementary|base|principiante"),
+]
+
+
+def level_rank(text: str) -> int | None:
+    for rank, pattern in _LEVELS:
+        if re.search(pattern, text, re.IGNORECASE):
+            return rank
+    return None
+
+
+def choose_level_option(cv_level: str, options: list[str]) -> tuple[str | None, bool]:
+    """The option for a CV level such as 'C1' or 'native'. Returns (option, exact).
+    If the form has no option at the same rank we take the closest LOWER one, never a higher one."""
+    rank = level_rank(cv_level)
+    ranked = [(level_rank(o), o) for o in options if level_rank(o)]
+    not_higher = [(r, o) for r, o in ranked if rank and r <= rank]
+    if not not_higher:
+        return None, False
+    best_rank, best = max(not_higher, key=lambda pair: pair[0])
+    return best, best_rank == rank

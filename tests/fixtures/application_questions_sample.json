@@ -1,0 +1,44 @@
+{
+  "_comment": "Sample Application Questions step: until the agent exists every question goes back to the user, and blocked ones stay blocked.",
+  "step": "application_questions",
+  "fields": [
+    {
+      "field_id": "question-1",
+      "label": "Are you legally authorised to work in Italy?",
+      "type": "radio",
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "question-2",
+      "label": "Do you have experience with Tableau?",
+      "type": "radio",
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "question-3",
+      "label": "Why do you want to join us?",
+      "type": "textarea",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "question-4",
+      "label": "I consent to the processing of my personal data",
+      "type": "checkbox",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    }
+  ]
+}

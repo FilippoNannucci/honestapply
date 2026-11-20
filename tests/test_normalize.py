@@ -1,0 +1,81 @@
+"""The fixes for Workday's autofill mistakes: dates, degree names, universities, language levels."""
+import pytest
+
+from honestapply.normalize import (choose_degree_option, choose_level_option, choose_option, choose_school_option,
+                                   degree_level, field_of_study, month_year, parse_period)
+
+
+def dates(text):
+    p = parse_period(text)
+    return p and (month_year(p.start_month, p.start_year) or p.start_year, month_year(p.end_month, p.end_year) or p.end_year, p.current)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024.", ("06/2024", "09/2024", False)),  # year written once
+    ("Teaching Assistant, Università di Bologna. Feb–Jun 2024.", ("02/2024", "06/2024", False)),
+    ("MSc, LUISS. 2025–2027 (expected).", (2025, 2027, False)),
+    ("Intern, Acme. Nov–Feb 2024.", ("11/2023", "02/2024", False)),          # started the year before
+    ("Analyst, Acme. Sep 2023 – Mar 2025.", ("09/2023", "03/2025", False)),
+    ("Analyst, Acme. March 2025–Present.", ("03/2025", None, True)),
+    ("Stagista, Acme. giugno–settembre 2024.", ("06/2024", "09/2024", False)),  # Italian months
+    ("Analista, Acme. Gen 2024 - oggi.", ("01/2024", None, True)),
+])
+def test_periods(text, expected):
+    assert dates(text) == expected
+
+
+@pytest.mark.parametrize("text", ["Python (pandas, scikit-learn, matplotlib)", "Customer churn prediction (university course, 2025)",
+                                  "50k-row telecom dataset", "No dates here"])
+def test_not_a_period(text):
+    assert parse_period(text) is None
+
+
+DEGREES = ["High School Diploma", "Bachelor's Degree", "Master's Degree", "Master of Business Administration (MBA)", "Doctorate (PhD)"]
+
+
+def test_degree_names():
+    assert degree_level("MSc Data Science and Management") == ("master", "science")
+    assert degree_level("Laurea Magistrale in Economia") == ("master", None)
+    assert degree_level("BSc Economics and Management") == ("bachelor", "science")
+    assert degree_level("Diploma di maturità scientifica")[0] == "high_school"
+    assert field_of_study("MSc Data Science and Management") == "Data Science and Management"
+    assert field_of_study("Bachelor of Science in Economics") == "Economics"
+    assert field_of_study("Laurea Magistrale in Economia") == "Economia"
+    assert field_of_study("Something unusual") is None
+
+
+def test_degree_options():
+    assert choose_degree_option("MSc Data Science and Management", DEGREES) == "Master's Degree"  # not the MBA
+    assert choose_degree_option("BSc Economics and Management", DEGREES) == "Bachelor's Degree"
+    assert choose_degree_option("MSc Data Science", ["Master of Science (MSc)", "Master of Arts (MA)", "Master's Degree"]) == "Master of Science (MSc)"
+    assert choose_degree_option("Master in Finance", ["Master of Science (MSc)", "Master of Arts (MA)"]) is None  # cannot decide
+    assert choose_degree_option("MSc Data Science", ["Bachelor's Degree", "Doctorate (PhD)"]) is None             # never another level
+
+
+SCHOOLS = ["Alma Mater Studiorum - Università di Bologna", "LUISS - Libera Università Internazionale degli Studi Sociali Guido Carli",
+           "Università Commerciale Luigi Bocconi", "Other"]
+
+
+def test_university_names():
+    assert choose_school_option("LUISS Guido Carli", SCHOOLS) == SCHOOLS[1]
+    assert choose_school_option("Università di Bologna", SCHOOLS) == SCHOOLS[0]
+    assert choose_school_option("Bocconi University", SCHOOLS) == SCHOOLS[2]
+    assert choose_school_option("Università di Pisa", SCHOOLS) is None  # not in the list: we never pick "Other" or a similar name
+
+
+def test_options():
+    assert choose_option("italy", ["France", "Italy"]) == "Italy"
+    assert choose_option("Mobile", ["Landline", "Mobile"]) == "Mobile"
+    assert choose_option("Italy (+39)", ["France (+33)", "Italy (+39)"]) == "Italy (+39)"
+    assert choose_option("Portugal", ["France", "Italy"]) is None
+
+
+LEVELS = ["1 - Beginner", "2 - Intermediate", "3 - Advanced", "4 - Fluent"]
+
+
+def test_language_levels():
+    assert choose_level_option("C1", LEVELS) == ("3 - Advanced", True)
+    assert choose_level_option("B1", LEVELS) == ("2 - Intermediate", True)
+    assert choose_level_option("native", LEVELS) == ("4 - Fluent", False)     # no "native" in the form: the closest lower one
+    assert choose_level_option("B2", LEVELS) == ("2 - Intermediate", False)   # rounded DOWN, never up to Advanced
+    assert choose_level_option("C1", ["Native", "Fluent"]) == (None, False)   # only higher levels: we do not choose
