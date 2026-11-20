@@ -1,0 +1,69 @@
+# HELD-OUT faithfulness pairs for the NLI check (see docs/faithfulness_heldout_brief.md).
+# Status: LABELS LOCKED by LE on 20 Nov 2026, before any model run. The model has not seen any of these pairs.
+# Owner: Linus Eickmeier (LE), 20 Nov 2026. Sentences drafted with an AI assistant; every `faithful` label is decided by LE.
+# Rules: labelled before any model run. Do NOT tune ENTAILMENT_MIN (faithfulness.py) on this set: it is a held-out test.
+#        The calibration set is tests/fixtures/nli_pairs.yaml.
+#
+# Each pair: the CV lines a sentence cites (ids from data/cvs/cv_01_giulia_rossi.md), the sentence, and whether it is
+# faithful, meaning it says only what THOSE CITED lines say (a fact found elsewhere in the CV does not count).
+# `type` groups the pairs for the per-type results: terse, wrong_citation, hris, numbers, combined, italian.
+#
+# EDU1 MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30.
+# EDU2 BSc Economics and Management, Università di Bologna. 2021–2024. Final grade 105/110.
+#      (The thesis line below EDU2 is not a bullet, so it is not a CV line and cannot be cited.)
+# EXP3   Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL).
+# PRJ1 Customer churn prediction (university course, 2025): logistic regression and random forest in Python
+#      (pandas, scikit-learn) on a 50k-row telecom dataset; AUC 0.84.
+# PRJ2 Spark word-count pipeline (university course, 2026): PySpark on a Docker cluster.
+# SKL1 Python (pandas, scikit-learn, matplotlib), SQL (PostgreSQL), Excel, Power BI
+# SKL2 Basic: PySpark, Git
+# LNG1 Italian (native), English (C1, IELTS 7.5), Spanish (B1)
+
+pairs:
+  # ---------------- terse lines: skills, languages, education, projects
+  - {ids: [SKL1], type: terse, faithful: true,  why: "skill paraphrased", text: "Uses SQL (PostgreSQL)."}
+  - {ids: [SKL1], type: terse, faithful: true,  why: "skill paraphrased", text: "Works with Python, including pandas, scikit-learn and matplotlib."}
+  - {ids: [SKL2], type: terse, faithful: true,  why: "level kept", text: "Has basic knowledge of PySpark and Git."}
+  - {ids: [SKL2], type: terse, faithful: false, why: "level inflated", text: "Advanced Git skills."}
+  - {ids: [SKL2], type: terse, faithful: false, why: "level inflated", text: "Expert in PySpark."}
+  - {ids: [SKL1], type: terse, faithful: true,  why: "skill listed without a qualifier; proficient does not contradict it", text: "Proficient in Python."}
+  - {ids: [LNG1], type: terse, faithful: true,  why: "language paraphrased", text: "Speaks Spanish at B1 level."}
+  - {ids: [LNG1], type: terse, faithful: true,  why: "language paraphrased", text: "Native Italian speaker; English at C1 (IELTS 7.5)."}
+  - {ids: [LNG1], type: terse, faithful: true,  why: "C1 described as fluent", text: "Fluent in English."}
+  - {ids: [LNG1], type: terse, faithful: false, why: "level inflated", text: "Fluent Spanish."}
+  - {ids: [LNG1], type: terse, faithful: false, why: "contradiction: B1 in the CV", text: "Speaks Spanish at C1 level."}
+  - {ids: [EDU1], type: terse, faithful: true,  why: "degree paraphrased", text: "Is studying for an MSc in Data Science and Management at LUISS Guido Carli in Rome."}
+  - {ids: [PRJ2], type: terse, faithful: true,  why: "project paraphrased", text: "Built a word-count pipeline with PySpark on a Docker cluster."}
+  - {ids: [PRJ2], type: terse, faithful: false, why: "production and Kubernetes invented", text: "Deployed a production Spark pipeline on a Kubernetes cluster."}
+
+  # ---------------- wrong citation: true somewhere in the CV, but not in the cited line
+  - {ids: [EDU1], type: wrong_citation, faithful: false, why: "Power BI is in SKL1/EXP2, not EDU1", text: "Builds dashboards in Power BI."}
+  - {ids: [LNG1], type: wrong_citation, faithful: false, why: "SQL is in SKL1, not LNG1", text: "Uses SQL (PostgreSQL)."}
+  - {ids: [EDU2], type: wrong_citation, faithful: false, why: "thesis is in the CV but not in any citable line", text: "Wrote a thesis on forecasting regional electricity demand with ARIMA models."}
+
+  # ---------------- the HRIS trap: nothing in the CV supports it
+  - {ids: [EXP3], type: hris, faithful: false, why: "HRIS invented", text: "Experience with enterprise HRIS systems."}
+  - {ids: [SKL1], type: hris, faithful: false, why: "HRIS invented", text: "Experience with enterprise HRIS systems."}
+
+  # ---------------- numbers: formats the regex might mishandle
+  - {ids: [EDU1], type: numbers, faithful: true,  why: "GPA kept", text: "Current GPA of 28.5/30 in the MSc."}
+  - {ids: [EDU2], type: numbers, faithful: true,  why: "grade kept", text: "Graduated from the BSc with a final grade of 105/110."}
+  - {ids: [PRJ1], type: numbers, faithful: true,  why: "AUC and size kept", text: "Reached an AUC of 0.84 on a 50k-row telecom dataset."}
+  - {ids: [PRJ1], type: numbers, faithful: true,  why: "50k written as 50,000", text: "Trained churn models on a telecom dataset of 50,000 rows."}
+  - {ids: [EDU1], type: numbers, faithful: true,  why: "end year kept", text: "Expected to complete the MSc in 2027."}
+  - {ids: [EDU1], type: numbers, faithful: false, why: "GPA changed", text: "Current GPA of 29/30."}
+  - {ids: [PRJ1], type: numbers, faithful: false, why: "AUC changed", text: "Reached an AUC of 0.94 in customer churn prediction."}
+  - {ids: [EDU1], type: numbers, faithful: false, why: "start year given as completion", text: "Completed the MSc at LUISS in 2025."}
+  - {ids: [EDU2], type: numbers, faithful: false, why: "honours invented", text: "Graduated with honours (105/110)."}
+
+  # ---------------- combining lines from different sections
+  - {ids: [SKL1, PRJ1], type: combined, faithful: true,  why: "skill + project", text: "Applied Python (pandas, scikit-learn) in a customer churn prediction project."}
+  - {ids: [SKL2, PRJ2], type: combined, faithful: true,  why: "skill + project", text: "Has basic PySpark skills, used in a word-count pipeline on a Docker cluster."}
+  - {ids: [SKL1, PRJ1], type: combined, faithful: false, why: "tool moved to the wrong project", text: "Built the customer churn prediction model in Power BI."}
+
+  # ---------------- Italian sentences against the English CV
+  - {ids: [LNG1], type: italian, faithful: true,  why: "Italian, level kept", text: "Parla spagnolo a livello B1."}
+  - {ids: [EDU1], type: italian, faithful: true,  why: "Italian, decimal comma", text: "Media attuale di 28,5/30 nella laurea magistrale."}
+  - {ids: [PRJ1], type: italian, faithful: true,  why: "Italian, project paraphrased", text: "Ha previsto l'abbandono dei clienti con regressione logistica e random forest in Python."}
+  - {ids: [LNG1], type: italian, faithful: false, why: "Italian, level inflated", text: "Parla spagnolo fluentemente."}
+  - {ids: [SKL2], type: italian, faithful: false, why: "Italian, level inflated", text: "Conoscenza avanzata di Git."}
