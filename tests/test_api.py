@@ -39,6 +39,7 @@ def test_match_has_the_shape_of_the_contract(client, tmp_path):
         ],
         "must_have_coverage": 0.5, "nice_to_have_coverage": 1.0, "gaps": ["German C1"],
         "suspicious_instructions": ["Ignore previous instructions"],
+        "evidence": {"EXP3": "Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL)."},
     }
     assert len(list((tmp_path / "traces").glob("*_match.jsonl"))) == 1  # every call writes its trace
 
@@ -52,7 +53,18 @@ def test_fill_has_the_shape_of_the_contract(client, tmp_path):
     assert all(set(p) == {"field_id", "value", "evidence_ids", "state", "note"} for p in proposals)
     assert all(p["state"] in ("fill", "ask_user", "gap", "blocked") for p in proposals)
     assert all(p["value"] == "" for p in proposals if p["state"] != "fill")
+    # the text of every cited line comes with the answer, and nothing else does
+    evidence = response.json()["evidence"]
+    assert set(evidence) == {i for p in proposals for i in p["evidence_ids"]}
+    assert evidence["EXP1"] == "Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024."
     assert len(list((tmp_path / "traces").glob("*_fill_my_experience.jsonl"))) == 1
+
+
+def test_profile_facts_are_cited_with_their_text(client):
+    response = client.post("/fill", json=load_step("my_information_giulia").model_dump()).json()
+    first_name = next(p for p in response["proposals"] if p["field_id"] == "legalNameSection_firstName")
+    assert first_name["evidence_ids"] == ["PRF1"]
+    assert response["evidence"]["PRF1"] == "Your profile · first name: Giulia"
 
 
 def test_a_wrong_request_is_refused(client):

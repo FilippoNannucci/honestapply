@@ -40,6 +40,14 @@ def user_data() -> tuple[list[CVLine], CVEntries, dict[str, ProfileFact]]:
     return cv_lines, parse_cv_entries(cv_lines), load_profile(PROFILE_PATH) if PROFILE_PATH.exists() else {}
 
 
+def evidence_texts(cited: list[list[str]]) -> dict[str, str]:
+    """The text behind every id an answer cites, so the side panel can show the CV line and not only "EXP2"."""
+    cv_lines, _, profile = user_data()
+    texts = {line.id: line.text for line in cv_lines}
+    texts |= {fact.id: f"Your profile · {fact.key.replace('_', ' ')}: {fact.value}" for fact in profile.values()}
+    return {i: texts[i] for ids in cited for i in ids if i in texts}
+
+
 _postings: dict[str, JobPosting] = {}  # requirements already extracted by /match, so /fill does not ask the model again
 
 
@@ -75,7 +83,8 @@ def match(request: MatchRequest) -> MatchResponse:
         requirements=[RequirementResult(text=m.requirement.text, kind=m.requirement.kind, status=m.judgement.status,
                                         evidence_ids=m.judgement.evidence_ids, reason=m.judgement.reason) for m in matches],
         must_have_coverage=score.must_have_coverage, nice_to_have_coverage=score.nice_to_have_coverage,
-        gaps=score.gaps, suspicious_instructions=posting.suspicious_instructions)
+        gaps=score.gaps, suspicious_instructions=posting.suspicious_instructions,
+        evidence=evidence_texts([m.judgement.evidence_ids for m in matches]))
     trace.save()
     return response
 
@@ -105,7 +114,7 @@ def fill(request: FillRequest) -> FillResponse:
     counts = {state: sum(p.state == state for p in proposals) for state in ("fill", "ask_user", "gap", "blocked")}
     trace.log("response", " · ".join(f"{n} {state}" for state, n in counts.items()), **counts)
     trace.save()
-    return FillResponse(proposals=proposals)
+    return FillResponse(proposals=proposals, evidence=evidence_texts([p.evidence_ids for p in proposals]))
 
 
 def main() -> None:

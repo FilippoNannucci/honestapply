@@ -33,6 +33,7 @@ class MatchResponse(BaseModel):
     nice_to_have_coverage: float  # 0..1, computed by code
     gaps: list[str]               # must-haves that are missing
     suspicious_instructions: list[str]
+    evidence: dict[str, str] = {}  # the text of every CV line cited above, e.g. {"EXP2": "Built weekly ..."}
 
 
 # ---------------------------------------------------------------- call 2: POST /fill
@@ -74,3 +75,4 @@ class Proposal(BaseModel):
 
 class FillResponse(BaseModel):
     proposals: list[Proposal]
+    evidence: dict[str, str] = {}  # the text of every CV line or profile fact cited by the proposals

@@ -30,7 +30,8 @@ def test_match_on_E1(client):
     assert response.status_code == 200, response.text
     body = response.json()
     assert set(body) == {"title", "company", "requirements", "must_have_coverage", "nice_to_have_coverage", "gaps",
-                         "suspicious_instructions"}
+                         "suspicious_instructions", "evidence"}
+    assert set(body["evidence"]) == {i for r in body["requirements"] for i in r["evidence_ids"]}
     known = {line.id for line in load_cv(CV)}
     for r in body["requirements"]:
         assert set(r) == {"text", "kind", "status", "evidence_ids", "reason"}
@@ -49,6 +50,7 @@ def test_fill_my_experience(client):
     response = client.post("/fill", json=request.model_dump())
     assert response.status_code == 200, response.text
     proposals = {p["field_id"]: p for p in response.json()["proposals"]}
+    assert set(response.json()["evidence"]) == {i for p in proposals.values() for i in p["evidence_ids"]}
     lines = {line.id: line for line in load_cv(CV)}
     known = set(lines) | {fact.id for fact in load_profile(PROFILE).values()}
     for field in request.fields:
