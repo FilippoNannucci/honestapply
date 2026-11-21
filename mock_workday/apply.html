@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Apply: Data Analyst Intern (6 months)</title>
+  <link rel="stylesheet" href="mock.css">
+</head>
+<body>
+  <p class="mock-banner">MOCK PAGE. Fictional company and fictional form, built for the HonestApply demo. Nothing you type here is sent anywhere.</p>
+  <header class="site-header">Example Consulting S.r.l. · Careers</header>
+
+  <!--
+    How a field looks on real Workday (seen on a real form on 20 Nov 2026), and so here:
+      <div data-automation-id="formField-NAME" data-fkit-id="SECTION--NAME">   the box around one field; data-fkit-id is its stable name
+        <label for="SECTION--NAME">…</label>                                   the question
+        <input id="SECTION--NAME" …>                                           the answer
+      </div>
+    In a panel that repeats (Work Experience 1, 2, …) the name carries a Workday number, not the position: workExperience-107--jobTitle.
+  -->
+  <main data-automation-id="applyFlowPage">
+    <a data-automation-id="backToJobPosting" href="job.html">← Back to Job Posting</a>
+    <h2 data-automation-id="jobTitleHeading">Data Analyst Intern (6 months)</h2>
+
+    <!-- The progress bar. mock.js marks the open step as "progressBarActiveStep". -->
+    <ol data-automation-id="progressBar">
+      <li data-automation-id="progressBarActiveStep"><label>current step 1 of 4</label><label>My Information</label></li>
+      <li data-automation-id="progressBarInactiveStep"><label>step 2 of 4</label><label>My Experience</label></li>
+      <li data-automation-id="progressBarInactiveStep"><label>step 3 of 4</label><label>Application Questions</label></li>
+      <li data-automation-id="progressBarInactiveStep"><label>step 4 of 4</label><label>Review</label></li>
+    </ol>
+
+    <!-- ===================== STEP 1: MY INFORMATION ===================== -->
+    <section class="step" data-automation-id="applyFlowMyInfoPage">
+      <h3>My Information</h3>
+
+      <div class="field" data-automation-id="formField-source" data-fkit-id="source--source">
+        <label for="source--source">How Did You Hear About Us?<abbr>*</abbr></label>
+        <select id="source--source" name="source" aria-required="true">
+          <option value="">Select One</option>
+          <option>Company Website</option>
+          <option>Job Board - Linkedin</option>
+          <option>University Career Service</option>
+          <option>Referral</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field" data-automation-id="formField-country" data-fkit-id="country--country">
+        <label for="country--country">Country<abbr>*</abbr></label>
+        <select id="country--country" name="country" aria-required="true">
+          <option value="">Select One</option>
+          <option>France</option>
+          <option>Germany</option>
+          <option>Italy</option>
+          <option>Spain</option>
+        </select>
+      </div>
+
+      <h4>Legal Name</h4>
+      <div class="field" data-automation-id="formField-legalName--firstName" data-fkit-id="name--legalName--firstName">
+        <label for="name--legalName--firstName">Given Name(s)<abbr>*</abbr></label>
+        <input type="text" id="name--legalName--firstName" name="legalName--firstName" aria-required="true">
+      </div>
+      <div class="field" data-automation-id="formField-legalName--lastName" data-fkit-id="name--legalName--lastName">
+        <label for="name--legalName--lastName">Family Name<abbr>*</abbr></label>
+        <input type="text" id="name--legalName--lastName" name="legalName--lastName" aria-required="true">
+      </div>
+      <div class="field checkbox" data-automation-id="formField-preferredCheck" data-fkit-id="name--preferredCheck">
+        <input type="checkbox" id="name--preferredCheck" name="preferredCheck">
+        <label for="name--preferredCheck">I have a preferred name</label>
+      </div>
+
+      <h4>Address</h4>
+      <div class="field" data-automation-id="formField-addressLine1" data-fkit-id="address--addressLine1">
+        <label for="address--addressLine1">Address Line 1</label>
+        <input type="text" id="address--addressLine1" name="addressLine1">
+      </div>
+      <div class="field" data-automation-id="formField-postalCode" data-fkit-id="address--postalCode">
+        <label for="address--postalCode">Postal Code</label>
+        <input type="text" id="address--postalCode" name="postalCode">
+      </div>
+      <div class="field" data-automation-id="formField-city" data-fkit-id="address--city">
+        <label for="address--city">City</label>
+        <input type="text" id="address--city" name="city">
+      </div>
+      <div class="field" data-automation-id="formField-countryRegion" data-fkit-id="address--countryRegion">
+        <label for="address--countryRegion">Province</label>
+        <select id="address--countryRegion" name="countryRegion">
+          <option value="">Select One</option>
+          <option>Bologna</option>
+          <option>Firenze</option>
+          <option>Milano</option>
+          <option>Napoli</option>
+          <option>Roma</option>
+          <option>Torino</option>
+        </select>
+      </div>
+
+      <!-- On real Workday the email is not a field: it is the email of the account, shown as text. -->
+      <h4>Email Address</h4>
+      <p><span id="emailAddress">giulia.rossi@example.com</span></p>
+
+      <h4>Phone</h4>
+      <div class="field" data-automation-id="formField-phoneType" data-fkit-id="phoneNumber--phoneType">
+        <label for="phoneNumber--phoneType">Phone Device Type<abbr>*</abbr></label>
+        <select id="phoneNumber--phoneType" name="phoneType" aria-required="true">
+          <option value="">Select One</option>
+          <option>Home</option>
+          <option>Main</option>
+          <option>Mobile</option>
+        </select>
+      </div>
+      <div class="field" data-automation-id="formField-countryPhoneCode" data-fkit-id="phoneNumber--countryPhoneCode">
+        <label for="phoneNumber--countryPhoneCode">Country Phone Code<abbr>*</abbr></label>
+        <select id="phoneNumber--countryPhoneCode" name="countryPhoneCode" aria-required="true">
+          <option value="">Select One</option>
+          <option>France (+33)</option>
+          <option>Germany (+49)</option>
+          <option>Italy (+39)</option>
+          <option>Spain (+34)</option>
+        </select>
+      </div>
+      <div class="field" data-automation-id="formField-phoneNumber" data-fkit-id="phoneNumber--phoneNumber">
+        <label for="phoneNumber--phoneNumber">Phone Number<abbr>*</abbr></label>
+        <input type="text" id="phoneNumber--phoneNumber" name="phoneNumber" aria-required="true">
+      </div>
+      <div class="field" data-automation-id="formField-extension" data-fkit-id="phoneNumber--extension">
+        <label for="phoneNumber--extension">Phone Extension</label>
+        <input type="text" id="phoneNumber--extension" name="extension">
+      </div>
+    </section>
+
+    <!-- ===================== STEP 2: MY EXPERIENCE ===================== -->
+    <section class="step" data-automation-id="applyFlowMyExpPage" hidden>
+      <h3>My Experience</h3>
+
+      <h4>Work Experience</h4>
+      <div class="panel" role="group" aria-labelledby="Work-Experience-1-panel">
+        <h5 id="Work-Experience-1-panel">Work Experience 1</h5>
+        <div class="field" data-automation-id="formField-jobTitle" data-fkit-id="workExperience-107--jobTitle">
+          <label for="workExperience-107--jobTitle">Job Title<abbr>*</abbr></label>
+          <input type="text" id="workExperience-107--jobTitle" name="jobTitle" aria-required="true">
+        </div>
+        <div class="field" data-automation-id="formField-companyName" data-fkit-id="workExperience-107--companyName">
+          <label for="workExperience-107--companyName">Company<abbr>*</abbr></label>
+          <input type="text" id="workExperience-107--companyName" name="companyName" aria-required="true">
+        </div>
+        <div class="field" data-automation-id="formField-location" data-fkit-id="workExperience-107--location">
+          <label for="workExperience-107--location">Location</label>
+          <input type="text" id="workExperience-107--location" name="location">
+        </div>
+        <div class="field checkbox" data-automation-id="formField-currentlyWorkHere" data-fkit-id="workExperience-107--currentlyWorkHere">
+          <input type="checkbox" id="workExperience-107--currentlyWorkHere" name="currentlyWorkHere">
+          <label for="workExperience-107--currentlyWorkHere">I currently work here</label>
+        </div>
+        <div class="field" data-automation-id="formField-startDate" data-fkit-id="workExperience-107--startDate">
+          <label for="workExperience-107--startDate-dateSectionMonth-input">From<abbr>*</abbr></label>
+          <div class="date-parts" data-automation-id="dateInputWrapper">
+            <input type="text" id="workExperience-107--startDate-dateSectionMonth-input" data-automation-id="dateSectionMonth-input" aria-label="Month" placeholder="MM" maxlength="2"> /
+            <input type="text" id="workExperience-107--startDate-dateSectionYear-input" data-automation-id="dateSectionYear-input" aria-label="Year" placeholder="YYYY" maxlength="4">
+          </div>
+        </div>
+        <div class="field" data-automation-id="formField-endDate" data-fkit-id="workExperience-107--endDate">
+          <label for="workExperience-107--endDate-dateSectionMonth-input">To<abbr>*</abbr></label>
+          <div class="date-parts" data-automation-id="dateInputWrapper">
+            <input type="text" id="workExperience-107--endDate-dateSectionMonth-input" data-automation-id="dateSectionMonth-input" aria-label="Month" placeholder="MM" maxlength="2"> /
+            <input type="text" id="workExperience-107--endDate-dateSectionYear-input" data-automation-id="dateSectionYear-input" aria-label="Year" placeholder="YYYY" maxlength="4">
+          </div>
+        </div>
+        <div class="field" data-automation-id="formField-roleDescription" data-fkit-id="workExperience-107--roleDescription">
+          <label for="workExperience-107--roleDescription">Role Description</label>
+          <textarea id="workExperience-107--roleDescription" name="roleDescription" rows="4"></textarea>
+        </div>
+      </div>
+      <div class="panel" role="group" aria-labelledby="Work-Experience-2-panel">
+        <h5 id="Work-Experience-2-panel">Work Experience 2</h5>
+        <div class="field" data-automation-id="formField-jobTitle" data-fkit-id="workExperience-108--jobTitle">
+          <label for="workExperience-108--jobTitle">Job Title<abbr>*</abbr></label>
+          <input type="text" id="workExperience-108--jobTitle" name="jobTitle" aria-required="true">
+        </div>
+        <div class="field" data-automation-id="formField-companyName" data-fkit-id="workExperience-108--companyName">
+          <label for="workExperience-108--companyName">Company<abbr>*</abbr></label>
+          <input type="text" id="workExperience-108--companyName" name="companyName" aria-required="true">
+        </div>
+        <div class="field" data-automation-id="formField-location" data-fkit-id="workExperience-108--location">
+          <label for="workExperience-108--location">Location</label>
+          <input type="text" id="workExperience-108--location" name="location">
+        </div>
+        <div class="field checkbox" data-automation-id="formField-currentlyWorkHere" data-fkit-id="workExperience-108--currentlyWorkHere">
+          <input type="checkbox" id="workExperience-108--currentlyWorkHere" name="currentlyWorkHere">
+          <label for="workExperience-108--currentlyWorkHere">I currently work here</label>
+        </div>
+        <div class="field" data-automation-id="formField-startDate" data-fkit-id="workExperience-108--startDate">
+          <label for="workExperience-108--startDate-dateSectionMonth-input">From<abbr>*</abbr></label>
+          <div class="date-parts" data-automation-id="dateInputWrapper">
+            <input type="text" id="workExperience-108--startDate-dateSectionMonth-input" data-automation-id="dateSectionMonth-input" aria-label="Month" placeholder="MM" maxlength="2"> /
+            <input type="text" id="workExperience-108--startDate-dateSectionYear-input" data-automation-id="dateSectionYear-input" aria-label="Year" placeholder="YYYY" maxlength="4">
+          </div>
+        </div>
+        <div class="field" data-automation-id="formField-endDate" data-fkit-id="workExperience-108--endDate">
+          <label for="workExperience-108--endDate-dateSectionMonth-input">To<abbr>*</abbr></label>
+          <div class="date-parts" data-automation-id="dateInputWrapper">
+            <input type="text" id="workExperience-108--endDate-dateSectionMonth-input" data-automation-id="dateSectionMonth-input" aria-label="Month" placeholder="MM" maxlength="2"> /
+            <input type="text" id="workExperience-108--endDate-dateSectionYear-input" data-automation-id="dateSectionYear-input" aria-label="Year" placeholder="YYYY" maxlength="4">
+          </div>
+        </div>
+        <div class="field" data-automation-id="formField-roleDescription" data-fkit-id="workExperience-108--roleDescription">
+          <label for="workExperience-108--roleDescription">Role Description</label>
+          <textarea id="workExperience-108--roleDescription" name="roleDescription" rows="4"></textarea>
+        </div>
+      </div>
+
+      <h4>Education</h4>
+      <div class="panel" role="group" aria-labelledby="Education-1-panel">
+        <h5 id="Education-1-panel">Education 1</h5>
+        <div class="field" data-automation-id="formField-schoolName" data-fkit-id="education-129--schoolName">
+          <label for="education-129--schoolName">School or University</label>
+          <input type="text" id="education-129--schoolName" name="schoolName">
+        </div>
+        <div class="field" data-automation-id="formField-degree" data-fkit-id="education-129--degree">
+          <label for="education-129--degree">Degree<abbr>*</abbr></label>
+          <select id="education-129--degree" name="degree" aria-required="true">
+            <option value="">Select One</option>
+            <option>High School Diploma</option>
+            <option>Bachelor's Degree</option>
+            <option>Master's Degree</option>
+            <option>Doctorate</option>
+          </select>
+        </div>
+        <div class="field" data-automation-id="formField-fieldOfStudy" data-fkit-id="education-129--fieldOfStudy">
+          <label for="education-129--fieldOfStudy">Field of Study</label>
+          <div data-automation-id="multiSelectContainer" data-list="fieldOfStudy">
+            <div class="chips"></div>                                   <!-- the entries already chosen -->
+            <input type="text" id="education-129--fieldOfStudy" placeholder="Search">       <!-- type, then press Enter -->
+            <div class="results" role="listbox" hidden></div>           <!-- the entries found; click one to choose it -->
+          </div>
+        </div>
+        <div class="field" data-automation-id="formField-gradeAverage" data-fkit-id="education-129--gradeAverage">
+          <label for="education-129--gradeAverage">Overall Result (GPA)</label>
+          <input type="text" id="education-129--gradeAverage" name="gradeAverage">
+        </div>
+        <div class="field" data-automation-id="formField-firstYearAttended" data-fkit-id="education-129--firstYearAttended">
+          <label for="education-129--firstYearAttended-dateSectionYear-input">From</label>
+          <div class="date-parts" data-automation-id="dateInputWrapper">
+            <input type="text" id="education-129--firstYearAttended-dateSectionYear-input" data-automation-id="dateSectionYear-input" aria-label="Year" placeholder="YYYY" maxlength="4">
+          </div>
+        </div>
+        <div class="field" data-automation-id="formField-lastYearAttended" data-fkit-id="education-129--lastYearAttended">
+          <label for="education-129--lastYearAttended-dateSectionYear-input">To (Actual or Expected)</label>
+          <div class="date-parts" data-automation-id="dateInputWrapper">
+            <input type="text" id="education-129--lastYearAttended-dateSectionYear-input" data-automation-id="dateSectionYear-input" aria-label="Year" placeholder="YYYY" maxlength="4">
+          </div>
+        </div>
+      </div>
+
+      <h4>Skills</h4>
+      <div class="field" data-automation-id="formField-skills" data-fkit-id="skills--skills">
+        <label for="skills--skills">Type to Add Skills</label>
+        <div data-automation-id="multiSelectContainer" data-list="skills">
+          <div class="chips"></div>                                   <!-- the entries already chosen -->
+          <input type="text" id="skills--skills" placeholder="Search">       <!-- type, then press Enter -->
+          <div class="results" role="listbox" hidden></div>           <!-- the entries found; click one to choose it -->
+        </div>
+      </div>
+
+      <h4>Resume/CV</h4>
+      <div class="field" data-automation-id="formField-">
+        <label for="resume">Upload a file (5MB max)<abbr>*</abbr></label>
+        <div data-automation-id="attachments-FileUpload">
+          <input type="file" id="resume" data-automation-id="file-upload-input-ref">
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== STEP 3: APPLICATION QUESTIONS ===================== -->
+    <!-- Every company writes its own questions. Their names are codes, so only the text says what is asked. -->
+    <section class="step" data-automation-id="applyFlowPrimaryQuestionsPage" hidden>
+      <h3>Application Questions</h3>
+
+      <div class="field" data-automation-id="formField-4c1e9a70b2d30001" data-fkit-id="primaryQuestionnaire--4c1e9a70b2d30001">
+        <fieldset>
+          <legend>Do you possess a valid work permit in the country where this position is based?<abbr>*</abbr></legend>
+          <select id="primaryQuestionnaire--4c1e9a70b2d30001" name="4c1e9a70b2d30001" aria-required="true">
+            <option value="">Select One</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </fieldset>
+      </div>
+      <div class="field" data-automation-id="formField-4c1e9a70b2d30004" data-fkit-id="primaryQuestionnaire--4c1e9a70b2d30004">
+        <fieldset>
+          <legend>Have you signed an agreement with a current or former employer that limits where you can work (for example a non-compete clause)?</legend>
+          <select id="primaryQuestionnaire--4c1e9a70b2d30004" name="4c1e9a70b2d30004">
+            <option value="">Select One</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </fieldset>
+      </div>
+      <div class="field" data-automation-id="formField-4c1e9a70b2d30007" data-fkit-id="primaryQuestionnaire--4c1e9a70b2d30007">
+        <fieldset>
+          <legend>Does a close relative of yours work for Example Consulting S.r.l. or for one of its clients?</legend>
+          <select id="primaryQuestionnaire--4c1e9a70b2d30007" name="4c1e9a70b2d30007">
+            <option value="">Select One</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </fieldset>
+      </div>
+      <div class="field" data-automation-id="formField-4c1e9a81c5f00001" data-fkit-id="primaryQuestionnaire--4c1e9a81c5f00001">
+        <fieldset>
+          <legend>Why are you interested in this role?<abbr>*</abbr></legend>
+          <textarea id="primaryQuestionnaire--4c1e9a81c5f00001" name="4c1e9a81c5f00001" rows="5" aria-required="true"></textarea>
+        </fieldset>
+      </div>
+      <div class="field" data-automation-id="formField-4c1e9a81c5f00004" data-fkit-id="primaryQuestionnaire--4c1e9a81c5f00004">
+        <fieldset>
+          <legend>Do you speak German at C1 level or above?<abbr>*</abbr></legend>
+          <select id="primaryQuestionnaire--4c1e9a81c5f00004" name="4c1e9a81c5f00004" aria-required="true">
+            <option value="">Select One</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </fieldset>
+      </div>
+      <div class="field" data-automation-id="formField-4c1e9a92d7a10001" data-fkit-id="primaryQuestionnaire--4c1e9a92d7a10001">
+        <fieldset>
+          <legend>Do you have a disability? (voluntary, used only for equal-opportunity statistics)</legend>
+          <select id="primaryQuestionnaire--4c1e9a92d7a10001" name="4c1e9a92d7a10001">
+            <option value="">Select One</option>
+            <option>Yes</option>
+            <option>No</option>
+            <option>I do not wish to answer</option>
+          </select>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- ===================== STEP 4: REVIEW ===================== -->
+    <section class="step" hidden>
+      <h3>Review</h3>
+      <p>Check your answers. Go back to change them.</p>
+      <div id="reviewList"></div>   <!-- mock.js writes the answers here -->
+      <p id="submitMessage" class="mock-banner" hidden>This is a mock: nothing was sent.</p>
+    </section>
+
+    <footer class="page-footer" data-automation-id="pageFooter">
+      <button type="button" class="button" data-automation-id="pageFooterBackButton">Back</button>
+      <button type="button" class="button primary" data-automation-id="pageFooterNextButton">Save and Continue</button>
+    </footer>
+  </main>
+
+  <script src="mock.js"></script>
+</body>
+</html>

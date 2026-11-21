@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>HonestApply</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <h1>HonestApply</h1>
+  <p class="tagline">It proposes, you approve. It never submits.</p>
+
+  <section>
+    <h2>1. Check my fit</h2>
+    <p>Open a job posting, then click the button.</p>
+    <button id="checkFit" class="primary">Check my fit</button>
+  </section>
+
+  <!-- The answer of /match. sidepanel.js fills the empty elements. -->
+  <section id="match" hidden>
+    <h2 id="matchTitle"></h2>
+    <p id="matchScore" class="score"></p>
+
+    <div id="suspiciousBox" class="warning" hidden>
+      <b>This posting contains text that looks like instructions for an AI. HonestApply did not follow it:</b>
+      <ul id="suspicious"></ul>
+    </div>
+
+    <details id="matchDetails" open>
+      <summary>Requirements and gaps</summary>
+      <h3>Requirements</h3>
+      <ul id="requirements"></ul>
+      <h3>Gaps</h3>
+      <ul id="gaps"></ul>
+    </details>
+
+    <div id="gate">
+      <b>Apply?</b>
+      <button id="applyYes" class="primary">Yes</button>
+      <button id="applyNo">No</button>
+    </div>
+    <p id="decision"></p>
+  </section>
+
+  <!-- Shown only after the user answered Yes to "Apply?". -->
+  <section id="fill" hidden>
+    <h2>2. Fill this step</h2>
+    <p>Open one step of the application, then click the button. Do it again on each step.</p>
+    <button id="propose" class="primary">Propose values</button>
+
+    <h3 id="stepName"></h3>
+    <ul id="proposals"></ul>   <!-- the answer of /fill, one line per field -->
+
+    <button id="write" class="primary" hidden>Write approved values</button>
+    <p id="writeResult"></p>
+    <h3 id="leftTitle" hidden>Still empty in this step</h3>
+    <ul id="leftList"></ul>   <!-- what the user still has to fill in; * = required -->
+
+    <details id="cvBox">
+      <summary>Your CV file</summary>
+      <p>Choose it once. HonestApply keeps it in this browser and attaches it where a form asks for a resume.
+         It is never sent to the backend.</p>
+      <input type="file" id="cvFile">
+      <p id="cvSaved"></p>
+    </details>
+  </section>
+
+  <p id="status"></p>   <!-- progress and error messages, always visible at the bottom -->
+
+  <script src="page.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

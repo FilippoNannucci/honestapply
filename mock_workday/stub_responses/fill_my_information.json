@@ -1,0 +1,29 @@
+{
+  "proposals": [
+    {"field_id": "source--source", "value": "", "evidence_ids": [], "state": "ask_user", "note": "Not in the CV or the profile: choose it yourself."},
+    {"field_id": "country--country", "value": "Italy", "evidence_ids": ["PRF11"], "state": "fill", "note": ""},
+    {"field_id": "name--legalName--firstName", "value": "Giulia", "evidence_ids": ["PRF1"], "state": "fill", "note": ""},
+    {"field_id": "name--legalName--lastName", "value": "Rossi", "evidence_ids": ["PRF2"], "state": "fill", "note": ""},
+    {"field_id": "name--preferredCheck", "value": "", "evidence_ids": [], "state": "ask_user", "note": "Tick it only if you use a name different from your legal name."},
+    {"field_id": "address--addressLine1", "value": "Via Esempio 1", "evidence_ids": ["PRF7"], "state": "fill", "note": ""},
+    {"field_id": "address--postalCode", "value": "00100", "evidence_ids": ["PRF9"], "state": "fill", "note": ""},
+    {"field_id": "address--city", "value": "Rome", "evidence_ids": ["PRF8"], "state": "fill", "note": ""},
+    {"field_id": "address--countryRegion", "value": "Roma", "evidence_ids": ["PRF10"], "state": "fill", "note": ""},
+    {"field_id": "phoneNumber--phoneType", "value": "Mobile", "evidence_ids": ["PRF6"], "state": "fill", "note": ""},
+    {"field_id": "phoneNumber--countryPhoneCode", "value": "Italy (+39)", "evidence_ids": ["PRF4"], "state": "fill", "note": ""},
+    {"field_id": "phoneNumber--phoneNumber", "value": "3330000000", "evidence_ids": ["PRF5"], "state": "fill", "note": "Without +39: the prefix has its own field."},
+    {"field_id": "phoneNumber--extension", "value": "", "evidence_ids": [], "state": "ask_user", "note": "Optional. Leave it empty if you have none."}
+  ],
+  "evidence": {
+    "PRF11": "Your profile · country: Italy",
+    "PRF1": "Your profile · first name: Giulia",
+    "PRF2": "Your profile · last name: Rossi",
+    "PRF7": "Your profile · address line1: Via Esempio 1",
+    "PRF9": "Your profile · postal code: 00100",
+    "PRF8": "Your profile · city: Rome",
+    "PRF10": "Your profile · region: Roma",
+    "PRF6": "Your profile · phone device type: Mobile",
+    "PRF4": "Your profile · phone country code: Italy (+39)",
+    "PRF5": "Your profile · phone: 3330000000"
+  }
+}

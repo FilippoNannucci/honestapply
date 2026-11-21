@@ -1,0 +1,35 @@
+{
+  "proposals": [
+    {"field_id": "workExperience-1--jobTitle", "value": "Business Analyst Intern", "evidence_ids": ["EXP1"], "state": "fill", "note": ""},
+    {"field_id": "workExperience-1--companyName", "value": "Fictional Retail S.p.A.", "evidence_ids": ["EXP1"], "state": "fill", "note": ""},
+    {"field_id": "workExperience-1--location", "value": "Milan", "evidence_ids": ["EXP1"], "state": "fill", "note": ""},
+    {"field_id": "workExperience-1--currentlyWorkHere", "value": "false", "evidence_ids": ["EXP1"], "state": "fill", "note": "The CV gives an end date (09/2024)."},
+    {"field_id": "workExperience-1--startDate", "value": "06/2024", "evidence_ids": ["EXP1"], "state": "fill", "note": ""},
+    {"field_id": "workExperience-1--endDate", "value": "09/2024", "evidence_ids": ["EXP1"], "state": "fill", "note": ""},
+    {"field_id": "workExperience-1--roleDescription", "value": "Built weekly sales dashboards in Power BI for 40 stores. Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL). Presented findings to the regional sales manager every two weeks.", "evidence_ids": ["EXP2", "EXP3", "EXP4"], "state": "fill", "note": ""},
+    {"field_id": "workExperience-2--jobTitle", "value": "Teaching Assistant (Statistics I)", "evidence_ids": ["EXP5"], "state": "fill", "note": ""},
+    {"field_id": "workExperience-2--companyName", "value": "Università di Bologna", "evidence_ids": ["EXP5"], "state": "fill", "note": ""},
+    {"field_id": "workExperience-2--location", "value": "", "evidence_ids": [], "state": "ask_user", "note": "The CV names the university, not the city."},
+    {"field_id": "workExperience-2--currentlyWorkHere", "value": "false", "evidence_ids": ["EXP5"], "state": "fill", "note": "The CV gives an end date (06/2024)."},
+    {"field_id": "workExperience-2--startDate", "value": "02/2024", "evidence_ids": ["EXP5"], "state": "fill", "note": ""},
+    {"field_id": "workExperience-2--endDate", "value": "06/2024", "evidence_ids": ["EXP5"], "state": "fill", "note": ""},
+    {"field_id": "workExperience-2--roleDescription", "value": "Ran weekly exercise sessions for about 60 students.", "evidence_ids": ["EXP6"], "state": "fill", "note": ""},
+    {"field_id": "education-1--schoolName", "value": "LUISS Guido Carli", "evidence_ids": ["EDU1"], "state": "fill", "note": ""},
+    {"field_id": "education-1--degree", "value": "Master's Degree", "evidence_ids": ["EDU1"], "state": "fill", "note": ""},
+    {"field_id": "education-1--fieldOfStudy", "value": "Data Science and Management", "evidence_ids": ["EDU1"], "state": "fill", "note": "Workday has its own list: search it and pick the closest entry."},
+    {"field_id": "education-1--gradeAverage", "value": "28.5", "evidence_ids": ["EDU1"], "state": "fill", "note": "Out of 30."},
+    {"field_id": "education-1--firstYearAttended", "value": "2025", "evidence_ids": ["EDU1"], "state": "fill", "note": ""},
+    {"field_id": "education-1--lastYearAttended", "value": "2027", "evidence_ids": ["EDU1"], "state": "fill", "note": "Expected."},
+    {"field_id": "skills--skills", "value": "Python, SQL, Excel, Power BI", "evidence_ids": ["SKL1"], "state": "fill", "note": "Workday has its own list: search each skill and pick the closest entry."}
+  ],
+  "evidence": {
+    "EXP1": "Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024.",
+    "EXP2": "Built weekly sales dashboards in Power BI for 40 stores.",
+    "EXP3": "Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL).",
+    "EXP4": "Presented findings to the regional sales manager every two weeks.",
+    "EXP5": "Teaching Assistant (Statistics I), Università di Bologna. Feb–Jun 2024.",
+    "EXP6": "Ran weekly exercise sessions for about 60 students.",
+    "EDU1": "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30.",
+    "SKL1": "Python (pandas, scikit-learn, matplotlib), SQL (PostgreSQL), Excel, Power BI"
+  }
+}

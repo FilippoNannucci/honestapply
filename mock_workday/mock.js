@@ -1,0 +1,127 @@
+// Mock Workday: moves between the steps of apply.html and builds the Review page.
+// This file belongs to the fake website. HonestApply (the extension) never runs it and never clicks its buttons.
+
+const steps = document.querySelectorAll(".step");                                     // the 4 <section class="step">
+const barItems = document.querySelectorAll('[data-automation-id="progressBar"] li');  // the 4 items of the progress bar
+const backButton = document.querySelector('[data-automation-id="pageFooterBackButton"]');
+const nextButton = document.querySelector('[data-automation-id="pageFooterNextButton"]');
+let current = 0;                                                                      // the step that is open (0 = first)
+
+// Show step number n and hide the others.
+function showStep(n) {
+  current = n;
+  steps.forEach((step, i) => { step.hidden = i !== n; });
+
+  // Real Workday marks every step of the bar as Completed, Active or Inactive: do the same.
+  barItems.forEach((item, i) => {
+    const state = i < n ? "Completed" : i === n ? "Active" : "Inactive";
+    const words = i < n ? "completed step " : i === n ? "current step " : "step ";
+    item.setAttribute("data-automation-id", "progressBar" + state + "Step");
+    item.querySelector("label").textContent = words + (i + 1) + " of " + steps.length;
+  });
+
+  const isReview = n === steps.length - 1;
+  if (isReview) buildReview();
+  nextButton.textContent = isReview ? "Submit" : "Save and Continue";
+  backButton.hidden = n === 0;
+  window.scrollTo(0, 0);
+}
+
+// The answer in one field, as text.
+function valueOf(field) {
+  const dateParts = field.querySelectorAll('[data-automation-id^="dateSection"]');   // month and year boxes
+  if (dateParts.length > 0) {
+    return Array.from(dateParts).map((part) => part.value).filter((value) => value !== "").join("/");
+  }
+  if (field.querySelector('[data-automation-id="multiSelectContainer"]')) {          // a list you search: the chosen entries
+    return Array.from(field.querySelectorAll('[data-automation-id="selectedItem"]')).map((chip) => chip.textContent).join(", ");
+  }
+  const input = field.querySelector("input, select, textarea");
+  if (input.type === "checkbox") return input.checked ? "Yes" : "No";
+  if (input.type === "file") return input.files.length > 0 ? input.files[0].name : "";
+  return input.value;
+}
+
+// Review page: list every question of the first three steps with its answer.
+function buildReview() {
+  const list = document.getElementById("reviewList");
+  list.textContent = "";                                 // empty the old list
+  for (let i = 0; i < steps.length - 1; i++) {
+    const heading = document.createElement("h4");
+    heading.textContent = steps[i].querySelector("h3").textContent;
+    list.append(heading);
+    steps[i].querySelectorAll(".field").forEach((field) => {
+      const row = document.createElement("p");
+      const question = field.querySelector("legend, label").textContent.replace("*", "").trim();
+      const panel = field.closest(".panel");             // e.g. the "Work Experience 1" box, if the field is in one
+      const prefix = panel ? panel.querySelector("h5").textContent + ", " : "";
+      row.textContent = prefix + question + ": " + (valueOf(field) || "(empty)");
+      list.append(row);
+    });
+  }
+}
+
+// ---------- lists you search (Skills, Field of Study), like on Workday ----------
+// Workday has its own dictionary: the names are its names, not the CV's. These two lists are invented, with the same kind of traps.
+const LISTS = {
+  skills: ["Apache Spark", "Bloomberg Software", "Bloomberg Terminal", "Data Analysis", "Data Analytics", "Excel Macros", "Git", "GitHub",
+           "GitLab", "LaTeX Typesetting", "Matplotlib", "Microsoft Excel", "Microsoft Office", "Microsoft Power BI",
+           "Microsoft Power BI Desktop", "NumPy", "Pandas Python Library", "PostgreSQL", "PROC SQL", "PySpark", "Python",
+           "Python (Programming Language)", "Python Frameworks", "R Programming", "scikit-learn", "SQL", "SQL Profiler", "Statistics",
+           "Tableau"],
+  fieldOfStudy: ["Business Administration and Management", "Computer Science", "Data Analytics", "Data Science", "Economics", "Finance",
+                 "Management", "Mathematics", "Statistics"],
+};
+
+document.querySelectorAll('[data-automation-id="multiSelectContainer"]').forEach((container) => {
+  const names = LISTS[container.dataset.list];
+  const chips = container.querySelector(".chips");
+  const search = container.querySelector("input");
+  const results = container.querySelector(".results");
+
+  // Choose an entry, or remove it if it is already chosen.
+  function toggle(name) {
+    const chosen = Array.from(chips.children).find((chip) => chip.textContent === name);
+    if (chosen) {
+      chosen.remove();
+    } else {
+      const chip = document.createElement("span");
+      chip.setAttribute("data-automation-id", "selectedItem");
+      chip.textContent = name;
+      chip.addEventListener("click", () => chip.remove());     // click a chosen entry to remove it
+      chips.append(chip);
+    }
+  }
+
+  // Show the entries whose name contains what was typed.
+  function showResults() {
+    const typed = search.value.trim().toLowerCase();
+    results.textContent = "";
+    const found = names.filter((name) => name.toLowerCase().includes(typed));
+    for (const name of found) {
+      const row = document.createElement("div");
+      row.setAttribute("data-automation-id", "promptLeafNode");
+      const option = document.createElement("div");
+      option.setAttribute("data-automation-id", "promptOption");
+      option.textContent = name;
+      row.append(option);
+      row.addEventListener("click", () => toggle(name));
+      results.append(row);
+    }
+    if (found.length === 0) results.textContent = "No Items.";
+    results.hidden = false;
+  }
+
+  search.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") setTimeout(showResults, 300);   // real Workday answers after a moment, so the mock waits too
+    if (event.key === "Escape") results.hidden = true;
+  });
+});
+
+nextButton.addEventListener("click", () => {
+  if (current < steps.length - 1) showStep(current + 1);
+  else document.getElementById("submitMessage").hidden = false;   // "Submit" in the mock sends nothing
+});
+backButton.addEventListener("click", () => showStep(current - 1));
+
+showStep(0);

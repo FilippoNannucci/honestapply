@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "HonestApply",
+  "version": "0.1",
+  "description": "Checks your fit for a Workday posting and proposes form values that cite your CV. You approve every value. It never submits.",
+  "permissions": ["sidePanel", "scripting", "storage"],
+  "host_permissions": [
+    "http://127.0.0.1:8000/*",
+    "http://127.0.0.1:8080/*",
+    "http://localhost:8080/*",
+    "https://*.myworkdayjobs.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "action": { "default_title": "Open HonestApply" }
+}

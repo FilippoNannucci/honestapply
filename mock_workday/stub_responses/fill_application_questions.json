@@ -1,0 +1,11 @@
+{
+  "proposals": [
+    {"field_id": "primaryQuestionnaire--4c1e9a70b2d30001", "value": "", "evidence_ids": [], "state": "ask_user", "note": "Only you can answer this."},
+    {"field_id": "primaryQuestionnaire--4c1e9a70b2d30004", "value": "", "evidence_ids": [], "state": "ask_user", "note": "Only you can answer this."},
+    {"field_id": "primaryQuestionnaire--4c1e9a70b2d30007", "value": "", "evidence_ids": [], "state": "ask_user", "note": "Only you can answer this."},
+    {"field_id": "primaryQuestionnaire--4c1e9a81c5f00001", "value": "", "evidence_ids": [], "state": "ask_user", "note": "Open questions are yours to write."},
+    {"field_id": "primaryQuestionnaire--4c1e9a81c5f00004", "value": "", "evidence_ids": [], "state": "ask_user", "note": "Only you can answer this."},
+    {"field_id": "primaryQuestionnaire--4c1e9a92d7a10001", "value": "", "evidence_ids": [], "state": "blocked", "note": "Voluntary disclosure: HonestApply never touches this field."}
+  ],
+  "evidence": {}
+}

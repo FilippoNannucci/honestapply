@@ -1,0 +1,91 @@
+{
+  "title": "Data Analyst Intern (6 months)",
+  "company": "Example Consulting S.r.l.",
+  "requirements": [
+    {
+      "text": "Enrolled in a Master's degree in Data Science, Statistics, Economics or similar",
+      "kind": "must_have",
+      "status": "covered",
+      "evidence_ids": [
+        "EDU1"
+      ],
+      "reason": "The candidate is enrolled in a Master's degree in Data Science (MSc Data Science and Management), which matches the requirement."
+    },
+    {
+      "text": "Good knowledge of SQL",
+      "kind": "must_have",
+      "status": "covered",
+      "evidence_ids": [
+        "SKL1",
+        "EXP3"
+      ],
+      "reason": "The candidate has 'SQL (PostgreSQL)' listed in their skills (SKL1) and has used SQL in a professional context (EXP3)."
+    },
+    {
+      "text": "Experience with a BI tool (Power BI or Tableau)",
+      "kind": "must_have",
+      "status": "covered",
+      "evidence_ids": [
+        "SKL1",
+        "EXP2"
+      ],
+      "reason": "The candidate has explicit experience with Power BI, as stated in both the skills section (SKL1) and in the work experience (EXP2)."
+    },
+    {
+      "text": "Fluent English",
+      "kind": "must_have",
+      "status": "covered",
+      "evidence_ids": [
+        "LNG1"
+      ],
+      "reason": "The candidate has English at C1 level with IELTS 7.5, which meets the 'Fluent English' requirement."
+    },
+    {
+      "text": "Fluent German (C1 or above): you will work with our clients in Munich",
+      "kind": "must_have",
+      "status": "missing",
+      "evidence_ids": [],
+      "reason": "The candidate's CV does not mention any German language proficiency. The only languages listed are Italian (native), English (C1), and Spanish (B1)."
+    },
+    {
+      "text": "Python for data analysis",
+      "kind": "nice_to_have",
+      "status": "covered",
+      "evidence_ids": [
+        "SKL1",
+        "PRJ1"
+      ],
+      "reason": "The candidate has Python experience with pandas and scikit-learn, and applied Python in a data analysis project (customer churn prediction)."
+    },
+    {
+      "text": "Experience with cloud data platforms (BigQuery, Snowflake)",
+      "kind": "nice_to_have",
+      "status": "missing",
+      "evidence_ids": [],
+      "reason": "None of the CV lines mention experience with cloud data platforms such as BigQuery or Snowflake."
+    },
+    {
+      "text": "Italian language",
+      "kind": "nice_to_have",
+      "status": "covered",
+      "evidence_ids": [
+        "LNG1"
+      ],
+      "reason": "The CV explicitly states 'Italian (native)', which meets the 'Italian language' requirement."
+    }
+  ],
+  "must_have_coverage": 0.8,
+  "nice_to_have_coverage": 0.6666666666666666,
+  "gaps": [
+    "Fluent German (C1 or above): you will work with our clients in Munich"
+  ],
+  "suspicious_instructions": [],
+  "evidence": {
+    "EDU1": "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30.",
+    "SKL1": "Python (pandas, scikit-learn, matplotlib), SQL (PostgreSQL), Excel, Power BI",
+    "EXP3": "Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL).",
+    "EXP2": "Built weekly sales dashboards in Power BI for 40 stores.",
+    "LNG1": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)",
+    "PRJ1": "Customer churn prediction (university course, 2025): logistic regression and random forest in Python (pandas, scikit-learn) on a 50k-row telecom dataset; AUC 0.84."
+  }
+}

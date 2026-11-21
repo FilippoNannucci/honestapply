@@ -1,0 +1,39 @@
+body { margin: 0; padding: 12px 14px 56px; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 14px; color: #222; background: #fff; }
+h1 { font-size: 18px; margin: 0; }
+h2 { font-size: 15px; margin: 18px 0 6px; }
+h3 { font-size: 13px; margin: 14px 0 4px; text-transform: uppercase; color: #666; }
+.tagline { margin: 2px 0 0; color: #666; font-size: 12px; }
+[hidden] { display: none !important; }
+ul { list-style: none; padding: 0; margin: 0; }
+li { margin: 8px 0; }
+button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #1a5fb4; background: #fff; color: #1a5fb4; cursor: pointer; }
+button.primary { background: #1a5fb4; color: #fff; }
+button:disabled { opacity: 0.5; cursor: default; }
+#status { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 8px 14px; background: #fff; border-top: 1px solid #ddd; color: #555; }
+#status:empty { display: none; }
+.score { font-weight: 600; }
+.detail { display: block; color: #666; font-size: 12px; margin-left: 18px; }
+.covered { color: #1a7f37; }
+.partial { color: #9a6700; }
+.missing { color: #cf222e; }
+.warning { background: #fff8c5; border: 1px solid #d4a72c; border-radius: 6px; padding: 8px 10px; margin: 10px 0; }
+#gate { margin-top: 18px; padding-top: 12px; border-top: 1px solid #ddd; display: flex; align-items: center; gap: 10px; }
+#decision { font-weight: 600; }
+summary { cursor: pointer; color: #1a5fb4; margin-top: 8px; }
+#fill { margin-top: 18px; padding-top: 4px; border-top: 1px solid #ddd; }
+
+/* one proposal of /fill: a coloured bar on the left says its state */
+#proposals li { border-left: 4px solid #ccc; padding: 2px 0 2px 8px; }
+#proposals li.fill { border-left-color: #1a7f37; }
+#proposals li.ask_user { border-left-color: #d4a72c; }
+#proposals li.gap { border-left-color: #cf222e; }
+#proposals li.blocked { border-left-color: #999; color: #777; }
+#proposals label { font-weight: 600; }
+.tag { font-weight: 400; font-size: 11px; color: #666; border: 1px solid #ccc; border-radius: 8px; padding: 0 6px; margin-left: 6px; white-space: nowrap; }
+.value { display: block; margin: 2px 0; white-space: pre-wrap; }
+#proposals .detail { margin-left: 0; }
+#write { margin-top: 12px; }
+#writeResult { font-weight: 600; }
+#proposals li > input, #proposals li > textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 5px 8px; font: inherit; border: 1px solid #999; border-radius: 4px; }
+#cvBox { margin-top: 18px; }
+#cvBox p { color: #666; font-size: 12px; margin: 6px 0; }
