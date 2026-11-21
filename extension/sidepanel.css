@@ -37,3 +37,5 @@ summary { cursor: pointer; color: #1a5fb4; margin-top: 8px; }
 #proposals li > input, #proposals li > textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 5px 8px; font: inherit; border: 1px solid #999; border-radius: 4px; }
 #cvBox { margin-top: 18px; }
 #cvBox p { color: #666; font-size: 12px; margin: 6px 0; }
+.source { font-style: italic; }
+#backend { margin-top: 4px; }

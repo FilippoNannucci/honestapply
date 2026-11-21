@@ -44,12 +44,17 @@ The panel and the web page are two separate worlds. `sidepanel.js` cannot see th
 - `side_panel`: the page shown in the panel.
 - `action`: the icon in the toolbar and its tooltip.
 
+## When the panel opens
+`checkBackend` calls `GET /health` and writes under the title whether the backend is running, which model it uses and which CV it
+has loaded. So the user sees whose CV the proposals will come from before anything else happens.
+
 ## What sidepanel.js does when you click "Check my fit"
 1. `runInPage(readPosting)`: runs `readPosting` in the open tab. It returns the text inside `jobPostingHeader` and
    `jobPostingDescription`, or an empty text if the page is not a posting.
 2. `callBackend("/match", …)`: sends `{ posting_text, posting_url }` to the backend and waits up to 120 seconds, showing the seconds.
-3. `showMatch(match)`: writes the title, the two scores, each requirement with its reason and CV lines, the gaps, and any text in
-   the posting that looked like instructions for an AI.
+3. `showMatch(match)`: writes the title, the two scores, each requirement with its reason, the gaps, and any text in the posting
+   that looked like instructions for an AI. Under each requirement `addEvidence` writes the CV lines it rests on, id and text
+   ("EXP2: Built weekly sales dashboards in Power BI for 40 stores."). The text comes from the `evidence` map of the answer.
 4. The gate: **Apply? Yes / No**. `decide` records the answer. With No, HonestApply stops.
    With Yes, `readApplyLink` reads the address the posting's Apply button leads to, and `chrome.tabs.update` sends the tab there.
    The button itself is not clicked. On real Workday that address is the "Start Your Application" page: choosing how to apply and
@@ -64,7 +69,7 @@ The panel and the web page are two separate worlds. `sidepanel.js` cannot see th
 
 | state | What the panel shows | Can it be written? |
 |---|---|---|
-| `fill`, on text, date, tick box, or dropdown with its options in the page | the value, where it comes from, a ticked box | yes, unless unticked |
+| `fill`, on text, date, tick box, or dropdown with its options in the page | the value, the CV line or profile fact it comes from (id and text), a ticked box | yes, unless unticked |
 | `fill`, on a list you search | the entries, "search and pick", a ticked box | searched and picked, unless unticked |
 | `fill`, on a dropdown that opens only with a click (real Workday) | the value with "copy by hand" | no |
 | `ask_user` | "you decide", the note, and a box to type the answer in | yes, what the user typed |

@@ -52,6 +52,13 @@ class StubHandler(BaseHTTPRequestHandler):
         if sent != answered:
             print(f"        WARNING only in the form: {sorted(sent - answered)}, only in the stub answer: {sorted(answered - sent)}")
 
+    def do_GET(self):
+        # The side panel asks this first, to know that the backend is there and which CV it uses.
+        if self.path == "/health":
+            self.send_json(200, {"status": "ok", "model": "stub (fixed answers, no model)", "cv": "cv_01_giulia_rossi.md"})
+        else:
+            self.send_json(404, {"detail": "The stub only knows GET /health, POST /match and POST /fill"})
+
     def do_OPTIONS(self):
         # A web page (not the extension) asks permission before a POST to another address. Say yes, and say that it happened.
         print("NOTE  the browser asked for permission first (CORS). The extension panel should not need this.")

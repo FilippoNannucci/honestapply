@@ -31,6 +31,18 @@ function showStatus(text) {
   statusLine.textContent = text;
 }
 
+// Ask the backend if it is there (GET /health) and show which model and which CV it uses.
+async function checkBackend() {
+  const line = document.getElementById("backend");
+  try {
+    const response = await fetch(BACKEND + "/health", { signal: AbortSignal.timeout(3000) });
+    const health = await response.json();
+    line.textContent = "Backend ready · model: " + health.model + " · CV: " + health.cv;
+  } catch (error) {
+    line.textContent = "The backend is not running on " + BACKEND + ".";
+  }
+}
+
 // Run one function of page.js inside the tab the user is looking at. `args` are the values to give to that function.
 // Returns what the function returned, the tab's address and the tab's number.
 async function runInPage(func, args = []) {
@@ -75,6 +87,18 @@ function addItem(list, text, detail, className) {
     item.append(small);
   }
   list.append(item);
+  return item;
+}
+
+// Say where a value or a judgement comes from: one small line per id, with the text of that CV line or profile fact.
+// `evidence` is the id -> text map the backend sends with its answer.
+function addEvidence(item, ids, evidence) {
+  for (const id of ids) {
+    const small = document.createElement("span");
+    small.className = "detail source";
+    small.textContent = evidence && evidence[id] ? id + ": " + evidence[id] : id;
+    item.append(small);
+  }
 }
 
 // Show the answer of /match in the panel.
@@ -90,9 +114,9 @@ function showMatch(match) {
   requirements.textContent = "";
   for (const requirement of match.requirements) {
     const kind = requirement.kind === "must_have" ? "must have" : "nice to have";
-    const cvLines = requirement.evidence_ids.length > 0 ? " CV lines: " + requirement.evidence_ids.join(", ") + "." : "";
-    addItem(requirements, symbols[requirement.status] + " " + requirement.text + " (" + kind + ")",
-            requirement.reason + cvLines, requirement.status);
+    const item = addItem(requirements, symbols[requirement.status] + " " + requirement.text + " (" + kind + ")",
+                         requirement.reason, requirement.status);
+    addEvidence(item, requirement.evidence_ids, match.evidence);
   }
 
   const gaps = document.getElementById("gaps");
@@ -114,6 +138,7 @@ function showMatch(match) {
 // "Check my fit": read the posting from the page, send it to /match, show the answer.
 async function checkFit() {
   checkFitButton.disabled = true;
+  checkBackend();
   showStatus("Reading the posting…");
   try {
     let page;
@@ -205,7 +230,7 @@ function pickOption(typed, options) {
 // Show the answer of /fill: one line per field, by state.
 // - A "fill" value that can be written gets a tick box, already ticked: the user unticks what is wrong.
 // - An "ask_user" field that can be written gets a box to type the answer in. The answer stays in the panel until "Write".
-function showProposals(form, proposals) {
+function showProposals(form, proposals, evidence) {
   const stepTitles = { my_information: "My Information", my_experience: "My Experience", application_questions: "Application Questions" };
   const tags = { ask_user: "you decide", gap: "not in your CV", blocked: "not touched" };
   document.getElementById("stepName").textContent = stepTitles[form.step];
@@ -243,8 +268,9 @@ function showProposals(form, proposals) {
       } else {
         addText(title, "span", "tag", "copy by hand");       // dropdowns that open only with a click
       }
-      addText(item, "span", "value", proposal.value);
-      if (proposal.evidence_ids.length > 0) addText(item, "span", "detail", "From: " + proposal.evidence_ids.join(", "));
+      const shown = field.type !== "checkbox" ? proposal.value : proposal.value === "true" ? "Ticked" : "Not ticked";
+      addText(item, "span", "value", shown);
+      addEvidence(item, proposal.evidence_ids, evidence);
     } else {
       addText(title, "span", "tag", tags[proposal.state]);
     }
@@ -323,7 +349,7 @@ async function proposeValues() {
       throw new Error("HonestApply does not work on this page. It helps on My Information, My Experience and Application Questions.");
     }
     const answer = await callBackend("/fill", { step: form.step, posting_text: postingText, fields: form.fields });
-    showProposals(form, answer.proposals);
+    showProposals(form, answer.proposals, answer.evidence);
     showStatus("");
   } catch (error) {
     showStatus(error.message);
@@ -381,3 +407,5 @@ document.getElementById("applyNo").addEventListener("click", () => decide(false)
 proposeButton.addEventListener("click", proposeValues);
 writeButton.addEventListener("click", writeApproved);
 cvFileInput.addEventListener("change", saveCv);
+
+checkBackend();   // when the panel opens

@@ -26,6 +26,7 @@ Then open http://127.0.0.1:8080/job.html.
 
 The stub listens on `http://127.0.0.1:8000`, the address of the real backend, so run one or the other, not both.
 `--delay 40` makes it answer after 40 seconds, like the slow local model. `--port 8001` moves it to another port.
+It answers `GET /health` like the real backend, with `"model": "stub (fixed answers, no model)"`.
 For each `/fill` call it prints the fields the extension read, and warns if they differ from the fixed answer.
 It also accepts calls from a normal web page (CORS), and prints a note when that happens: the extension panel should never cause that note.
 
