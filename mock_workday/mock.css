@@ -23,7 +23,7 @@ a { color: #0875e1; }
 .field fieldset { border: 0; padding: 0; margin: 0; }
 .field label, .field legend { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; padding: 0; }
 .field abbr { color: #c9302c; margin-left: 2px; }
-.field input[type="text"], .field select, .field textarea {
+.field input[type="text"], .field textarea, .field button[aria-haspopup] {
   width: 100%; box-sizing: border-box; padding: 8px 10px; font: inherit; border: 1px solid #8a8a8a; border-radius: 4px; background: #fff;
 }
 .field.checkbox { display: flex; align-items: center; gap: 8px; }
@@ -31,6 +31,15 @@ a { color: #0875e1; }
 .date-parts input[type="text"] { width: 70px; }          /* the small month and year boxes */
 .panel { border: 1px solid #ddd; border-radius: 6px; padding: 4px 16px 12px; margin: 16px 0; }
 #reviewList p { margin: 4px 0; font-size: 14px; }
+
+/* dropdowns: a button, and the list it opens at the end of the page */
+.field button[aria-haspopup] { text-align: left; cursor: pointer; }
+.field button[aria-haspopup]::after { content: "▾"; float: right; color: #666; }
+ul[role="listbox"] { position: absolute; z-index: 10; margin: 0; padding: 4px 0; list-style: none; box-sizing: border-box; background: #fff;
+  border: 1px solid #8a8a8a; border-radius: 4px; max-height: 220px; overflow-y: auto; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+ul[role="listbox"] li { padding: 6px 10px; cursor: pointer; }
+ul[role="listbox"] li:hover { background: #eef3fb; }
+ul[role="listbox"] li[aria-disabled="true"] { color: #999; cursor: default; }
 
 /* lists you search */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }

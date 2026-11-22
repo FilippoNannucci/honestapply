@@ -2,14 +2,19 @@
 
 A Chrome extension with no libraries and no build step: Chrome loads these files as they are.
 
-**Status (20 Nov 2026).** On the mock site with the stub backend the panel does the whole path:
-it reads the posting, calls `POST /match`, asks "Apply?", then on each step reads the fields, calls `POST /fill`, shows the proposals
-and, with one click, writes the ones left ticked: text, dates, tick boxes and dropdowns. In the lists you search (Skills, Field of
-Study) it searches each proposed entry and picks the one with exactly the same name. On the mock that is 10 of 13 fields in
-My Information, and 18 of 21 in My Experience plus 2 of the 4 proposed skills.
-After Yes to "Apply?" it opens the application form by itself. For a field it cannot propose ("you decide"), the user can type the
-answer in the panel and it is written with the rest. The user can save a CV file in the panel once; it is attached where a step asks
-for a resume. After writing, the panel lists what is still empty in the step.
+**Status (21 Nov 2026).** On the mock site with the stub backend the panel does the whole path: it reads the posting, calls
+`POST /match`, asks "Apply?", opens the application form, then on each step reads the fields, calls `POST /fill`, shows the proposals
+and, with one click, fills what is left ticked:
+- text, dates and tick boxes are written;
+- dropdowns are opened and the option with the same name is clicked;
+- in lists you search (Skills, Field of Study) each entry is searched and the one with the same name is clicked;
+- the CV file saved in the panel is attached.
+
+For a field it cannot propose ("you decide") the user types the answer in the panel. After filling, the panel lists what is still empty.
+On the mock: 11 of 13 fields of My Information with one typed answer, and 20 of the 22 things to fill in My Experience.
+
+On a real Workday form (one step tried, 21 Nov): reading the fields, writing text and choosing in a dropdown work. Searching a list
+does not: see "Known limits".
 
 ## Try it
 1. Start the mock site and the stub backend (see `mock_workday/README.md`).
@@ -29,7 +34,7 @@ After changing a file, click the reload arrow of HonestApply in `chrome://extens
 | `background.js` | in the background | One line: a click on the icon opens the side panel. |
 | `sidepanel.html`, `sidepanel.css` | in the panel | The layout and look of the panel. |
 | `sidepanel.js` | in the panel | The buttons, the calls to the backend, and showing the answers. |
-| `page.js` | inside the web page | Six functions: `readPosting`, `readApplyLink`, `readFields`, `writeValues`, `attachFile`, `pickFromLists`. |
+| `page.js` | inside the web page | Six functions: `readPosting`, `readApplyLink`, `readFields`, `writeValues`, `attachFile`, `pickInFields`. |
 
 The panel and the web page are two separate worlds. `sidepanel.js` cannot see the page. It asks Chrome to copy one function of
 `page.js` into the page, run it there and bring back what it returns (`chrome.scripting.executeScript`).
@@ -37,7 +42,7 @@ The panel and the web page are two separate worlds. `sidepanel.js` cannot see th
 ## manifest.json, key by key
 - `manifest_version: 3`: the current format for Chrome extensions.
 - `permissions`: `sidePanel` to show a side panel, `scripting` to run a `page.js` function inside a page, `storage` to keep the
-  user's CV file in this browser.
+  user's CV file and saved answers in this browser.
 - `host_permissions`: the only addresses the extension may touch. `127.0.0.1:8000` is the local backend; `127.0.0.1:8080` and
   `localhost:8080` are the mock site; `*.myworkdayjobs.com` is real Workday. On any other site the extension can do nothing.
 - `background`: the file Chrome keeps for events, here the click on the icon.
@@ -62,52 +67,76 @@ has loaded. So the user sees whose CV the proposals will come from before anythi
 
 ## What happens when you click "Propose values"
 1. `runInPage(readFields)`: in the page, `readFields` finds the open step from the progress bar, then every visible box marked
-   `formField-…`. For each it returns the name (`field_id`), the question, the kind of field, its options, whether it is required and
-   what is in it now. It also returns `targets` (the fields whose value can be set without a click) and `lists` (the lists you search).
+   `formField-…`. For each it returns the name (`field_id`), the question, the kind of field, whether it is required and what is in
+   it now. It also says how each field can be filled:
+   - `targets`: fields that are **written** (text, dates, tick boxes);
+   - `picks`: fields where a value is **chosen** by clicking inside the field (dropdowns, lists you search).
 2. `callBackend("/fill", …)`: sends `{ step, posting_text, fields }`.
 3. `showProposals`: one line per proposal, by `state`:
 
-| state | What the panel shows | Can it be written? |
+| state | What the panel shows | What "Write approved values" does |
 |---|---|---|
-| `fill`, on text, date, tick box, or dropdown with its options in the page | the value, the CV line or profile fact it comes from (id and text), a ticked box | yes, unless unticked |
-| `fill`, on a list you search | the entries, "search and pick", a ticked box | searched and picked, unless unticked |
-| `fill`, on a dropdown that opens only with a click (real Workday) | the value with "copy by hand" | no |
-| `ask_user` | "you decide", the note, and a box to type the answer in | yes, what the user typed |
-| `gap` | "not in your CV" and the note | no |
-| `blocked` | "not touched" and the note | no |
+| `fill` | the value, the CV line or profile fact it comes from (id and text), a ticked box | fills it, unless unticked |
+| `ask_user` | "you decide", the note, a box to type the answer in | fills what the user typed, if anything |
+| `gap` | "not in your CV" and the note | nothing |
+| `blocked` | "not touched" and the note | nothing |
+
+A dropdown's options are not in the page until it is opened, so `options` is sent empty and the backend proposes a value in the
+CV's or the profile's words.
 
 ## What happens when you click "Write approved values"
-`writeApproved` collects the lines still ticked and calls `runInPage(writeValues, …)`. In the page, `writeValues` sets each value and
-tells the page it changed:
-- text: the value;
-- date: `06/2024` goes into the month box and the year box, `2025` into a year box;
-- tick box: ticked for `"true"`, unticked for `"false"`;
-- dropdown: the option with exactly that text. If there is none, nothing is chosen.
+`writeApproved` collects the proposals still ticked and the answers typed in the panel, then:
+1. `writeValues` (in the page) sets the values that are written, and tells the page they changed:
+   - text: the value;
+   - date: `06/2024` goes into the month box and the year box, `2025` into a year box;
+   - tick box: ticked for `"true"`, unticked for `"false"`.
+2. `attachFile` attaches the CV file, if the step asks for one.
+3. `pickInFields` chooses the values of dropdowns and lists (next section).
+4. The panel says how many values were written, how many were chosen, and which ones had no option with the same name.
+   `showWhatIsLeft` then reads the step again and lists the fields still empty (`*` marks the required ones; blocked fields are not
+   listed). The user fills those, checks the rest and clicks Save and Continue.
 
-Answers typed in the panel are written in the same click. For a dropdown, `pickOption` turns what was typed into one of the options:
-the same text, or the only option that contains it (`linkedin` becomes "Job Board - Linkedin"). If no option fits, or more than one,
-nothing is written and the panel says so. Typed answers go only from the panel to the form: they are not sent to the backend.
+**Where is the approval?** The values appear in the panel with their source before anything touches the form. One click on
+"Write approved values" approves the ticked ones. Nothing is saved until the user clicks Save and Continue, and nothing is sent until
+the user clicks Submit: HonestApply clicks neither.
 
-Then the panel says how many values were written, and how many could not be. `showWhatIsLeft` reads the step again and lists the
-fields that are still empty (`*` marks the required ones; blocked fields are not listed). The user fills those, checks the rest and
-clicks Save and Continue.
+## Dropdowns and lists you search: `pickInFields`
+On Workday these fields cannot be written: a value is chosen by clicking.
+- **A dropdown** is a button. `pickInFields` clicks it, the list of options appears at the end of the page and the button points to it
+  (`aria-controls`). It clicks the option with the proposed name. If there is none, it clicks the button again to close the list and
+  leaves the field as it was.
+- **A list you search** (Skills, Field of Study) has Workday's own dictionary behind it. For each proposed entry
+  ("Python, SQL, Excel, Power BI" is four entries) it types the name in the search box, sends Enter, waits up to 3 seconds for the
+  results and clicks the entry with that name. An entry that is already chosen is left alone.
 
-## Lists you search (Skills, Field of Study)
-Workday has its own dictionary of skills and fields of study: the user types, presses Enter, and clicks an entry in the results.
-`pickFromLists` does the same for each proposed entry ("Python, SQL, Excel, Power BI" is four entries):
-1. it types the name in the field's search box and sends Enter;
-2. it waits for the results, up to 3 seconds;
-3. it clicks the entry whose name is **exactly** the proposed one (capital letters do not matter);
-4. if there is no such entry it picks nothing. "Excel" is not "Microsoft Excel": the panel says which entries it did not find, and the
-   user chooses.
-
-An entry that is already chosen is left alone. At the end the search box is emptied and the results are closed.
+**The name must be exactly the same** (capital letters do not matter). "Excel" is not "Microsoft Excel", "Mobile" is not
+"Pers Mobile": nothing is chosen, the panel says so, and the user chooses. There is one exception: an answer the **user** typed in the
+panel may be a part of the name, if only one option contains it (`linkedin` for "Job Board - Linkedin", `yes` for "Yes").
 
 ## The one place where HonestApply clicks
-`clickResultRow`, inside `pickFromLists` in `page.js`, holds the only `.click(` of the extension (search the folder to check).
-Before clicking it checks that the element is a visible row of results (`promptLeafNode`), that it belongs to the field's own list, that
-it is not inside the bar with Back / Save and Continue / Submit (`pageFooter`), and that it is not a button. Anything else is refused.
+`clickInField`, inside `pickInFields` in `page.js`, holds the only `.click(` of the extension (search the folder to check).
+It clicks an element only if it is one of these, and visible:
+- the field's own dropdown button (to open or close its list);
+- an option of the list that this button opened;
+- a row of the results of the field's own search list.
+
+It refuses anything inside the bar with Back / Save and Continue / Submit (`pageFooter`) and any button that sends a form.
 So HonestApply can choose a value inside a field, and cannot save, move on or send.
+
+## Saved answers
+The Application Questions are not about the CV, so the backend leaves them to the user. They come back from one application to the
+next, so the panel can remember them.
+- **Save my answers on this page** (`saveAnswers`): reads the step again and keeps, for each field that was left to the user
+  ("you decide"), the question and the answer that is in the form now, with today's date. It does not matter whether the answer was
+  typed in the panel or given in the form. They are kept in `chrome.storage.local`, in this browser.
+- Next time, when a "you decide" question has **the same text** (capital letters and spaces aside, see `questionKey`), its answer
+  box arrives filled with the saved answer and says from which date. The user can change it. "Write approved values" then fills it
+  like any typed answer.
+- **Forget saved answers** deletes them all.
+
+It never saves a blocked field, a tick box, a file or a password, and nothing goes to the backend. It has no model: two questions that
+ask the same thing in different words are two questions. An answer can depend on the job ("a work permit in the country where this
+position is based"): this is why the saved answer is shown, with its date, before anything is written.
 
 ## The CV file
 Under "Your CV file" the user chooses a file once. `saveCv` keeps its name and content in `chrome.storage.local`, which lives in this
@@ -125,31 +154,29 @@ of the panel: `workExperience-107--jobTitle` inside "Work Experience 1" becomes 
 panel's title in front: "Work Experience 1: Job Title".
 
 ## Rules kept in the code
-- The extension clicks in one place only, and only rows of a field's own results list (see above). It never clicks a button of the
+- The extension clicks in one place only, and only inside a field to set its value (see above). It never clicks a button of the
   page: not Save and Continue, not Submit, not Back, not Add.
-- Only a `fill` proposal gets a tick box. For `ask_user` the only thing that can be written is what the user typed.
-  `gap` and `blocked` get neither, so nothing can be written into them. A tick box in the form is never answered from the panel.
-- The one time the extension moves the page is after Yes to "Apply?": it opens the posting's Apply address. It never saves or sends.
-- In a list it picks only an entry with exactly the proposed name. It never picks "the closest one".
-- A real Workday dropdown (a button that opens a list) is still "copy by hand": not built yet.
-- `writeValues` checks again: only a visible field of the open step, never a file or a password, and never a dropdown value that is
-  not one of the options.
+- Only a `fill` proposal gets a tick box. For `ask_user` the only thing that can be filled is what the user typed.
+  `gap` and `blocked` get neither, so nothing can reach them. A tick box of the form is never answered from the panel.
+- A proposal is chosen in a dropdown or a list only if an option has exactly its name. It never picks "the closest one".
+- `writeValues` checks again: only a visible field of the open step, never a file, a password, a dropdown or a searchable list.
 - `readFields` skips file and password fields: they are never read, so they are never sent to the backend. For the resume upload it
   only reports whether a file is there.
+- The one time the extension moves the page is after Yes to "Apply?": it opens the posting's Apply address. It never saves or sends.
 - Part 2 opens only after Yes to "Apply?". A new "Check my fit" closes it again.
 - Text from the posting and from the backend is put on screen with `textContent`, never as HTML, so it can never run as code.
 - The backend address is one constant at the top of `sidepanel.js`. The stub and the real backend use the same address.
 
 ## Known limits
-- **Real Workday.** Reading follows the structure seen on a real form, but only the mock has been tried. Writing sets the value the plain
-  way; real Workday pages may ignore that, and need the value set the way their own code expects. Not tried.
-- **Dropdowns on real Workday** are buttons: an option can be chosen only by clicking. The mock uses plain `<select>` elements, so here
-  they can be set. On real Workday they are still "copy by hand"; the rule now allows clicking inside a field, but it is not built.
-- **Lists on real Workday.** `pickFromLists` follows what was seen on a real form (search box, Enter, rows, chosen entries), but it has
-  only run on the mock. Real pages may need the text typed the way their own code expects.
-- **The real backend** still uses the field names of the first contract. Until the contract is updated, use the stub.
+- **Real Workday, what was tried** (21 Nov, My Information, with the same functions run in the page, not through the panel):
+  `readFields` read the 13 fields correctly; a text value was registered by Workday; a dropdown was opened, an option that does not
+  exist was refused and the list closed, an option that exists was chosen. The form was put back as it was.
+- **Lists you search on real Workday do not work.** Workday ignores a simulated Enter key, so the search never starts. On real
+  Workday Skills, Field of Study, "How Did You Hear About Us?" and Country Phone Code are left to the user, and the panel says so.
+  The mock accepts the simulated Enter, so there the lists are filled: the mock is kinder than Workday on this point.
+- **Not tried on real Workday:** dates, tick boxes, role descriptions, the CV file, and the whole path through the panel.
+- **The real backend** still uses the field names of the first contract. Until it is realigned, use the stub.
 - If you close the panel, the posting is forgotten: click Check my fit again. The saved CV file stays.
-- Attaching the CV file is tried only on the mock. Real Workday's upload box is expected to react the same way, but it has not been tried.
 
 ## Messages you can see
 | Message | Meaning |

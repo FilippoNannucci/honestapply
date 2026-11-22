@@ -8,11 +8,13 @@ const TIMEOUT_MS = 120000;                 // the local model is slow: wait up t
 
 let postingText = "";                      // the posting we checked, kept for the next steps
 let approvals = [];                        // one entry per value the user can approve: { checkbox, boxName, value }
-let answers = [];                          // one entry per question the user can answer in the panel: { input, boxName, options }
-let listPicks = [];                        // one entry per list to search and pick from: { checkbox, boxName, items, label }
+let answers = [];                          // one entry per question the user can answer in the panel: { input, boxName, pick, label }
+let choices = [];                          // one entry per proposal to choose in a dropdown or a list: { checkbox, pick, value, label }
 let blockedIds = [];                       // the fields of this step HonestApply must not touch or mention
 let fileTick = null;                       // the tick box of the "Resume/CV file" line, when there is one
 let savedCv = null;                        // the CV file the user saved in the panel: { name, type, base64 }
+let savedAnswers = {};                     // the user's own answers, kept by question: { "the question": { answer, date } }
+let askedIds = [];                         // the fields of this step that were left to the user ("you decide")
 
 const checkFitButton = document.getElementById("checkFit");
 const statusLine = document.getElementById("status");
@@ -26,6 +28,7 @@ const leftTitle = document.getElementById("leftTitle");
 const leftList = document.getElementById("leftList");
 const cvFileInput = document.getElementById("cvFile");
 const cvSaved = document.getElementById("cvSaved");
+const savedInfo = document.getElementById("savedInfo");
 
 function showStatus(text) {
   statusLine.textContent = text;
@@ -174,6 +177,7 @@ async function decide(apply) {
   }
   decision.textContent = "You chose to apply.";
   loadCv();
+  loadAnswers();
   try {
     const page = await runInPage(readApplyLink);
     if (page.result === "") throw new Error("no Apply button on this page");
@@ -217,19 +221,10 @@ function addText(parent, tagName, className, text) {
   return element;
 }
 
-// Turn what the user typed into one of the options of a dropdown: "linkedin" -> "Job Board - Linkedin".
-// With no options the answer is used as typed. If no option, or more than one, fits, the answer is left as typed and will not be written.
-function pickOption(typed, options) {
-  if (options.length === 0) return typed;
-  const same = options.filter((option) => option.toLowerCase() === typed.toLowerCase());
-  if (same.length === 1) return same[0];
-  const containing = options.filter((option) => option.toLowerCase().includes(typed.toLowerCase()));
-  return containing.length === 1 ? containing[0] : typed;
-}
-
 // Show the answer of /fill: one line per field, by state.
-// - A "fill" value that can be written gets a tick box, already ticked: the user unticks what is wrong.
-// - An "ask_user" field that can be written gets a box to type the answer in. The answer stays in the panel until "Write".
+// - A "fill" value gets a tick box, already ticked: the user unticks what is wrong.
+// - An "ask_user" field gets a box to type the answer in. The answer stays in the panel until "Write".
+// A field is either written (form.targets: text, dates, tick boxes) or chosen with clicks inside it (form.picks: dropdowns, lists).
 function showProposals(form, proposals, evidence) {
   const stepTitles = { my_information: "My Information", my_experience: "My Experience", application_questions: "Application Questions" };
   const tags = { ask_user: "you decide", gap: "not in your CV", blocked: "not touched" };
@@ -237,9 +232,10 @@ function showProposals(form, proposals, evidence) {
   proposalsList.textContent = "";
   approvals = [];
   answers = [];
-  listPicks = [];
+  choices = [];
   fileTick = null;
   blockedIds = proposals.filter((proposal) => proposal.state === "blocked").map((proposal) => proposal.field_id);
+  askedIds = proposals.filter((proposal) => proposal.state === "ask_user").map((proposal) => proposal.field_id);
 
   for (const proposal of proposals) {
     const field = form.fields.find((candidate) => candidate.field_id === proposal.field_id);
@@ -250,24 +246,14 @@ function showProposals(form, proposals, evidence) {
     const title = addText(item, "label", "", field.label);
 
     if (proposal.state === "fill") {
-      const boxName = form.targets[field.field_id];          // set when the value can be written without a click
-      const listName = form.lists[field.field_id];           // set when the field is a list you search
-      const notAnOption = field.type === "dropdown" && !field.options.includes(proposal.value);
-      if ((boxName && !notAnOption) || listName) {
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = true;                             // untick to leave a value out
-        title.prepend(checkbox, " ");
-        if (listName) {
-          const items = proposal.value.split(",").map((item) => item.trim()).filter((item) => item !== "");
-          listPicks.push({ checkbox: checkbox, boxName: listName, items: items, label: field.label });
-          addText(title, "span", "tag", "search and pick");
-        } else {
-          approvals.push({ checkbox: checkbox, boxName: boxName, value: proposal.value });
-        }
-      } else {
-        addText(title, "span", "tag", "copy by hand");       // dropdowns that open only with a click
-      }
+      const boxName = form.targets[field.field_id];          // set when the value is written
+      const pick = form.picks[field.field_id];               // set when the value is chosen in a dropdown or a list
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = true;                               // untick to leave a value out
+      title.prepend(checkbox, " ");
+      if (pick) choices.push({ checkbox: checkbox, pick: pick, value: proposal.value, label: field.label });
+      else approvals.push({ checkbox: checkbox, boxName: boxName, value: proposal.value });
       const shown = field.type !== "checkbox" ? proposal.value : proposal.value === "true" ? "Ticked" : "Not ticked";
       addText(item, "span", "value", shown);
       addEvidence(item, proposal.evidence_ids, evidence);
@@ -276,19 +262,16 @@ function showProposals(form, proposals, evidence) {
     }
     if (proposal.note) addText(item, "span", "detail", proposal.note);
 
-    const boxName = form.targets[field.field_id];
-    if (proposal.state === "ask_user" && boxName && field.type !== "checkbox") {
+    if (proposal.state === "ask_user" && field.type !== "checkbox") {
       const input = document.createElement(field.type === "textarea" ? "textarea" : "input");
       input.placeholder = field.type === "date" ? "For example 06/2024" : "Your answer";
-      if (field.options.length > 0) {                        // suggest the options of the dropdown while the user types
-        const suggestions = document.createElement("datalist");
-        suggestions.id = "options" + answers.length;
-        for (const option of field.options) suggestions.append(new Option(option));
-        input.setAttribute("list", suggestions.id);
-        item.append(suggestions);
+      const saved = savedAnswers[questionKey(field.label)];
+      if (saved) {                                           // the same question was answered before: offer that answer again
+        input.value = saved.answer;
+        addText(item, "span", "detail source", "Your saved answer of " + saved.date + ". Change it if it is not right here.");
       }
       item.append(input);
-      answers.push({ input: input, boxName: boxName, options: field.options });
+      answers.push({ input: input, boxName: form.targets[field.field_id], pick: form.picks[field.field_id], label: field.label });
     }
     proposalsList.append(item);
   }
@@ -312,7 +295,43 @@ function showProposals(form, proposals, evidence) {
     }
     proposalsList.append(item);
   }
-  writeButton.hidden = approvals.length + answers.length + listPicks.length === 0 && fileTick === null;
+  writeButton.hidden = approvals.length + answers.length + choices.length === 0 && fileTick === null;
+}
+
+// ----- saved answers: the user answers a question once, HonestApply offers the same answer when it meets the same question -----
+
+// Two questions are the same when their text is the same, whatever the capital letters and the spaces.
+function questionKey(label) {
+  return label.toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+async function loadAnswers() {
+  const stored = await chrome.storage.local.get("answers");
+  savedAnswers = stored.answers || {};
+}
+
+// "Save my answers on this page": read the answers that are in the form now and keep them in this browser, by question.
+// Only for the fields HonestApply left to the user ("you decide"). Blocked fields are never saved, and nothing goes to the backend.
+async function saveAnswers() {
+  try {
+    const form = (await runInPage(readFields)).result;
+    let count = 0;
+    for (const field of form.fields) {
+      if (!askedIds.includes(field.field_id) || field.type === "checkbox" || field.current_value === "") continue;
+      savedAnswers[questionKey(field.label)] = { answer: field.current_value, date: new Date().toISOString().slice(0, 10) };
+      count = count + 1;
+    }
+    await chrome.storage.local.set({ answers: savedAnswers });
+    savedInfo.textContent = count + " answer(s) saved in this browser. HonestApply will offer them when it meets the same question.";
+  } catch (error) {
+    savedInfo.textContent = "HonestApply cannot read this page.";
+  }
+}
+
+async function forgetAnswers() {
+  savedAnswers = {};
+  await chrome.storage.local.remove("answers");
+  savedInfo.textContent = "Saved answers forgotten.";
 }
 
 // After writing, read the step again and list what is still empty, so the user knows what is left. * = required.
@@ -348,6 +367,7 @@ async function proposeValues() {
     if (form.step === "" || form.fields.length === 0) {
       throw new Error("HonestApply does not work on this page. It helps on My Information, My Experience and Application Questions.");
     }
+    await loadAnswers();
     const answer = await callBackend("/fill", { step: form.step, posting_text: postingText, fields: form.fields });
     showProposals(form, answer.proposals, answer.evidence);
     showStatus("");
@@ -357,44 +377,60 @@ async function proposeValues() {
   proposeButton.disabled = false;
 }
 
+// One thing to choose in a dropdown or a list, in the shape pickInFields expects. A list takes many entries, split at the commas.
+function asPick(pick, value, label, partial) {
+  const items = pick.many ? value.split(",").map((item) => item.trim()).filter((item) => item !== "") : [value];
+  return { boxName: pick.boxName, items: items, partial: partial, label: label };
+}
+
 // "Write approved values": write the proposals still ticked and the answers the user typed, attach the CV file if ticked,
-// and pick the ticked entries in the lists you search. The only clicks are on entries of those lists (see pickFromLists in page.js).
+// and choose the ticked values in dropdowns and lists. The only clicks are inside those fields (see pickInFields in page.js).
 async function writeApproved() {
-  const writes = approvals
-    .filter((approval) => approval.checkbox.checked)
-    .map((approval) => ({ boxName: approval.boxName, value: approval.value }));
+  const writes = [];                                         // values to write: text, dates, tick boxes
+  const picks = [];                                          // values to choose: dropdowns and lists
+  for (const approval of approvals) {
+    if (approval.checkbox.checked) writes.push({ boxName: approval.boxName, value: approval.value });
+  }
+  for (const choice of choices) {
+    if (choice.checkbox.checked) picks.push(asPick(choice.pick, choice.value, choice.label, false));
+  }
   for (const answer of answers) {
     const typed = answer.input.value.trim();
-    if (typed !== "") writes.push({ boxName: answer.boxName, value: pickOption(typed, answer.options) });
+    if (typed === "") continue;
+    if (answer.pick) picks.push(asPick(answer.pick, typed, answer.label, true));    // the user's own words: a part of the name is enough
+    else writes.push({ boxName: answer.boxName, value: typed });
   }
   const attach = fileTick !== null && fileTick.checked;
-  const picks = listPicks.filter((pick) => pick.checkbox.checked);
-  if (writes.length === 0 && !attach && picks.length === 0) {
+  if (writes.length === 0 && picks.length === 0 && !attach) {
     showStatus("Nothing to write: tick a value or type an answer.");
     return;
   }
   try {
     const written = writes.length > 0 ? (await runInPage(writeValues, [writes])).result : 0;
     const missed = writes.length - written;
+
     let fileNote = "";
     if (attach) {
       const attached = (await runInPage(attachFile, [savedCv])).result;
       fileNote = attached ? " CV file attached." : " The CV file could not be attached.";
     }
-    let listNote = "";
+
+    let chosen = 0;
+    const notFound = [];                                     // "Skills: Excel, Power BI"
     if (picks.length > 0) {
-      showStatus("Searching the lists…");
-      const asked = picks.map((pick) => ({ boxName: pick.boxName, items: pick.items }));
-      const report = (await runInPage(pickFromLists, [asked])).result;
-      report.forEach((list, i) => {
-        listNote += " " + picks[i].label + ": " + list.picked.length + " of " + picks[i].items.length + " picked."
-          + (list.notFound.length > 0 ? " No entry with the same name for: " + list.notFound.join(", ") + ". Choose them yourself." : "");
+      showStatus("Choosing in dropdowns and lists…");
+      const report = (await runInPage(pickInFields, [picks])).result;
+      report.forEach((field, i) => {
+        chosen = chosen + field.picked.length;
+        if (field.notFound.length > 0) notFound.push(picks[i].label + ": " + field.notFound.join(", "));
       });
     }
+
     showStatus("");
-    writeResult.textContent = written + " value(s) written." + fileNote + listNote
-      + (missed > 0 ? " " + missed + " could not be written: check your answers, or fill them in the form." : "")
-      + " Check them, then click Save and Continue yourself.";
+    writeResult.textContent = written + " value(s) written, " + chosen + " chosen in dropdowns and lists." + fileNote
+      + (missed > 0 ? " " + missed + " could not be written." : "")
+      + (notFound.length > 0 ? " No option with the same name for " + notFound.join("; ") + ". Choose them yourself." : "")
+      + " Check everything, then click Save and Continue yourself.";
     await showWhatIsLeft();
   } catch (error) {
     showStatus("HonestApply cannot write on this page.");
@@ -407,5 +443,7 @@ document.getElementById("applyNo").addEventListener("click", () => decide(false)
 proposeButton.addEventListener("click", proposeValues);
 writeButton.addEventListener("click", writeApproved);
 cvFileInput.addEventListener("change", saveCv);
+document.getElementById("saveAnswers").addEventListener("click", saveAnswers);
+document.getElementById("forgetAnswers").addEventListener("click", forgetAnswers);
 
 checkBackend();   // when the panel opens

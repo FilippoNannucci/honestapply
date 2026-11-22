@@ -48,6 +48,10 @@ Checked on 19–20 Nov 2026: a public Workday posting, and one real application 
 - **Repeated panels:** `<div role="group" aria-labelledby="Work-Experience-1-panel">` with the heading "Work Experience 1". The position is
   only there. The field names carry a Workday number instead (`workExperience-107--jobTitle`), which is not the position.
 - **Dates:** separate boxes marked `dateSectionMonth-input` and `dateSectionYear-input` (year only for an education).
+- **Dropdowns:** a `<button aria-haspopup="listbox">` showing the chosen value or "Select One". Its options are not in the page. A click
+  opens `<ul role="listbox">` at the end of the page, with one `<li role="option">` per option ("Select One" is disabled); the button
+  then has `aria-expanded="true"` and `aria-controls` with the list's id. A click on an option sets the value and closes the list; a
+  second click on the button closes it too. In the mock the options wait in the button's `data-options`, which only `mock.js` reads.
 - **Lists you search:** Skills and Field of Study sit in a `multiSelectContainer`: you search Workday's own list and tick an entry.
 - **Email:** not a field. It is the account's email, shown as text.
 - **File upload:** `file-upload-input-ref`.
@@ -56,12 +60,12 @@ One thing is assumed, not seen: that the box around a field inside a repeated pa
 
 ## What is simplified on purpose
 - No sign-in step and no Voluntary Disclosures step. Real Workday has both; HonestApply never works on either.
-- Dropdowns are plain `<select>` elements, so their options can be read. On real Workday a dropdown is a button
-  (`aria-haspopup="listbox"`) and the options are not in the page until it is opened.
-- "How Did You Hear About Us?" and "Country Phone Code" are plain dropdowns here. On the real form they are lists you search.
+- "How Did You Hear About Us?" and "Country Phone Code" are dropdowns here. On the real form they are lists you search.
 - Skills and Field of Study work like on Workday: type, press Enter, click an entry of the results, and it becomes a chosen entry
   (click it again to remove it). The two dictionaries behind them are invented and short, with the same kind of traps as the real
   one: "Microsoft Excel" but no "Excel", "Microsoft Power BI" but no "Power BI", no "Data Science and Management".
+  **One difference that matters:** the mock starts the search on a simulated Enter key; real Workday ignores it. So the extension can
+  search these lists here and cannot on real Workday.
 - Two Work Experience panels and one Education panel are already there. On real Workday the user adds them with "Add".
   Certifications and Websites are left out.
 - All steps are in the page and three are hidden. Real Workday keeps only the open step in the page.

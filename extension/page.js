@@ -29,7 +29,8 @@ function readFields() {
 
   const fields = [];
   const targets = {};                                          // field_id -> the box's own name, for the fields we can write
-  const lists = {};                                            // the same, for the lists you search (Skills, Field of Study)
+  const picks = {};                                            // field_id -> { boxName, many }, for the fields set by choosing:
+                                                               // dropdowns (one option) and lists you search (many entries)
 
   // Is there a box to upload a resume in this step? "none", "empty" or "attached". The file itself is never read.
   let fileUpload = "none";
@@ -65,8 +66,7 @@ function readFields() {
 
     // 4. The kind of field, its options and what is in it now.
     const dateParts = box.querySelectorAll('input[data-automation-id^="dateSection"]');  // month and year boxes
-    const select = box.querySelector("select");
-    const dropdownButton = box.querySelector('button[aria-haspopup]');                   // a dropdown on real Workday
+    const dropdownButton = box.querySelector('button[aria-haspopup]');                   // a dropdown: a button that opens a list
     const searchList = box.querySelector('[data-automation-id="multiSelectContainer"]'); // a list you search (Skills)
     const checkbox = box.querySelector('input[type="checkbox"]');
     const textBox = box.querySelector('textarea, input[type="text"]');
@@ -78,20 +78,17 @@ function readFields() {
     if (dateParts.length > 0) {
       type = "date";
       currentValue = Array.from(dateParts).map((part) => part.value).filter((value) => value !== "").join("/");
-    } else if (select) {
-      type = "dropdown";
-      options = Array.from(select.options).map((option) => option.text).filter((text) => text !== "Select One");
-      currentValue = select.value;
     } else if (dropdownButton) {
-      type = "dropdown";                                       // the options are not in the page until the user opens it
+      type = "dropdown";                                       // its options are not in the page until it is opened: options stays []
       currentValue = dropdownButton.innerText.trim() === "Select One" ? "" : dropdownButton.innerText.trim();
       canWrite = false;
+      picks[fieldId] = { boxName: boxName, many: false };      // not written: opened and chosen, see pickInFields
     } else if (searchList) {
       type = "dropdown";
       const chosen = box.querySelectorAll('[data-automation-id="selectedItem"]');
       currentValue = Array.from(chosen).map((item) => item.innerText.trim()).join(", ");
       canWrite = false;
-      lists[fieldId] = boxName;                                // not written: searched and picked, see pickFromLists
+      picks[fieldId] = { boxName: boxName, many: true };       // not written: searched and chosen, see pickInFields
     } else if (checkbox) {
       type = "checkbox";
       currentValue = checkbox.checked ? "true" : "false";
@@ -105,11 +102,11 @@ function readFields() {
     if (canWrite) targets[fieldId] = boxName;
     fields.push({ field_id: fieldId, label: label, type: type, options: options, required: required, current_value: currentValue });
   }
-  return { step: step, fields: fields, targets: targets, lists: lists, fileUpload: fileUpload };
+  return { step: step, fields: fields, targets: targets, picks: picks, fileUpload: fileUpload };
 }
 
 // Writes approved values into the form. `writes` is a list of { boxName, value }. Returns how many were written.
-// It sets values; it never clicks. So it can fill text, dates, tick boxes and dropdowns whose options are in the page.
+// It sets values; it never clicks. So it fills text, dates and tick boxes. Dropdowns and lists are for pickInFields.
 function writeValues(writes) {
   const boxes = Array.from(document.querySelectorAll('[data-automation-id^="formField-"][data-fkit-id]'));
   let written = 0;
@@ -118,8 +115,8 @@ function writeValues(writes) {
     if (!box || !box.checkVisibility()) continue;
     if (box.querySelector('input[type="file"], input[type="password"], [data-automation-id="multiSelectContainer"]')) continue;
 
+    if (box.querySelector('button[aria-haspopup]')) continue;  // a dropdown is not written
     const dateParts = box.querySelectorAll('input[data-automation-id^="dateSection"]');
-    const select = box.querySelector("select");
     const checkbox = box.querySelector('input[type="checkbox"]');
     const textBox = box.querySelector('textarea, input[type="text"]');
     const changed = [];                                        // the controls we set, to tell the page afterwards
@@ -128,11 +125,6 @@ function writeValues(writes) {
       const parts = write.value.split("/");                    // "06/2024" -> month and year; "2025" -> year only
       if (parts.length !== dateParts.length) continue;
       dateParts.forEach((part, i) => { part.value = parts[i]; changed.push(part); });
-    } else if (select) {
-      const option = Array.from(select.options).find((candidate) => candidate.text === write.value);
-      if (!option) continue;                                   // never choose something that is not one of the options
-      select.value = option.value;
-      changed.push(select);
     } else if (checkbox) {
       checkbox.checked = write.value === "true";
       changed.push(checkbox);
@@ -168,67 +160,111 @@ function attachFile(file) {
   return true;
 }
 
-// Picks entries in lists you search (Skills, Field of Study). `picks` is a list of { boxName, items }.
-// For each item it types the name in the search box, presses Enter, waits for the results and clicks the entry with exactly that name.
-// If there is no entry with that name, it picks nothing: the user chooses.
-// Returns, for each list, which items were picked and which were not found.
-async function pickFromLists(picks) {
+// Chooses values in the fields that cannot be written: dropdowns and lists you search (Skills, Field of Study).
+// `picks` is a list of { boxName, items, partial }.
+//   - A dropdown: it opens the list, clicks the option with that name, and closes the list again if there is none.
+//   - A list you search: for each item it types the name, presses Enter, waits for the results and clicks the entry with that name.
+// The name must be exactly the same (capital letters do not matter). Only when `partial` is true, which is for an answer the user
+// typed, the only option that contains the text also counts ("linkedin" for "Job Board - Linkedin").
+// If nothing fits, nothing is chosen: the user chooses. Returns, for each field, what was picked and what was not found.
+async function pickInFields(picks) {
   const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
-  const sameName = (element, name) => element.innerText.trim().toLowerCase() === name.toLowerCase();
-  // The rows of the results list that is open now. Rows of a closed list do not count.
-  const resultRows = () => Array.from(document.querySelectorAll('[data-automation-id="promptLeafNode"]')).filter((row) => row.checkVisibility());
-  const resultsText = () => resultRows().map((row) => row.innerText.trim()).join("|");
+  const nameOf = (element) => element.innerText.trim();
+  const sameName = (element, name) => nameOf(element).toLowerCase() === name.toLowerCase();
 
-  // THE ONLY PLACE WHERE HONESTAPPLY CLICKS. It clicks one row of the results of a field's own list, and nothing else:
-  // never a button, never the bar with Back / Save and Continue / Submit.
-  function clickResultRow(row, box) {
-    const isResultRow = row.matches('[data-automation-id="promptLeafNode"]') && row.checkVisibility();
-    const belongsToField = box.contains(row) || row.closest('[role="listbox"]') !== null;
-    const isInFooter = row.closest('[data-automation-id="pageFooter"]') !== null;
-    if (!isResultRow || !belongsToField || isInFooter || row.closest("button")) return false;
-    row.click();
+  // Among these elements, the one called `name`. With `partial`, the only one whose name contains it also counts.
+  function findByName(elements, name, partial) {
+    const exact = elements.find((element) => sameName(element, name));
+    if (exact || !partial) return exact || null;
+    const containing = elements.filter((element) => nameOf(element).toLowerCase().includes(name.toLowerCase()));
+    return containing.length === 1 ? containing[0] : null;
+  }
+
+  // THE ONLY PLACE WHERE HONESTAPPLY CLICKS. It clicks inside one field to set its value, and nothing else:
+  //   - the field's own dropdown button, to open or close its list;
+  //   - an option of the list that this button opened;
+  //   - a row of the results of the field's own search list.
+  // Never the bar with Back / Save and Continue / Submit, never a button that sends a form.
+  function clickInField(element, box, openedList) {
+    const button = box.querySelector('button[aria-haspopup]');
+    const isOwnButton = element === button;
+    const isOwnOption = openedList !== null && openedList.contains(element) && element.matches('[role="option"]');
+    const isOwnResultRow = element.matches('[data-automation-id="promptLeafNode"]')
+      && (box.contains(element) || element.closest('[role="listbox"]') !== null);
+    const forbidden = element.closest('[data-automation-id="pageFooter"]') !== null || element.type === "submit";
+    if (forbidden || !element.checkVisibility() || !(isOwnButton || isOwnOption || isOwnResultRow)) return false;
+    element.click();
     return true;
   }
+
+  // The rows of the results list that is open now. Rows of a closed list do not count.
+  const resultRows = () => Array.from(document.querySelectorAll('[data-automation-id="promptLeafNode"]')).filter((row) => row.checkVisibility());
+  const resultsText = () => resultRows().map(nameOf).join("|");
 
   const boxes = Array.from(document.querySelectorAll('[data-automation-id^="formField-"][data-fkit-id]'));
   const report = [];
   for (const pick of picks) {
     const box = boxes.find((candidate) => candidate.getAttribute("data-fkit-id") === pick.boxName);
-    const search = box ? box.querySelector('[data-automation-id="multiSelectContainer"] input') : null;
     const picked = [];
     const notFound = [];
-    if (!search || !box.checkVisibility()) {
-      report.push({ boxName: pick.boxName, picked: picked, notFound: pick.items });
-      continue;
-    }
+    const button = box ? box.querySelector('button[aria-haspopup]') : null;
+    const search = box ? box.querySelector('[data-automation-id="multiSelectContainer"] input') : null;
 
-    for (const item of pick.items) {
-      const chosen = Array.from(box.querySelectorAll('[data-automation-id="selectedItem"]'));
-      if (chosen.some((chip) => sameName(chip, item))) {       // already there: clicking it again would remove it
-        picked.push(item);
-        continue;
-      }
-      const before = resultsText();                            // what the list shows before this search
-      search.focus();
-      search.value = item;
-      search.dispatchEvent(new Event("input", { bubbles: true }));
-      search.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    if (!box || !box.checkVisibility() || (!button && !search)) {
+      notFound.push(...pick.items);                            // not a field of the open step, or not a field to choose in
 
-      let row = null;                                          // wait up to 3 seconds for the results of this search
-      for (let tries = 0; tries < 15; tries++) {
+    } else if (button) {                                       // ---- a dropdown ----
+      const item = pick.items[0];
+      if (sameName(button, item)) {
+        picked.push(item);                                     // already set to this value
+      } else {
+        clickInField(button, box, null);                       // open it
+        let list = null;                                       // the open list is the one the button points to
+        for (let tries = 0; tries < 10 && !list; tries++) {
+          await sleep(200);
+          list = document.getElementById(button.getAttribute("aria-controls") || "");
+        }
+        const options = list ? Array.from(list.querySelectorAll('[role="option"]')).filter((option) => option.getAttribute("aria-disabled") !== "true") : [];
+        const option = findByName(options, item, pick.partial);
+        const name = option ? nameOf(option) : "";
+        if (option && clickInField(option, box, list)) {
+          picked.push(name);
+        } else {
+          notFound.push(item);
+          if (list) clickInField(button, box, null);           // nothing fits: close the list and leave the field as it was
+        }
         await sleep(200);
-        row = resultRows().find((candidate) => sameName(candidate, item));
-        if (row) break;                                        // an entry with exactly this name
-        const now = resultsText();
-        if (now !== "" && now !== before) break;               // new results came, and none has exactly this name
       }
-      if (row && clickResultRow(row, box)) picked.push(item);
-      else notFound.push(item);
-    }
 
-    search.value = "";                                         // leave the field tidy: empty search box, results closed
-    search.dispatchEvent(new Event("input", { bubbles: true }));
-    search.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    } else {                                                   // ---- a list you search ----
+      for (const item of pick.items) {
+        const chosen = Array.from(box.querySelectorAll('[data-automation-id="selectedItem"]'));
+        if (chosen.some((chip) => sameName(chip, item))) {     // already there: clicking it again would remove it
+          picked.push(item);
+          continue;
+        }
+        const before = resultsText();                          // what the list shows before this search
+        search.focus();
+        search.value = item;
+        search.dispatchEvent(new Event("input", { bubbles: true }));
+        search.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+
+        let row = null;                                        // wait up to 3 seconds for the results of this search
+        for (let tries = 0; tries < 15; tries++) {
+          await sleep(200);
+          row = findByName(resultRows(), item, pick.partial);
+          if (row) break;                                      // an entry with this name
+          const now = resultsText();
+          if (now !== "" && now !== before) break;             // new results came, and none fits
+        }
+        const name = row ? nameOf(row) : "";
+        if (row && clickInField(row, box, null)) picked.push(name);
+        else notFound.push(item);
+      }
+      search.value = "";                                       // leave the field tidy: empty search box, results closed
+      search.dispatchEvent(new Event("input", { bubbles: true }));
+      search.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    }
     report.push({ boxName: pick.boxName, picked: picked, notFound: notFound });
   }
   return report;

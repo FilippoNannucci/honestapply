@@ -36,7 +36,9 @@ function valueOf(field) {
   if (field.querySelector('[data-automation-id="multiSelectContainer"]')) {          // a list you search: the chosen entries
     return Array.from(field.querySelectorAll('[data-automation-id="selectedItem"]')).map((chip) => chip.textContent).join(", ");
   }
-  const input = field.querySelector("input, select, textarea");
+  const menu = field.querySelector('button[aria-haspopup="listbox"]');                // a dropdown: the text on its button
+  if (menu) return menu.textContent === "Select One" ? "" : menu.textContent;
+  const input = field.querySelector("input, textarea");
   if (input.type === "checkbox") return input.checked ? "Yes" : "No";
   if (input.type === "file") return input.files.length > 0 ? input.files[0].name : "";
   return input.value;
@@ -117,6 +119,50 @@ document.querySelectorAll('[data-automation-id="multiSelectContainer"]').forEach
     if (event.key === "Escape") results.hidden = true;
   });
 });
+
+// ---------- dropdowns, like on Workday: a button that opens a list of options ----------
+let openMenu = null;                                           // { button, list } while a dropdown is open
+
+function closeMenu() {
+  if (!openMenu) return;
+  openMenu.list.remove();
+  openMenu.button.removeAttribute("aria-expanded");
+  openMenu.button.removeAttribute("aria-controls");
+  openMenu = null;
+}
+
+document.querySelectorAll('button[aria-haspopup="listbox"]').forEach((button, number) => {
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();                                   // so the "click anywhere else" below does not close it at once
+    const wasOpen = openMenu !== null && openMenu.button === button;
+    closeMenu();
+    if (wasOpen) return;                                       // a second click on the button closes its list
+
+    const list = document.createElement("ul");                 // the list is built now, and put at the end of the page
+    list.setAttribute("role", "listbox");
+    list.id = "menu" + number;
+    for (const name of ["Select One"].concat(button.dataset.options.split("|"))) {
+      const option = document.createElement("li");
+      option.setAttribute("role", "option");
+      option.textContent = name;
+      if (name === "Select One") {
+        option.setAttribute("aria-disabled", "true");
+      } else {
+        option.addEventListener("click", () => { button.textContent = name; button.value = name; closeMenu(); });
+      }
+      list.append(option);
+    }
+    const place = button.getBoundingClientRect();              // show it right under the button
+    list.style.top = (place.bottom + window.scrollY) + "px";
+    list.style.left = place.left + "px";
+    list.style.width = place.width + "px";
+    document.body.append(list);
+    button.setAttribute("aria-expanded", "true");
+    button.setAttribute("aria-controls", list.id);
+    openMenu = { button: button, list: list };
+  });
+});
+document.addEventListener("click", closeMenu);                 // a click anywhere else closes the open dropdown
 
 nextButton.addEventListener("click", () => {
   if (current < steps.length - 1) showStep(current + 1);
