@@ -294,6 +294,9 @@ def decide(question: FormField, answer: QuestionAnswer, sources: Sources, trace:
 # ---------------------------------------------------------------- one question, all steps
 
 Mode = Literal["agent", "pipeline"]
+# docs/04: "the model only ever sees a short list". A question with a long menu (a country of citizenship: 250
+# options) is left to the user rather than shown in full to the model.
+MAX_OPTIONS = 12
 
 
 def question_prompt(question: FormField) -> str:
@@ -306,6 +309,9 @@ def answer_question(question: FormField, sources: Sources, trace: Trace, mode: M
     """The proposal for one Application Question. mode="pipeline" is the fixed version, kept for the comparison:
     code runs both searches with the question text and the model only reads the results."""
     trace.heading(f"── question · {question.label}")
+    if len(question.options) > MAX_OPTIONS:
+        trace.log("agent_answer", f"? ask_user · a menu of {len(question.options)} options is not shown to the model")
+        return AgentAnswer("ask_user", note=f"This menu has {len(question.options)} options: please choose yourself.")
     search, prompt = Search(sources, trace), question_prompt(question)
     try:
         if mode == "agent":

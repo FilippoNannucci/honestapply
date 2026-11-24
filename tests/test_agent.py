@@ -226,6 +226,16 @@ def test_notes_without_any_tool_call_are_refused(sources):
     assert sum(r["step"] == "agent_check" for r in trace.records) == 3  # the first notes and 2 reminders
 
 
+def test_a_long_menu_never_reaches_the_model(sources):
+    def no_model(messages, info):
+        pytest.fail("a menu of 250 options must not be sent to the model")
+    countries = FormField(field_id="q", label="Of which country are you a citizen?", type="dropdown",
+                          options=[f"Country {n}" for n in range(250)])
+    with agent._notes_agent.override(model=FunctionModel(no_model)):
+        result = answer_question(countries, sources, Trace("t"))
+    assert result.state == "ask_user" and "250 options" in result.note
+
+
 def test_pipeline_mode_searches_with_the_question_text(sources):
     prompts = []
 
