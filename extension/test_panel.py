@@ -2,7 +2,9 @@
 
 It loads this extension in Playwright's test Chromium (plain Chrome no longer loads an extension from the command line), opens the
 mock posting in one window and the panel as a normal tab pointed at it (sidepanel.html?tab=<number>), then does
-Check my fit -> Yes -> on each step Propose values -> Write approved values, and prints what the panel answered.
+Check my fit -> Yes -> on each step Propose values -> Write approved values. It also closes and reopens the panel once, and opens
+the Voluntary Disclosures step to see the panel refuse it. At the end it prints what the panel answered and a table of numbers:
+for each step, how many fields HonestApply filled and how many are left to the user.
 
 Before running it, start the mock site on port 8080 and the stub or the real backend on port 8000 (see mock_workday/README.md).
 Run it from the project folder; nothing is added to pyproject.toml:
@@ -10,24 +12,19 @@ Run it from the project folder; nothing is added to pyproject.toml:
     uvx --from playwright playwright install chromium        (once, about 150 MB)
     uv run --no-project --with playwright python extension/test_panel.py
 
-Arguments, all optional: the steps to fill ("123", "12", "2"), and "window" or "tab" for where the form opens.
+Add the word `answers` to make it also type test answers in the panel's answer boxes, as a user would.
 """
-import json, sys
-from playwright.sync_api import sync_playwright
-
+import json
+import sys
 import tempfile
 from pathlib import Path
 
+from playwright.sync_api import sync_playwright
+
 EXT = str(Path(__file__).parent.resolve())                     # this folder is the extension
 PROFILE = tempfile.mkdtemp(prefix="honestapply-test-")         # a throwaway browser profile
-STEPS = sys.argv[1] if len(sys.argv) > 1 else "123"
-PLACE = sys.argv[2] if len(sys.argv) > 2 else "window"
-PROBE = """() => { window.__probe = []; const t0 = performance.now();
-  const log = (w) => window.__probe.push(Math.round(performance.now() - t0) + ' ' + w + (document.visibilityState === 'visible' ? '' : ' [' + document.visibilityState + ']'));
-  for (const name of ['skills--skills', 'education-129--fieldOfStudy']) { const box = document.querySelector('[data-fkit-id="' + name + '"]'); const input = box.querySelector('input'); const results = box.querySelector('.results'); const s = name.replace(/^.*--/, '').slice(0, 6);
-    input.addEventListener('keydown', (e) => log(s + ' key=' + e.key + ' val=' + input.value.slice(0, 8)), true);
-    new MutationObserver(() => log(s + ' rows=' + results.querySelectorAll('[data-automation-id="promptLeafNode"]').length + ' hidden=' + results.hidden)).observe(results, { childList: true, attributes: true }); }
-  document.addEventListener('click', (e) => log('click ' + (e.target.getAttribute('data-automation-id') || e.target.getAttribute('role') || e.target.tagName)), true); }"""
+TYPE_ANSWERS = "answers" in sys.argv
+STEPS = [("my_information", "My Information"), ("my_experience", "My Experience"), ("application_questions", "Application Questions")]
 
 with sync_playwright() as p:
     ctx = p.chromium.launch_persistent_context(PROFILE, channel="chromium", headless=True,
@@ -36,47 +33,82 @@ with sync_playwright() as p:
     ext_id = worker.url.split("/")[2]
     panel = ctx.new_page()
     panel.goto(f"chrome-extension://{ext_id}/sidepanel.html")
-    if PLACE == "window":     # the form in its own window, so it stays visible while the panel is used, as with a real side panel
-        with ctx.expect_page() as opened:
-            panel.evaluate("() => chrome.windows.create({ url: 'http://127.0.0.1:8080/job.html' })")
-        page = opened.value
-    else:
-        page = ctx.new_page(); page.goto("http://127.0.0.1:8080/job.html")
+    with ctx.expect_page() as opened:      # the form in its own window, so it stays visible while the panel is used
+        panel.evaluate("() => chrome.windows.create({ url: 'http://127.0.0.1:8080/job.html' })")
+    page = opened.value
     page.wait_for_load_state()
     tab_id = panel.evaluate("async () => (await chrome.tabs.query({ url: 'http://127.0.0.1:8080/*' }))[0].id")
-    panel.goto(f"chrome-extension://{ext_id}/sidepanel.html?tab={tab_id}")
-    panel.evaluate("async () => { await chrome.storage.local.clear(); await chrome.storage.local.set({ cv: { name: 'cv_giulia.md', type: 'text/markdown', base64: btoa('# Giulia Rossi') } }); }")
+    panel_url = f"chrome-extension://{ext_id}/sidepanel.html?tab={tab_id}"
+    panel.goto(panel_url)
+    panel.evaluate("""async () => { await chrome.storage.local.clear(); await chrome.storage.session.clear();
+        await chrome.storage.local.set({ cv: { name: 'cv_giulia.md', type: 'text/markdown', base64: btoa('# Giulia Rossi') } }); }""")
+    panel.goto(panel_url)
     panel.wait_for_function("() => document.getElementById('backend').textContent !== ''")
-    out = {"extension": ext_id, "backend": panel.inner_text("#backend")}
+    out = {"backend": panel.inner_text("#backend")}
+
     panel.click("#checkFit")
     panel.wait_for_function("() => document.getElementById('matchScore').textContent !== ''", timeout=200000)
     out["match"] = panel.inner_text("#matchScore")
     panel.click("#applyYes")
-    page.wait_for_url("**/apply.html"); page.wait_for_load_state()
+    page.wait_for_url("**/apply.html")
+    page.wait_for_load_state()
 
-    def step(label):
+    # Close and reopen the panel: the posting and the answer to "Apply?" must still be there.
+    panel.goto(panel_url)
+    panel.wait_for_function("() => !document.getElementById('fill').hidden", timeout=10000)
+    out["after_reopening_the_panel"] = panel.inner_text("#matchTitle") + " | " + panel.inner_text("#decision")
+
+    table = []
+
+    def fill_step(label):
         panel.evaluate("() => { document.getElementById('proposals').textContent = ''; document.getElementById('writeResult').textContent = ''; }")
         panel.click("#propose")
         panel.wait_for_function("() => document.querySelectorAll('#proposals li').length > 0", timeout=200000)
-        panel.evaluate("""() => document.querySelectorAll('#proposals li > input, #proposals li > textarea').forEach((box) => {
-            const question = box.closest('li').querySelector('label').innerText;
-            if (box.value === '' && question.includes('?')) box.value = box.tagName === 'TEXTAREA' ? 'A test answer.' : 'yes'; })""")
-        panel.click("#write")
-        panel.wait_for_function("() => document.getElementById('writeResult').textContent !== ''", timeout=120000)
-        out[label] = panel.inner_text("#writeResult")
+        if TYPE_ANSWERS:
+            panel.evaluate("""() => document.querySelectorAll('#proposals li > input, #proposals li > textarea').forEach((box) => {
+                const question = box.closest('li').querySelector('label').innerText;
+                if (box.value === '' && question.includes('?')) box.value = box.tagName === 'TEXTAREA' ? 'A test answer.' : 'yes'; })""")
+        lines = panel.evaluate("""() => { const items = [...document.querySelectorAll('#proposals li')];
+            const boxes = [...document.querySelectorAll('#proposals li > input, #proposals li > textarea')];
+            return { fields: items.length, offered: items.filter((li) => li.classList.contains('fill')).length,
+                     blocked: items.filter((li) => li.classList.contains('blocked')).length, boxes: boxes.length,
+                     toWrite: document.querySelectorAll('#proposals input[type=checkbox]:checked').length + boxes.filter((b) => b.value !== '').length }; }""")
+        result = "(nothing to write)"
+        if lines["toWrite"] > 0:
+            panel.click("#write")
+            panel.wait_for_function("() => document.getElementById('writeResult').textContent !== ''", timeout=120000)
+            result = panel.inner_text("#writeResult")
+        out[label] = result
+        # A proposal that found no option with the same name is still the user's to fill.
+        missing = 0
+        if "No option with the same name for " in result:
+            missing = len(result.split("No option with the same name for ")[1].split(". Choose them yourself")[0].split("; "))
+        filled = lines["offered"] - missing
+        table.append((label, lines["fields"], filled, lines["boxes"], lines["fields"] - filled - lines["boxes"] - lines["blocked"], lines["blocked"]))
 
-    nxt = lambda: page.evaluate("() => document.querySelector('[data-automation-id=\"pageFooterNextButton\"]').click()")
-    if "1" in STEPS: step("my_information")
-    nxt()
-    page.evaluate(PROBE)
-    out["pageVisibility"] = page.evaluate("() => document.visibilityState")
-    if "2" in STEPS:
-        step("my_experience")
-        out["skills"] = page.evaluate("() => [...document.querySelectorAll('[data-fkit-id=\"skills--skills\"] [data-automation-id=\"selectedItem\"]')].map((c) => c.innerText.trim())")
-        out["degree"] = page.inner_text("#education-129--degree")
-        out["file"] = page.evaluate("() => document.getElementById('resume').files.length")
-        out["probe"] = page.evaluate("() => window.__probe")
-    if "3" in STEPS:
-        nxt(); step("application_questions")
+    def next_step():
+        page.evaluate("() => document.querySelector('[data-automation-id=\"pageFooterNextButton\"]').click()")
+
+    for key, title in STEPS:
+        fill_step(title)
+        if key == "my_experience":
+            out["skills"] = page.evaluate("() => [...document.querySelectorAll('[data-fkit-id=\"skills--skills\"] [data-automation-id=\"selectedItem\"]')].map((c) => c.innerText.trim())")
+        next_step()
+
+    # Voluntary Disclosures: the panel must refuse, and the step must stay untouched.
+    panel.evaluate("() => { document.getElementById('proposals').textContent = ''; }")
+    panel.click("#propose")
+    panel.wait_for_function("() => document.querySelectorAll('#proposals li').length > 0", timeout=20000)
+    out["Voluntary Disclosures"] = panel.inner_text("#proposals").replace("\n", " | ")
+    out["Voluntary Disclosures untouched"] = page.evaluate("""() => { const step = document.querySelector('.step:not([hidden])');
+        return step.querySelector('h3').innerText + ': ' + [...step.querySelectorAll('button[aria-haspopup]')].every((b) => b.innerText === 'Select One')
+            + ', ' + !step.querySelector('input[type=checkbox]').checked; }""")
+    out["write button on that step"] = "hidden" if panel.evaluate("() => document.getElementById('write').hidden") else "visible"
+
     print(json.dumps(out, indent=1, ensure_ascii=False))
+    print("\n| Step | Fields | Filled by HonestApply | Answered by the user in the panel | Left to the user in the form | Blocked |")
+    print("|---|---|---|---|---|---|")
+    for row in table:
+        print("| " + " | ".join(str(cell) for cell in row) + " |")
+    print("| **Total** | " + " | ".join("**" + str(sum(row[i] for row in table)) + "**" for i in range(1, 6)) + " |")
     ctx.close()

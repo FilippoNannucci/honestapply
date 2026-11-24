@@ -6,7 +6,7 @@ The company (Example Consulting S.r.l.), the posting (eval case E1) and the cand
 | File | What it is |
 |---|---|
 | `job.html` | The job posting page, with an Apply button. |
-| `apply.html` | The application: My Information, My Experience, Application Questions and Review, in one page that changes, like Workday. |
+| `apply.html` | The application: My Information, My Experience, Application Questions, Voluntary Disclosures and Review, in one page that changes, like Workday. |
 | `mock.js` | Moves between the steps and builds the Review page. It is the fake website, not HonestApply. |
 | `mock.css` | The look. |
 | `stub_backend.py` | A fake backend with fixed answers, for working on the extension before the real backend is ready. |
@@ -59,7 +59,9 @@ Checked on 19–20 Nov 2026: a public Workday posting, and one real application 
 One thing is assumed, not seen: that the box around a field inside a repeated panel has `data-fkit-id` equal to the id of its control.
 
 ## What is simplified on purpose
-- No sign-in step and no Voluntary Disclosures step. Real Workday has both; HonestApply never works on either.
+- No sign-in step. Real Workday has one; HonestApply never works on it.
+- The Voluntary Disclosures step is there, as on real Workday, with two invented questions and the consent to the terms.
+  Its field names are invented: that step was never read on a real form, on purpose.
 - "How Did You Hear About Us?" and "Country Phone Code" are dropdowns here. On the real form they are lists you search.
 - Skills and Field of Study work like on Workday: type, press Enter, click an entry of the results, and it becomes a chosen entry
   (click it again to remove it). The two dictionaries behind them are invented and short, with the same kind of traps as the real

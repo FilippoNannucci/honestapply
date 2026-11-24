@@ -165,6 +165,15 @@ and Write approved values on each step. It prints what the panel answered. To le
 has one line for tests: opened as a normal tab with `?tab=<number>` in its address, the panel works on that tab instead of the
 one in front. In the real side panel there is no `?tab=`, so nothing changes. How to run it is written at the top of the file.
 
+## Closing and reopening the panel
+After `/match`, and again after the answer to "Apply?", `saveState` keeps the posting, the match and the decision in
+`chrome.storage.session`, which lasts until the browser is closed. When the panel opens, `restoreState` shows them again, so a panel
+closed by mistake loses nothing. The proposals of a step are not kept: click "Propose values" again.
+
+## Voluntary Disclosures
+`readFields` reads fields only on the three steps HonestApply works on. On any other step it returns no field at all. When the step
+is Voluntary Disclosures the panel says so in a grey line ("HonestApply does not work on this step…") and shows no button to write.
+
 ## Rules kept in the code
 - The extension clicks in one place only, and only inside a field to set its value (see above). It never clicks a button of the
   page: not Save and Continue, not Submit, not Back, not Add.
@@ -173,7 +182,7 @@ one in front. In the real side panel there is no `?tab=`, so nothing changes. Ho
 - A proposal is chosen in a dropdown or a list only if an option has exactly its name. It never picks "the closest one".
 - `writeValues` checks again: only a visible field of the open step, never a file, a password, a dropdown or a searchable list.
 - `readFields` skips file and password fields: they are never read, so they are never sent to the backend. For the resume upload it
-  only reports whether a file is there.
+  only reports whether a file is there. Outside My Information, My Experience and Application Questions it reads no field at all.
 - The one time the extension moves the page is after Yes to "Apply?": it opens the posting's Apply address. It never saves or sends.
 - Part 2 opens only after Yes to "Apply?". A new "Check my fit" closes it again.
 - Text from the posting and from the backend is put on screen with `textContent`, never as HTML, so it can never run as code.
@@ -192,7 +201,7 @@ one in front. In the real side panel there is no `?tab=`, so nothing changes. Ho
   it proposes the phone number for "Phone Extension", it does not recognise "Phone Device Type", and it leaves Skills and Field of
   Study to the user. The panel and the real backend were then run together with `test_panel.py`: the three steps work end to end.
 - **Reading the options on real Workday** has not been tried. Opening and closing a dropdown there works (tried on 21 Nov).
-- If you close the panel, the posting is forgotten: click Check my fit again. The saved CV file stays.
+- If the browser is closed, the posting is forgotten: click Check my fit again. The saved CV file and the saved answers stay.
 
 ## Messages you can see
 | Message | Meaning |

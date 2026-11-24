@@ -27,6 +27,11 @@ function readFields() {
   if (stepName.includes("My Experience")) step = "my_experience";
   if (stepName.includes("Application Questions")) step = "application_questions";
 
+  // HonestApply works on these three steps only. On any other step (Voluntary Disclosures, Review, sign-in) it reads nothing.
+  if (step === "") {
+    return { step: "", stepName: stepName.split("\n").pop(), fields: [], targets: {}, picks: {}, fileUpload: "none" };
+  }
+
   const fields = [];
   const targets = {};                                          // field_id -> the box's own name, for the fields we can write
   const picks = {};                                            // field_id -> { boxName, many }, for the fields set by choosing:

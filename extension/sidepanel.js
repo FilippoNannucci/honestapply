@@ -7,6 +7,7 @@ const BACKEND = "http://127.0.0.1:8000";   // the local Python backend (or the s
 const TIMEOUT_MS = 120000;                 // the local model is slow: wait up to 120 seconds
 
 let postingText = "";                      // the posting we checked, kept for the next steps
+let lastMatch = null;                      // the answer of /match for that posting
 let approvals = [];                        // one entry per value the user can approve: { checkbox, boxName, value }
 let answers = [];                          // one entry per question the user can answer in the panel: { input, boxName, pick, label }
 let choices = [];                          // one entry per proposal to choose in a dropdown or a list: { checkbox, pick, value, label }
@@ -160,7 +161,9 @@ async function checkFit() {
     fillBox.hidden = true;                 // a new posting means a new decision: part 2 closes until the user says Yes again
     postingText = page.result;
     const match = await callBackend("/match", { posting_text: postingText, posting_url: page.url });
+    lastMatch = match;
     showMatch(match);
+    saveState(null);
     showStatus("");
   } catch (error) {
     showStatus(error.message);
@@ -168,27 +171,48 @@ async function checkFit() {
   checkFitButton.disabled = false;
 }
 
-// The gate: part 2 opens only if the user answers Yes to "Apply?".
-// Yes also opens the application form: the tab goes to the address of the posting's Apply button. Nothing is clicked.
-async function decide(apply) {
-  const decision = document.getElementById("decision");
+// Show the answer to "Apply?" in the panel. Part 2 opens only with Yes.
+function showDecision(apply) {
   document.getElementById("gate").hidden = true;
   document.getElementById("matchDetails").open = false;
   fillBox.hidden = !apply;
-  if (!apply) {
-    decision.textContent = "You chose not to apply. HonestApply stops here. Nothing was filled.";
-    return;
+  document.getElementById("decision").textContent = apply
+    ? "You chose to apply."
+    : "You chose not to apply. HonestApply stops here. Nothing was filled.";
+  if (apply) {
+    loadCv();
+    loadAnswers();
   }
-  decision.textContent = "You chose to apply.";
-  loadCv();
-  loadAnswers();
+}
+
+// The gate: the user answers "Apply?". Yes also opens the application form: the tab goes to the address of the posting's
+// Apply button. Nothing is clicked.
+async function decide(apply) {
+  showDecision(apply);
+  saveState(apply);
+  if (!apply) return;
   try {
     const page = await runInPage(readApplyLink);
     if (page.result === "") throw new Error("no Apply button on this page");
     await chrome.tabs.update(page.tabId, { url: page.result });
   } catch (error) {
-    decision.textContent = "You chose to apply. Open the application form yourself.";
+    document.getElementById("decision").textContent = "You chose to apply. Open the application form yourself.";
   }
+}
+
+// Remember the checked posting and the answer to "Apply?" for as long as the browser is open (chrome.storage.session),
+// so that closing and reopening the panel loses nothing. `decision` is null until the user has answered.
+function saveState(decision) {
+  chrome.storage.session.set({ state: { postingText: postingText, match: lastMatch, decision: decision } });
+}
+
+async function restoreState() {
+  const stored = await chrome.storage.session.get("state");
+  if (!stored.state) return;
+  postingText = stored.state.postingText;
+  lastMatch = stored.state.match;
+  showMatch(lastMatch);
+  if (stored.state.decision !== null) showDecision(stored.state.decision);
 }
 
 // ---------------------------------- part 2 ----------------------------------
@@ -368,6 +392,14 @@ async function proposeValues() {
       throw new Error("HonestApply cannot read this page. Open a Workday application form.");
     }
     const form = page.result;
+    if (form.step === "" && form.stepName.includes("Voluntary Disclosures")) {
+      // The clearest "no" of HonestApply: on this step nothing is read, proposed or written.
+      document.getElementById("stepName").textContent = "Voluntary Disclosures";
+      addItem(proposalsList, "HonestApply does not work on this step.",
+              "These answers are personal and voluntary. They are yours alone: nothing here was read, proposed or written.", "blocked");
+      showStatus("");
+      return;
+    }
     if (form.step === "" || form.fields.length === 0) {
       throw new Error("HonestApply does not work on this page. It helps on My Information, My Experience and Application Questions.");
     }
@@ -388,8 +420,9 @@ async function proposeValues() {
     showStatus("");
   } catch (error) {
     showStatus(error.message);
+  } finally {
+    proposeButton.disabled = false;
   }
-  proposeButton.disabled = false;
 }
 
 // One thing to choose in a dropdown or a list, in the shape pickInFields expects. A list takes many entries, split at the commas.
@@ -462,3 +495,4 @@ document.getElementById("saveAnswers").addEventListener("click", saveAnswers);
 document.getElementById("forgetAnswers").addEventListener("click", forgetAnswers);
 
 checkBackend();   // when the panel opens
+restoreState();   // and show again what was there before the panel was closed

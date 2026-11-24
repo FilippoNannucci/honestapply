@@ -27,10 +27,11 @@
 
     <!-- The progress bar. mock.js marks the open step as "progressBarActiveStep". -->
     <ol data-automation-id="progressBar">
-      <li data-automation-id="progressBarActiveStep"><label>current step 1 of 4</label><label>My Information</label></li>
-      <li data-automation-id="progressBarInactiveStep"><label>step 2 of 4</label><label>My Experience</label></li>
-      <li data-automation-id="progressBarInactiveStep"><label>step 3 of 4</label><label>Application Questions</label></li>
-      <li data-automation-id="progressBarInactiveStep"><label>step 4 of 4</label><label>Review</label></li>
+      <li data-automation-id="progressBarActiveStep"><label>current step 1 of 5</label><label>My Information</label></li>
+      <li data-automation-id="progressBarInactiveStep"><label>step 2 of 5</label><label>My Experience</label></li>
+      <li data-automation-id="progressBarInactiveStep"><label>step 3 of 5</label><label>Application Questions</label></li>
+      <li data-automation-id="progressBarInactiveStep"><label>step 4 of 5</label><label>Voluntary Disclosures</label></li>
+      <li data-automation-id="progressBarInactiveStep"><label>step 5 of 5</label><label>Review</label></li>
     </ol>
 
     <!-- ===================== STEP 1: MY INFORMATION ===================== -->
@@ -280,7 +281,29 @@
       </div>
     </section>
 
-    <!-- ===================== STEP 4: REVIEW ===================== -->
+    <!-- ===================== STEP 4: VOLUNTARY DISCLOSURES ===================== -->
+    <!-- Personal, voluntary answers. HonestApply reads, proposes and writes nothing on this step. The field names here are invented. -->
+    <section class="step" hidden>
+      <h3>Voluntary Disclosures</h3>
+      <p>These questions are voluntary. Your answers are not used in the selection.</p>
+
+      <div class="field" data-automation-id="formField-gender" data-fkit-id="personalInfo--gender">
+        <label for="personalInfo--gender">Gender</label>
+        <button type="button" aria-haspopup="listbox" id="personalInfo--gender" name="gender" value="" data-options="Female|Male|Non-binary|I do not wish to answer">Select One</button>
+      </div>
+      <div class="field" data-automation-id="formField-protectedCategory" data-fkit-id="personalInfo--protectedCategory">
+        <label for="personalInfo--protectedCategory">Do you belong to a protected category under Law 68/1999?</label>
+        <button type="button" aria-haspopup="listbox" id="personalInfo--protectedCategory" name="protectedCategory" value="" data-options="Yes|No|I do not wish to answer">Select One</button>
+      </div>
+
+      <h4>Terms and Conditions</h4>
+      <div class="field checkbox" data-automation-id="formField-acceptTermsAndAgreements" data-fkit-id="termsAndConditions--acceptTermsAndAgreements">
+        <input type="checkbox" id="termsAndConditions--acceptTermsAndAgreements" name="acceptTermsAndAgreements">
+        <label for="termsAndConditions--acceptTermsAndAgreements">Yes, I have read and consent to the terms and conditions<abbr>*</abbr></label>
+      </div>
+    </section>
+
+    <!-- ===================== STEP 5: REVIEW ===================== -->
     <section class="step" hidden>
       <h3>Review</h3>
       <p>Check your answers. Go back to change them.</p>

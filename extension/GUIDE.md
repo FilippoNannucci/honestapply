@@ -43,7 +43,8 @@ With no value to choose it only opens a dropdown, reads its options and closes i
 | `addItem`, `addText`, `addEvidence` | Put text on screen. Always with `textContent`. |
 | `showMatch` | Shows the answer of `/match`: scores, requirements, CV lines, gaps, suspicious instructions. |
 | `checkFit` | The "Check my fit" button: `readPosting` → `/match` → `showMatch`. |
-| `decide` | The answer to "Apply?". Yes opens part 2 and the application form; No stops. |
+| `showDecision`, `decide` | The answer to "Apply?". Yes opens part 2 and the application form; No stops. |
+| `saveState`, `restoreState` | Keep the posting, the match and the decision while the browser is open, so a closed panel loses nothing. |
 | `loadCv`, `saveCv` | Keep the CV file in the browser. |
 | `showProposals` | Shows the answer of `/fill`, one line per field, by state. |
 | `questionKey`, `loadAnswers`, `saveAnswers`, `forgetAnswers` | The saved answers: same question text, same answer offered. |
@@ -54,6 +55,10 @@ With no value to choose it only opens a dropdown, reads its options and closes i
 ## The four states of a proposal
 `fill`: a value with its source, ticked, filled on click. `ask_user`: a box for the user's own answer. `gap`: the CV does not show it,
 nothing is filled. `blocked`: never touched, decided by code in the backend.
+
+## Voluntary Disclosures
+`readFields` returns no field on a step that is not one of the three. On Voluntary Disclosures the panel shows one grey line and no
+button to write. *Why?* Those answers are personal and voluntary: a tool that fills them would be deciding for the user.
 
 ## Questions you may get
 - **Where does the human approve?** Values are shown with their source before anything touches the form; one click fills the ticked
