@@ -94,7 +94,8 @@ A list you search (Skills, Field of Study) cannot show its options, so its `opti
    - tick box: ticked for `"true"`, unticked for `"false"`.
 2. `attachFile` attaches the CV file, if the step asks for one.
 3. `pickInFields` chooses the values of dropdowns and lists (next section).
-4. The panel says how many values were written, how many were chosen, and which ones had no option with the same name.
+4. The panel says how many values were written, how many were chosen, and which ones had no option with the same name, with what
+   the field showed instead ("not among its 7 options", "the list showed 2 other entries", "the list showed nothing").
    `showWhatIsLeft` then reads the step again and lists the fields still empty (`*` marks the required ones; blocked fields are not
    listed). The user fills those, checks the rest and clicks Save and Continue.
 
@@ -158,6 +159,12 @@ The box's `data-fkit-id`, for example `name--legalName--firstName`. In a panel t
 of the panel: `workExperience-107--jobTitle` inside "Work Experience 1" becomes `workExperience-1--jobTitle`. The question then gets the
 panel's title in front: "Work Experience 1: Job Title".
 
+## Trying it without clicking
+`test_panel.py` loads the extension in a test browser and presses the panel's buttons itself: Check my fit, Yes, then Propose values
+and Write approved values on each step. It prints what the panel answered. To let it aim the panel at the right tab, `sidepanel.js`
+has one line for tests: opened as a normal tab with `?tab=<number>` in its address, the panel works on that tab instead of the
+one in front. In the real side panel there is no `?tab=`, so nothing changes. How to run it is written at the top of the file.
+
 ## Rules kept in the code
 - The extension clicks in one place only, and only inside a field to set its value (see above). It never clicks a button of the
   page: not Save and Continue, not Submit, not Back, not Add.
@@ -183,7 +190,7 @@ panel's title in front: "Work Experience 1: Job Title".
 - **The real backend** (tried on 24 Nov with the same requests, sent from the shell): it accepts the field names and, now that the
   dropdown options are sent, proposes Country, Province, Country Phone Code and Degree with an exact option. Still to fix on its side:
   it proposes the phone number for "Phone Extension", it does not recognise "Phone Device Type", and it leaves Skills and Field of
-  Study to the user. The panel and the real backend have not been run together in Chrome yet.
+  Study to the user. The panel and the real backend were then run together with `test_panel.py`: the three steps work end to end.
 - **Reading the options on real Workday** has not been tried. Opening and closing a dropdown there works (tried on 21 Nov).
 - If you close the panel, the posting is forgotten: click Check my fit again. The saved CV file stays.
 

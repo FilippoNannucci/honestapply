@@ -234,7 +234,7 @@ async function pickInFields(picks) {
         if (option && clickInField(option, box, list)) {
           picked.push(name);
         } else {
-          if (item !== undefined) notFound.push(item);
+          if (item !== undefined) notFound.push(item + " (not among its " + options.length + " options)");
           if (list) clickInField(button, box, null);           // nothing to choose: close the list and leave the field as it was
         }
         await sleep(200);
@@ -262,8 +262,12 @@ async function pickInFields(picks) {
           if (now !== "" && now !== before) break;             // new results came, and none fits
         }
         const name = row ? nameOf(row) : "";
-        if (row && clickInField(row, box, null)) picked.push(name);
-        else notFound.push(item);
+        if (row && clickInField(row, box, null)) {
+          picked.push(name);
+        } else {                                               // say what the list showed, so the user knows why
+          const shown = resultRows().length;
+          notFound.push(item + (shown === 0 ? " (the list showed nothing)" : " (the list showed " + shown + " other entries)"));
+        }
       }
       search.value = "";                                       // leave the field tidy: empty search box, results closed
       search.dispatchEvent(new Event("input", { bubbles: true }));

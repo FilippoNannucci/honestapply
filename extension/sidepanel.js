@@ -46,10 +46,14 @@ async function checkBackend() {
   }
 }
 
+// For tests only: when this page is opened as a normal tab with ?tab=<number> at the end of its address, it works on the tab
+// with that number instead of the tab in front. In the side panel there is no ?tab=, so nothing changes.
+const testTabId = Number(new URLSearchParams(location.search).get("tab")) || null;
+
 // Run one function of page.js inside the tab the user is looking at. `args` are the values to give to that function.
 // Returns what the function returned, the tab's address and the tab's number.
 async function runInPage(func, args = []) {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const [tab] = testTabId ? [await chrome.tabs.get(testTabId)] : await chrome.tabs.query({ active: true, currentWindow: true });
   const [injection] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: func, args: args });
   return { result: injection.result, url: tab.url, tabId: tab.id };
 }
