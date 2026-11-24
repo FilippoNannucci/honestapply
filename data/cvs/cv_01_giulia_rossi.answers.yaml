@@ -1,0 +1,32 @@
+# FICTIONAL saved answers of Giulia Rossi, for testing only. They go with cv_01_giulia_rossi.md.
+#
+# A saved answer is what the user answered once to a standard Application Question; HonestApply proposes it again
+# when a later form asks the same thing, in any words. A real user keeps theirs in data/private/answers.yaml
+# (git-ignored). Read by src/honestapply/answers.py. Each answer gets an id in file order: ANS1, ANS2, ...
+#
+#   question    the question as it was asked when the user answered it
+#   answer      the user's answer
+#   depends_on  what the answer depends on: job_country (the country where the job is) and/or company.
+#               When it differs from saved_for, HonestApply still proposes the answer but asks the user to check it.
+#   saved_for   the job_country / company the answer was given for
+#   saved_on    the date of the answer (YYYY-MM-DD)
+answers:
+  - question: Do you possess a valid work permit in the country where the position is based?
+    answer: "Yes"
+    depends_on: [job_country]
+    saved_for: {job_country: Italy}
+    saved_on: 2026-11-10
+
+  - question: Are you bound by a non-compete agreement with a current or former employer?
+    answer: "No"
+    saved_on: 2026-11-10
+
+  - question: Does a close relative of yours work for this company?
+    answer: "No"
+    depends_on: [company]
+    saved_for: {company: Fictional Retail S.p.A.}
+    saved_on: 2026-11-10
+
+  - question: Please list any other countries in which you are legally allowed to work.
+    answer: "Any country of the European Union"
+    saved_on: 2026-11-10

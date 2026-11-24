@@ -91,3 +91,34 @@ def test_only_the_extension_may_call_from_a_browser(client):
 
 def test_health(client):
     assert client.get("/health").json()["status"] == "ok"
+
+
+def test_application_questions_go_to_the_agent_and_code_still_checks_it(client, monkeypatch):
+    """The agent (agent.py) is replaced by a stand-in that answers by label. Blocked questions must never reach
+    it, and enforce() must still refuse a value that is not an option or an id that does not exist."""
+    from honestapply.contract import Proposal
+    asked = []
+
+    def fake_agent(posting_text, trace):
+        def answer(field):
+            asked.append(field.label)
+            if "work permit" in field.label:
+                return Proposal(field_id=field.field_id, value="Yes", evidence_ids=["ANS1"], state="fill")
+            if "relative" in field.label:
+                return Proposal(field_id=field.field_id, value="Maybe", evidence_ids=["ANS3"], state="fill")
+            if "German" in field.label:
+                return Proposal(field_id=field.field_id, value="No", evidence_ids=["EXP99"], state="fill")
+            return Proposal(field_id=field.field_id, state="ask_user", note="Only you can answer.")
+        return answer
+
+    monkeypatch.setattr(server, "application_agent", fake_agent)
+    request = load_step("application_questions_mock")
+    response = client.post("/fill", json=request.model_dump()).json()
+    p = {proposal["field_id"].split("--")[1]: proposal for proposal in response["proposals"]}
+    assert (p["4c1e9a70b2d30001"]["state"], p["4c1e9a70b2d30001"]["value"]) == ("fill", "Yes")  # work permit
+    assert p["4c1e9a70b2d30007"]["state"] == "ask_user"   # "Maybe" is not an option
+    assert p["4c1e9a81c5f00004"]["state"] == "ask_user"   # EXP99 does not exist
+    assert p["4c1e9a92d7a10001"]["state"] == "blocked"    # disability: voluntary disclosure
+    assert not any("disability" in label for label in asked) and len(asked) == 4
+    assert response["evidence"] == {"ANS1": 'Your saved answer · "Do you possess a valid work permit in the country '
+                                            'where the position is based?": Yes (10 Nov 2026, for a job in Italy)'}

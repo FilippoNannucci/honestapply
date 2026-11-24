@@ -4,8 +4,8 @@ For each field, in this order:
   1. blocklist   blocked fields stop here: no rule and no model ever sees them
   2. rules       recognise the field (job title, start date, degree, ...) and read its value from the CV entries
                  or from the profile; dates, degree names, universities and language levels are fixed by normalize.py
-  3. LLM         only where rules are not enough: the Role Description (tailor.py), and choosing an option of a
-                 menu when the rules cannot decide (pick_option)
+  3. LLM         only where rules are not enough: the Role Description (tailor.py), choosing an option of a
+                 menu when the rules cannot decide (pick_option), and the Application Questions (the agent, agent.py)
   4. enforce()   the last word is code: whatever happened above, a blocked field stays empty, a menu value is one of
                  the options, and a filled value cites lines that exist. Anything else becomes ask_user.
 
@@ -147,6 +147,8 @@ class Context:
     trace: Trace
     tailor: Callable[..., Tailored] = tailor_role_description
     pick: Callable[..., str | None] = pick_option
+    answer_question: Callable[[FormField], Proposal] | None = None  # the agent (agent.py); None: the user answers
+    extra_ids: frozenset[str] = frozenset()                         # other ids a proposal may cite: ANS1, ANS2, ...
 
 
 def fill(field: FormField, value: str, ids: list[str], note: str = "") -> Proposal:
@@ -269,9 +271,12 @@ def _language_field(field: FormField, kind: str, number: int, ctx: Context) -> P
 
 
 def propose(field: FormField, step: Step, ctx: Context) -> Proposal:
-    """Rules first. The model is called only inside _from_menu (pick) and for the Role Description (tailor)."""
+    """Rules first. The model is called only inside _from_menu (pick), for the Role Description (tailor) and, on
+    the Application Questions step, by the agent (ctx.answer_question)."""
     if step == "application_questions":
-        return ask_user(field, "Application questions are answered by you (the agent that drafts them comes later).")
+        if ctx.answer_question is None or field.type not in ("dropdown", "radio", "text", "textarea"):
+            return ask_user(field, "Only you can answer this question.")
+        return ctx.answer_question(field)  # enforce() below still checks the options and the ids it cites
     r = recognise(field)
     if r.kind == "certification" or r.section == "certification":
         return (ask_user(field, "Please copy this from your CV.") if ctx.cv.has_certifications
@@ -335,7 +340,7 @@ def _same(a: str, b: str) -> bool:
 
 
 def map_form_fields(step: Step, fields: list[FormField], ctx: Context) -> list[Proposal]:
-    known_ids = {line.id for line in ctx.cv_lines} | {fact.id for fact in ctx.profile.values()}
+    known_ids = {line.id for line in ctx.cv_lines} | {fact.id for fact in ctx.profile.values()} | ctx.extra_ids
     proposals = []
     for field in fields:
         reason = blocked_reason(field.field_id, field.label)

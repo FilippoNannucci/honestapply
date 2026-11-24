@@ -3,30 +3,36 @@
     uv run honestapply-server        # http://127.0.0.1:8000
 
 Two calls: POST /match (posting → score) and POST /fill (one Workday step → a proposal per field).
-This file only connects things: the work is in pipeline.py and form_fields.py. Every call writes its trace to traces/.
+This file only connects things: the work is in pipeline.py, form_fields.py and agent.py. Every call writes its trace
+to traces/.
 The server listens on 127.0.0.1 only and answers browser requests only from the extension (CORS), so a web page
 open in Chrome cannot read the CV through it.
 """
 import hashlib
 import os
 from functools import lru_cache
+from typing import Callable
 
 import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import config
-from .contract import FillRequest, FillResponse, MatchRequest, MatchResponse, RequirementResult
+from .agent import Sources, answer_question, job_context, to_proposal
+from .answers import AnswerIndex, SavedAnswer, load_answers
+from .contract import FillRequest, FillResponse, FormField, MatchRequest, MatchResponse, Proposal, RequirementResult
 from .cv import CVLine, load_cv
 from .cv_entries import CVEntries, ProfileFact, load_profile, parse_cv_entries
 from .form_fields import Context, map_form_fields
 from .pipeline import extract_requirements, run_posting
 from .schemas import JobPosting, Requirement
+from .search import CVIndex
 from .trace import Trace
 
-# Whose application this is. Default: the fictional Giulia. A real user sets these two in .env (files in data/private/).
+# Whose application this is. Default: the fictional Giulia. A real user sets these in .env (files in data/private/).
 CV_PATH = config.ROOT / os.getenv("CV_PATH", "data/cvs/cv_01_giulia_rossi.md")
 PROFILE_PATH = config.ROOT / os.getenv("PROFILE_PATH", "data/cvs/cv_01_giulia_rossi.profile.yaml")
+ANSWERS_PATH = config.ROOT / os.getenv("ANSWERS_PATH", "data/cvs/cv_01_giulia_rossi.answers.yaml")
 
 app = FastAPI(title="HonestApply local backend")
 app.add_middleware(CORSMiddleware, allow_origin_regex=r"chrome-extension://.*", allow_methods=["GET", "POST"],
@@ -40,11 +46,32 @@ def user_data() -> tuple[list[CVLine], CVEntries, dict[str, ProfileFact]]:
     return cv_lines, parse_cv_entries(cv_lines), load_profile(PROFILE_PATH) if PROFILE_PATH.exists() else {}
 
 
+@lru_cache(maxsize=1)
+def saved_answers() -> list[SavedAnswer]:
+    """The answers the user saved for earlier Application Questions (ANS1, ANS2, ...), read once."""
+    return load_answers(ANSWERS_PATH) if ANSWERS_PATH.exists() else []
+
+
+@lru_cache(maxsize=1)
+def agent_indexes() -> tuple[CVIndex, AnswerIndex]:
+    """The vectors of the CV lines and of the saved questions (bge-m3), made at the first Application Questions step."""
+    return CVIndex(user_data()[0]), AnswerIndex(saved_answers())
+
+
+def application_agent(posting_text: str, trace: Trace) -> Callable[[FormField], Proposal]:
+    """The agent of agent.py, ready for one /fill request. Blocked questions never reach it (form_fields.py)."""
+    cv_index, answer_index = agent_indexes()
+    sources = Sources({line.id: line for line in user_data()[0]}, cv_index, answer_index,
+                      job=lambda: job_context(posting_text, trace))
+    return lambda field: to_proposal(field.field_id, answer_question(field, sources, trace))
+
+
 def evidence_texts(cited: list[list[str]]) -> dict[str, str]:
     """The text behind every id an answer cites, so the side panel can show the CV line and not only "EXP2"."""
     cv_lines, _, profile = user_data()
     texts = {line.id: line.text for line in cv_lines}
     texts |= {fact.id: f"Your profile · {fact.key.replace('_', ' ')}: {fact.value}" for fact in profile.values()}
+    texts |= {answer.id: answer.evidence() for answer in saved_answers()}
     return {i: texts[i] for ids in cited for i in ids if i in texts}
 
 
@@ -108,6 +135,9 @@ def fill(request: FillRequest) -> FillResponse:
 
     try:
         context = Context(cv_lines, cv, profile, requirements, request.posting_text, trace)
+        if request.step == "application_questions":
+            context.answer_question = application_agent(request.posting_text, trace)
+            context.extra_ids = frozenset(answer.id for answer in saved_answers())
         proposals = map_form_fields(request.step, request.fields, context)
     except Exception as error:
         raise _fail(trace, error)
