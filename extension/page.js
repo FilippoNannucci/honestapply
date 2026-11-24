@@ -79,7 +79,7 @@ function readFields() {
       type = "date";
       currentValue = Array.from(dateParts).map((part) => part.value).filter((value) => value !== "").join("/");
     } else if (dropdownButton) {
-      type = "dropdown";                                       // its options are not in the page until it is opened: options stays []
+      type = "dropdown";                                       // its options are not in the page until it is opened: the panel adds them later
       currentValue = dropdownButton.innerText.trim() === "Select One" ? "" : dropdownButton.innerText.trim();
       canWrite = false;
       picks[fieldId] = { boxName: boxName, many: false };      // not written: opened and chosen, see pickInFields
@@ -167,6 +167,8 @@ function attachFile(file) {
 // The name must be exactly the same (capital letters do not matter). Only when `partial` is true, which is for an answer the user
 // typed, the only option that contains the text also counts ("linkedin" for "Job Board - Linkedin").
 // If nothing fits, nothing is chosen: the user chooses. Returns, for each field, what was picked and what was not found.
+// With no item at all, it only opens a dropdown, reads its options and closes it again: this is how the panel learns the options
+// before asking the backend. For a dropdown the answer also carries those `options`.
 async function pickInFields(picks) {
   const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
   const nameOf = (element) => element.innerText.trim();
@@ -207,6 +209,7 @@ async function pickInFields(picks) {
     const box = boxes.find((candidate) => candidate.getAttribute("data-fkit-id") === pick.boxName);
     const picked = [];
     const notFound = [];
+    let seenOptions = [];                                      // the names of a dropdown's options, once it has been opened
     const button = box ? box.querySelector('button[aria-haspopup]') : null;
     const search = box ? box.querySelector('[data-automation-id="multiSelectContainer"] input') : null;
 
@@ -214,8 +217,8 @@ async function pickInFields(picks) {
       notFound.push(...pick.items);                            // not a field of the open step, or not a field to choose in
 
     } else if (button) {                                       // ---- a dropdown ----
-      const item = pick.items[0];
-      if (sameName(button, item)) {
+      const item = pick.items[0];                              // undefined = only read the options
+      if (item !== undefined && sameName(button, item)) {
         picked.push(item);                                     // already set to this value
       } else {
         clickInField(button, box, null);                       // open it
@@ -225,13 +228,14 @@ async function pickInFields(picks) {
           list = document.getElementById(button.getAttribute("aria-controls") || "");
         }
         const options = list ? Array.from(list.querySelectorAll('[role="option"]')).filter((option) => option.getAttribute("aria-disabled") !== "true") : [];
-        const option = findByName(options, item, pick.partial);
+        seenOptions = options.map(nameOf);
+        const option = item === undefined ? null : findByName(options, item, pick.partial);
         const name = option ? nameOf(option) : "";
         if (option && clickInField(option, box, list)) {
           picked.push(name);
         } else {
-          notFound.push(item);
-          if (list) clickInField(button, box, null);           // nothing fits: close the list and leave the field as it was
+          if (item !== undefined) notFound.push(item);
+          if (list) clickInField(button, box, null);           // nothing to choose: close the list and leave the field as it was
         }
         await sleep(200);
       }
@@ -265,7 +269,7 @@ async function pickInFields(picks) {
       search.dispatchEvent(new Event("input", { bubbles: true }));
       search.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     }
-    report.push({ boxName: pick.boxName, picked: picked, notFound: notFound });
+    report.push({ boxName: pick.boxName, picked: picked, notFound: notFound, options: seenOptions });
   }
   return report;
 }

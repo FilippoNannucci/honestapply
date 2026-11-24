@@ -71,8 +71,11 @@ has loaded. So the user sees whose CV the proposals will come from before anythi
    it now. It also says how each field can be filled:
    - `targets`: fields that are **written** (text, dates, tick boxes);
    - `picks`: fields where a value is **chosen** by clicking inside the field (dropdowns, lists you search).
-2. `callBackend("/fill", …)`: sends `{ step, posting_text, fields }`.
-3. `showProposals`: one line per proposal, by `state`:
+2. For each dropdown, `pickInFields` is asked to open it, read its options and close it again, without choosing anything. The
+   options go into the field's `options`, so the backend can propose a value that really is one of them. This takes about half a
+   second per dropdown.
+3. `callBackend("/fill", …)`: sends `{ step, posting_text, fields }`.
+4. `showProposals`: one line per proposal, by `state`:
 
 | state | What the panel shows | What "Write approved values" does |
 |---|---|---|
@@ -81,8 +84,7 @@ has loaded. So the user sees whose CV the proposals will come from before anythi
 | `gap` | "not in your CV" and the note | nothing |
 | `blocked` | "not touched" and the note | nothing |
 
-A dropdown's options are not in the page until it is opened, so `options` is sent empty and the backend proposes a value in the
-CV's or the profile's words.
+A list you search (Skills, Field of Study) cannot show its options, so its `options` stay empty.
 
 ## What happens when you click "Write approved values"
 `writeApproved` collects the proposals still ticked and the answers typed in the panel, then:
@@ -122,6 +124,9 @@ It clicks an element only if it is one of these, and visible:
 
 It refuses anything inside the bar with Back / Save and Continue / Submit (`pageFooter`) and any button that sends a form.
 So HonestApply can choose a value inside a field, and cannot save, move on or send.
+
+The same helper is used to read a dropdown's options before asking the backend: open, read, close. That changes no value. It is
+done for every dropdown of the step, also for one the backend will then mark as blocked: its options are read, its value is never set.
 
 ## Saved answers
 The Application Questions are not about the CV, so the backend leaves them to the user. They come back from one application to the
@@ -175,7 +180,11 @@ panel's title in front: "Work Experience 1: Job Title".
   Workday Skills, Field of Study, "How Did You Hear About Us?" and Country Phone Code are left to the user, and the panel says so.
   The mock accepts the simulated Enter, so there the lists are filled: the mock is kinder than Workday on this point.
 - **Not tried on real Workday:** dates, tick boxes, role descriptions, the CV file, and the whole path through the panel.
-- **The real backend** still uses the field names of the first contract. Until it is realigned, use the stub.
+- **The real backend** (tried on 24 Nov with the same requests, sent from the shell): it accepts the field names and, now that the
+  dropdown options are sent, proposes Country, Province, Country Phone Code and Degree with an exact option. Still to fix on its side:
+  it proposes the phone number for "Phone Extension", it does not recognise "Phone Device Type", and it leaves Skills and Field of
+  Study to the user. The panel and the real backend have not been run together in Chrome yet.
+- **Reading the options on real Workday** has not been tried. Opening and closing a dropdown there works (tried on 21 Nov).
 - If you close the panel, the posting is forgotten: click Check my fit again. The saved CV file stays.
 
 ## Messages you can see

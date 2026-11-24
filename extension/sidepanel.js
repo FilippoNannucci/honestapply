@@ -368,6 +368,17 @@ async function proposeValues() {
       throw new Error("HonestApply does not work on this page. It helps on My Information, My Experience and Application Questions.");
     }
     await loadAnswers();
+
+    // A dropdown's options are not in the page until it is opened. Open each one, read its options, close it,
+    // so the backend can propose a value that really is one of them. No value is changed.
+    const menus = form.fields.filter((field) => form.picks[field.field_id] && !form.picks[field.field_id].many);
+    if (menus.length > 0) {
+      showStatus("Reading the dropdowns…");
+      const asked = menus.map((field) => ({ boxName: form.picks[field.field_id].boxName, items: [], partial: false }));
+      const seen = (await runInPage(pickInFields, [asked])).result;
+      menus.forEach((field, i) => { field.options = seen[i].options; });
+    }
+
     const answer = await callBackend("/fill", { step: form.step, posting_text: postingText, fields: form.fields });
     showProposals(form, answer.proposals, answer.evidence);
     showStatus("");
