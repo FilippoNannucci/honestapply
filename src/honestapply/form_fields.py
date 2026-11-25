@@ -25,7 +25,7 @@ from .cv import CVLine
 from .cv_entries import CVEntries, Education, Experience, ProfileFact
 from .llm import chat_model, settings_for
 from .normalize import (choose_degree_option, choose_level_option, choose_option, choose_school_option, degree_level,
-                        level_rank, month_year)
+                        degree_name, level_rank, month_year)
 from .schemas import Requirement
 from .tailor import Tailored, tailor_role_description
 from .trace import Trace
@@ -34,16 +34,20 @@ from .trace import Trace
 
 # A repeated section numbers its fields: "workExperience-1--jobTitle" = section, number (from 1, page order), key.
 FIELD_ID = re.compile(r"^(?P<section>[A-Za-z]+)-(?P<number>\d+)--(?P<key>.+)$")
+PANEL_TITLE = re.compile(r"^[^:]{1,40}\d+:\s*")  # the start of a label in a repeated panel: "Work Experience 1: "
 
-# (kind, pattern). Tried on the id first, then on the label; the first match wins, so specific kinds come first.
+# (kind, pattern). Tried on the last part of the id first ("phoneNumber--phoneType" → "phone type"), then on the
+# label; the first match wins, so specific kinds come first. Patterns are narrow on purpose: a field we do not
+# recognise is asked to the user, while a field recognised wrongly gets a wrong value.
 FIELD_KINDS = [
     # My Information: from the profile
     ("first_name", r"\bfirst name\b|\bgiven name\b|\bnome\b"),
     ("last_name", r"\blast name\b|\bfamily name\b|\bsurname\b|\bcognome\b"),
     ("email", r"\be-? ?mail\b"),
-    ("phone_device_type", r"device type|tipo di (telefono|dispositivo)"),
+    ("phone_device_type", r"device type|phone type|tipo di (telefono|dispositivo)"),
     ("phone_country_code", r"phone code|prefisso"),
-    ("phone", r"\bphone\b|telefono|cellulare|\bmobile\b"),
+    ("phone_extension", r"\bextension\b|\binterno\b"),
+    ("phone", r"phone number|^phone$|\btelefono\b|cellulare|^mobile( number)?$"),
     ("address_line1", r"address line ?1|\bstreet\b|\bindirizzo\b"),
     ("city", r"\bcity\b|\bcittà\b|\bcomune\b"),
     ("postal_code", r"postal code|\bzip\b|\bcap\b"),
@@ -91,10 +95,14 @@ class Recognised:
 
 def recognise(field: FormField) -> Recognised:
     m = FIELD_ID.match(field.field_id)
-    key, number = (m["key"], int(m["number"])) if m else (field.field_id, 1)
+    number = int(m["number"]) if m else 1
     section = next((name for start, name in SECTION_NAMES.items() if m and m["section"].lower().startswith(start)), None)
+    # Only the last part of the id names the field. The parts before it name its section, and a section name
+    # says nothing about the field: every field of "phoneNumber--…" has "phone" in its id.
+    key = field.field_id.split("--")[-1]
+    label = PANEL_TITLE.sub("", field.label.strip()).lower()
     kind = None
-    for text in (words(key), field.label.strip().lower()):
+    for text in (words(key), label):
         kind = next((k for k, pattern in FIELD_KINDS if re.search(pattern, text)), None)
         if kind:
             break
@@ -121,6 +129,9 @@ def _number_must_be_an_option(ctx: RunContext[int], choice: OptionChoice) -> Opt
     if not 0 <= choice.number <= ctx.deps:
         raise ModelRetry(f"Answer a number from 0 to {ctx.deps}.")
     return choice
+
+
+MAX_PICK_OPTIONS = 12  # the model only sees short menus (same limit as the agent); a longer one goes to the user
 
 
 def pick_option(label: str, cv_fact: str, options: list[str], trace: Trace) -> str | None:
@@ -163,13 +174,25 @@ def gap(field: FormField, note: str) -> Proposal:
     return Proposal(field_id=field.field_id, state="gap", note=note)
 
 
+def searchable_list(field: FormField) -> bool:
+    """A dropdown that arrives with no options (Skills, Field of Study): the extension cannot read its entries.
+    docs/04: we propose the clean wording, and the extension picks only an entry with exactly that name."""
+    return field.type == "dropdown" and not field.options
+
+
 def _from_menu(field: FormField, cv_fact: str, ids: list[str], ctx: Context, chooser=choose_option,
-               accept: Callable[[str], bool] = lambda option: True, note: str = "") -> Proposal:
+               accept: Callable[[str], bool] = lambda option: True, note: str = "", clean: str | None = None) -> Proposal:
     """A value for a field that may be a menu. Free text: the CV fact as written. Menu: the option the rules find;
-    if they cannot decide, the model picks one and `accept` (code) can still refuse it."""
+    if they cannot decide, the model picks one from a short menu and `accept` (code) can still refuse it.
+    Searchable list: `clean`, the CV fact in plain words ("Master of Science" for "MSc …")."""
     if field.type not in ("dropdown", "radio"):
         return fill(field, cv_fact, ids, note)
+    if searchable_list(field):
+        return fill(field, clean or cv_fact, ids, note)
     option = chooser(cv_fact, field.options)
+    if option is None and len(field.options) > MAX_PICK_OPTIONS:
+        return ask_user(field, f'Your CV says "{cv_fact}", but none of the {len(field.options)} options clearly '
+                               "matches it. Please choose.")
     if option is None and field.options:
         picked = ctx.pick(field.label, cv_fact, field.options, ctx.trace)
         if picked in field.options and accept(picked):
@@ -183,6 +206,8 @@ def _profile_field(field: FormField, kind: str, ctx: Context) -> Proposal:
     fact = ctx.profile.get(kind)
     if fact is None:
         return ask_user(field, f"Your profile has no {kind.replace('_', ' ')}.")
+    if searchable_list(field):
+        return fill(field, fact.value, [fact.id])
     if field.type in ("dropdown", "radio"):  # no model here: contact details never go to an LLM
         option = choose_option(fact.value, field.options)
         if option is None:
@@ -234,7 +259,8 @@ def _education_field(field: FormField, kind: str, edu: Education, ctx: Context) 
     if kind == "degree":
         level = degree_level(edu.degree)[0]
         same_level = lambda option: level is not None and degree_level(option)[0] == level  # an MSc is never a PhD
-        return _from_menu(field, edu.degree, ids, ctx, chooser=choose_degree_option, accept=same_level)
+        return _from_menu(field, edu.degree, ids, ctx, chooser=choose_degree_option, accept=same_level,
+                          clean=degree_name(edu.degree))
     if kind == "field_of_study":
         if not edu.field_of_study:
             return ask_user(field, f'HonestApply could not read the field of study in "{edu.degree}".')
@@ -261,7 +287,7 @@ def _language_field(field: FormField, kind: str, number: int, ctx: Context) -> P
         if rank is None or rank == 4:
             return ask_user(field, f'Your CV says {language.name}: "{language.level}". You decide if that is "fluent".')
         return fill(field, "true" if rank >= 5 else "false", ids)
-    if field.type not in ("dropdown", "radio"):
+    if field.type not in ("dropdown", "radio") or searchable_list(field):
         return fill(field, language.level, ids)
     option, exact = choose_level_option(language.level, field.options)
     if option is None:
@@ -289,6 +315,8 @@ def propose(field: FormField, step: Step, ctx: Context) -> Proposal:
         return ask_user(field, "HonestApply does not know this field yet.")
     if r.kind in PROFILE_KINDS:
         return _profile_field(field, r.kind, ctx)
+    if r.kind == "phone_extension":
+        return ask_user(field, "Leave it empty unless your phone number has an extension.")
     if r.kind in ("source", "previous_worker", "resume"):
         return ask_user(field, "Only you know this." if r.kind != "resume" else "Upload your CV yourself.")
     if r.kind == "skills":
@@ -322,7 +350,7 @@ def enforce(field: FormField, proposal: Proposal, known_ids: set[str]) -> Propos
     problem = None
     if not value:
         problem = "the proposed value was empty"
-    elif field.type in ("dropdown", "radio") and value not in field.options:
+    elif field.type in ("dropdown", "radio") and value not in field.options and not searchable_list(field):
         problem = f'"{value}" is not one of the options'
     elif field.type == "checkbox" and value not in ("true", "false"):
         problem = f'"{value}" is not true or false'
@@ -341,11 +369,19 @@ def _same(a: str, b: str) -> bool:
 
 def map_form_fields(step: Step, fields: list[FormField], ctx: Context) -> list[Proposal]:
     known_ids = {line.id for line in ctx.cv_lines} | {fact.id for fact in ctx.profile.values()} | ctx.extra_ids
+    # A safety net for the recognition rules: one profile fact fills ONE field of a step. If two fields are
+    # recognised as the same fact (say, two "phone numbers"), one of them is wrong and code cannot tell which.
+    kinds = [recognise(f).kind for f in fields
+             if step != "application_questions" and not blocked_reason(f.field_id, f.label)]
+    twice = {kind for kind in PROFILE_KINDS if kinds.count(kind) > 1}
     proposals = []
     for field in fields:
         reason = blocked_reason(field.field_id, field.label)
         if reason:  # 1. the blocklist comes first: nothing below runs for this field
             proposal = Proposal(field_id=field.field_id, state="blocked")
+        elif twice and step != "application_questions" and recognise(field).kind in twice:
+            proposal = ask_user(field, f"HonestApply matched your {recognise(field).kind.replace('_', ' ')} to more "
+                                       "than one field of this step, so it fills none of them. Please check.")
         else:       # 2 and 3. rules, then the model only where needed
             proposal = propose(field, step, ctx)
         proposal = enforce(field, proposal, known_ids)  # 4. code has the last word
@@ -355,7 +391,8 @@ def map_form_fields(step: Step, fields: list[FormField], ctx: Context) -> list[P
             proposal.note = f"{was} {proposal.note}".strip()
         symbol = {"fill": "✓", "ask_user": "?", "gap": "✗", "blocked": "⛔"}[proposal.state]
         ctx.trace.log("map_field", f"{symbol} {proposal.state:<8} {field.field_id} "
-                      + (f"= {proposal.value!r} {proposal.evidence_ids}" if proposal.state == "fill" else f"· {proposal.note}"),
+                      + (f"= {proposal.value!r} {proposal.evidence_ids}{' · to review' if proposal.needs_review else ''}"
+                         if proposal.state == "fill" else f"· {proposal.note}"),
                       field=field.model_dump(), proposal=proposal.model_dump())
         proposals.append(proposal)
     return proposals

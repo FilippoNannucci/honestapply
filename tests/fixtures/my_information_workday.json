@@ -1,0 +1,126 @@
+{
+  "_comment": "My Information as the extension sends it since contract v1.2 (ids from a real Workday form, options as on the mock page), for the FICTIONAL Giulia Rossi. Written on 25 Nov after the real extension run of 24 Nov: with these ids the phone number was proposed for Phone Extension.",
+  "step": "my_information",
+  "fields": [
+    {
+      "field_id": "source--source",
+      "label": "How Did You Hear About Us?",
+      "type": "dropdown",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "country--country",
+      "label": "Country",
+      "type": "dropdown",
+      "options": [
+        "France",
+        "Germany",
+        "Italy",
+        "Spain"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "name--legalName--firstName",
+      "label": "Given Name(s)",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "name--legalName--lastName",
+      "label": "Family Name",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "name--preferredCheck",
+      "label": "I have a preferred name",
+      "type": "checkbox",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "address--addressLine1",
+      "label": "Address Line 1",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "address--postalCode",
+      "label": "Postal Code",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "address--city",
+      "label": "City",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "address--countryRegion",
+      "label": "Province",
+      "type": "dropdown",
+      "options": [
+        "Bologna",
+        "Firenze",
+        "Milano",
+        "Napoli",
+        "Roma",
+        "Torino"
+      ],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "phoneNumber--phoneType",
+      "label": "Phone Device Type",
+      "type": "dropdown",
+      "options": [
+        "Home",
+        "Main",
+        "Mobile"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "phoneNumber--countryPhoneCode",
+      "label": "Country Phone Code",
+      "type": "dropdown",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "phoneNumber--phoneNumber",
+      "label": "Phone Number",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "phoneNumber--extension",
+      "label": "Phone Extension",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    }
+  ]
+}

@@ -25,7 +25,7 @@ def check_guarantees(request, by_id, context):
             assert p.state == "blocked"
         if p.state == "fill":
             assert p.value and p.evidence_ids and set(p.evidence_ids) <= known
-            if field.type in ("dropdown", "radio"):
+            if field.type == "radio" or field.options:   # a dropdown may come with no options: a searchable list
                 assert p.value in field.options
         else:
             assert p.value == "" and p.evidence_ids == []

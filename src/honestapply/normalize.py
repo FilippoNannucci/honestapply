@@ -114,6 +114,19 @@ def degree_level(text: str) -> tuple[str | None, str | None]:
     return None, None
 
 
+DEGREE_NAMES = {("doctorate", None): "Doctorate", ("master", "business"): "Master of Business Administration",
+                ("master", "science"): "Master of Science", ("master", "arts"): "Master of Arts",
+                ("master", None): "Master's Degree", ("bachelor", "science"): "Bachelor of Science",
+                ("bachelor", "arts"): "Bachelor of Arts", ("bachelor", None): "Bachelor's Degree",
+                ("high_school", None): "High School Diploma"}
+
+
+def degree_name(degree_text: str) -> str:
+    """The degree in plain words, for a list we cannot read: 'MSc Data Science and Management' → 'Master of Science'.
+    A degree we do not recognise stays as written."""
+    return DEGREE_NAMES.get(degree_level(degree_text), degree_text)
+
+
 def field_of_study(degree_text: str) -> str | None:
     """'MSc Data Science and Management' → 'Data Science and Management'. None if we don't recognise the degree name."""
     m = _DEGREE_PREFIX.match(degree_text)
