@@ -56,6 +56,10 @@ With no value to choose it only opens a dropdown, reads its options and closes i
 `fill`: a value with its source, ticked, filled on click. `ask_user`: a box for the user's own answer. `gap`: the CV does not show it,
 nothing is filled. `blocked`: never touched, decided by code in the backend.
 
+A `fill` can carry `needs_review: true`: the backend has a value but is not sure of it (for example "No" to "Do you speak German at
+C1?", because the CV does not list German). `showProposals` then leaves the box unticked and adds the mark "check this". It is one
+line: `checkbox.checked = !toCheck`. The value is written only if the user ticks it, so nothing unsure is approved by default.
+
 ## Voluntary Disclosures
 `readFields` returns no field on a step that is not one of the three. On Voluntary Disclosures the panel shows one grey line and no
 button to write. *Why?* Those answers are personal and voluntary: a tool that fills them would be deciding for the user.

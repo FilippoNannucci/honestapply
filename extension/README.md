@@ -80,6 +80,7 @@ has loaded. So the user sees whose CV the proposals will come from before anythi
 | state | What the panel shows | What "Write approved values" does |
 |---|---|---|
 | `fill` | the value, the CV line or profile fact it comes from (id and text), a ticked box | fills it, unless unticked |
+| `fill` with `needs_review: true` | the same, plus the mark "check this" and the note that says why; the box is **not** ticked | fills it only if the user ticks it |
 | `ask_user` | "you decide", the note, a box to type the answer in | fills what the user typed, if anything |
 | `gap` | "not in your CV" and the note | nothing |
 | `blocked` | "not touched" and the note | nothing |

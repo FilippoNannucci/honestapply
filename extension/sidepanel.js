@@ -278,8 +278,13 @@ function showProposals(form, proposals, evidence) {
       const pick = form.picks[field.field_id];               // set when the value is chosen in a dropdown or a list
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
-      checkbox.checked = true;                               // untick to leave a value out
+      const toCheck = proposal.needs_review === true;        // the backend is not sure: the user must look at this one
+      checkbox.checked = !toCheck;                           // ticked by default (untick to leave a value out), unticked when it needs a check
       title.prepend(checkbox, " ");
+      if (toCheck) {
+        item.className = "fill review";
+        addText(title, "span", "tag review", "check this");
+      }
       if (pick) choices.push({ checkbox: checkbox, pick: pick, value: proposal.value, label: field.label });
       else approvals.push({ checkbox: checkbox, boxName: boxName, value: proposal.value });
       const shown = field.type !== "checkbox" ? proposal.value : proposal.value === "true" ? "Ticked" : "Not ticked";

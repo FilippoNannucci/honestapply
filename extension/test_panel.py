@@ -70,7 +70,8 @@ with sync_playwright() as p:
                 if (box.value === '' && question.includes('?')) box.value = box.tagName === 'TEXTAREA' ? 'A test answer.' : 'yes'; })""")
         lines = panel.evaluate("""() => { const items = [...document.querySelectorAll('#proposals li')];
             const boxes = [...document.querySelectorAll('#proposals li > input, #proposals li > textarea')];
-            return { fields: items.length, offered: items.filter((li) => li.classList.contains('fill')).length,
+            return { fields: items.length, offered: items.filter((li) => li.classList.contains('fill') && !li.classList.contains('review')).length,
+                     review: items.filter((li) => li.classList.contains('review')).map((li) => li.innerText.replace(/\\n/g, ' | ') + (li.querySelector('input').checked ? ' [ticked]' : ' [not ticked]')),
                      blocked: items.filter((li) => li.classList.contains('blocked')).length, boxes: boxes.length,
                      toWrite: document.querySelectorAll('#proposals input[type=checkbox]:checked').length + boxes.filter((b) => b.value !== '').length }; }""")
         result = "(nothing to write)"
@@ -79,6 +80,8 @@ with sync_playwright() as p:
             panel.wait_for_function("() => document.getElementById('writeResult').textContent !== ''", timeout=120000)
             result = panel.inner_text("#writeResult")
         out[label] = result
+        if lines["review"]:
+            out[label + ": to check (shown unticked, not written)"] = lines["review"]
         # A proposal that found no option with the same name is still the user's to fill.
         missing = 0
         if "No option with the same name for " in result:
