@@ -52,6 +52,16 @@ def test_degree_options():
     assert choose_degree_option("MSc Data Science", ["Bachelor's Degree", "Doctorate (PhD)"]) is None             # never another level
 
 
+def test_a_menu_with_one_option_for_any_university_degree():
+    """The menu of a real Italian form (25 Nov): no bachelor, no master, only "Laurea"."""
+    real = ["Nessuno", "Scuola Primaria", "Licenza Media", "Diploma", "Laurea"]
+    assert choose_degree_option("MSc Data Science and Management", real) == "Laurea"
+    assert choose_degree_option("BSc Economics and Management", real) == "Laurea"
+    assert choose_degree_option("Diploma di maturità scientifica", real) == "Diploma"
+    assert choose_degree_option("PhD in Statistics", real) is None                    # "Laurea" would say less: the user decides
+    assert choose_degree_option("MSc Data Science", real + ["Laurea Magistrale"]) == "Laurea Magistrale"   # the exact level wins
+
+
 SCHOOLS = ["Alma Mater Studiorum - Università di Bologna", "LUISS - Libera Università Internazionale degli Studi Sociali Guido Carli",
            "Università Commerciale Luigi Bocconi", "Other"]
 

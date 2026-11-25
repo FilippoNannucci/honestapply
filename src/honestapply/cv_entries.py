@@ -111,8 +111,9 @@ def parse_cv_entries(lines: list[CVLine]) -> CVEntries:
 
 # ---------------------------------------------------------------- the profile (contact details)
 
+# New keys go at the end, so the ids of the others never change (PRF7 is always the address line).
 PROFILE_KEYS = ("first_name", "last_name", "email", "phone_country_code", "phone", "phone_device_type",
-                "address_line1", "city", "postal_code", "region", "country", "linkedin")
+                "address_line1", "city", "postal_code", "region", "country", "linkedin", "street_number")
 
 
 @dataclass

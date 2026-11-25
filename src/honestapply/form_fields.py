@@ -25,7 +25,7 @@ from .cv import CVLine
 from .cv_entries import CVEntries, Education, Experience, ProfileFact
 from .llm import chat_model, settings_for
 from .normalize import (choose_degree_option, choose_level_option, choose_option, choose_school_option, degree_level,
-                        degree_name, level_rank, month_year)
+                        degree_name, level_rank, mentions_company, month_year, simplify)
 from .schemas import Requirement
 from .tailor import Tailored, tailor_role_description
 from .trace import Trace
@@ -41,6 +41,7 @@ PANEL_TITLE = re.compile(r"^[^:]{1,40}\d+:\s*")  # the start of a label in a rep
 # recognise is asked to the user, while a field recognised wrongly gets a wrong value.
 FIELD_KINDS = [
     # My Information: from the profile
+    ("preferred_name", r"\bpreferred\b|nome preferito"),  # "I have a preferred name" is not the first name
     ("first_name", r"\bfirst name\b|\bgiven name\b|\bnome\b"),
     ("last_name", r"\blast name\b|\bfamily name\b|\bsurname\b|\bcognome\b"),
     ("email", r"\be-? ?mail\b"),
@@ -48,7 +49,8 @@ FIELD_KINDS = [
     ("phone_country_code", r"phone code|prefisso"),
     ("phone_extension", r"\bextension\b|\binterno\b"),
     ("phone", r"phone number|^phone$|\btelefono\b|cellulare|^mobile( number)?$"),
-    ("address_line1", r"address line ?1|\bstreet\b|\bindirizzo\b"),
+    ("street_number", r"street number|house number|n\.? ?civico|numero civico"),  # some forms ask for it apart
+    ("address_line1", r"address line ?1|\bstreet\b|\bindirizzo\b|^via$"),
     ("city", r"\bcity\b|\bcittà\b|\bcomune\b"),
     ("postal_code", r"postal code|\bzip\b|\bcap\b"),
     ("region", r"country region|\bstate\b|\bprovince\b|\bprovincia\b|\bregione\b"),
@@ -83,7 +85,7 @@ SECTION_OF_KIND = {"job_title": "work", "company": "work", "location": "work", "
 SECTION_NAMES = {"work": "work", "job": "work", "exper": "work", "educ": "education", "lang": "language",
                  "skill": "skills", "cert": "certification"}
 PROFILE_KINDS = ("first_name", "last_name", "email", "phone_device_type", "phone_country_code", "phone",
-                 "address_line1", "city", "postal_code", "region", "country", "linkedin")
+                 "address_line1", "street_number", "city", "postal_code", "region", "country", "linkedin")
 
 
 @dataclass
@@ -160,6 +162,8 @@ class Context:
     pick: Callable[..., str | None] = pick_option
     answer_question: Callable[[FormField], Proposal] | None = None  # the agent (agent.py); None: the user answers
     extra_ids: frozenset[str] = frozenset()                         # other ids a proposal may cite: ANS1, ANS2, ...
+    kinds_in_step: frozenset[str] = frozenset()                     # the kinds of field this step has (set by map_form_fields)
+    company: str | None = None                                      # the company of the posting, if /match read it
 
 
 def fill(field: FormField, value: str, ids: list[str], note: str = "") -> Proposal:
@@ -206,6 +210,15 @@ def _profile_field(field: FormField, kind: str, ctx: Context) -> Proposal:
     fact = ctx.profile.get(kind)
     if fact is None:
         return ask_user(field, f"Your profile has no {kind.replace('_', ' ')}.")
+    if kind == "address_line1" and "street_number" in ctx.kinds_in_step:
+        # This form asks for the house number in its own field, so the street goes here without it.
+        # We only remove a number the profile states; we never guess which part of the line is the number.
+        number = ctx.profile.get("street_number")
+        street = re.sub(rf"^{re.escape(number.value)}[,\s]+|[,\s]+{re.escape(number.value)}$", "", fact.value) if number else ""
+        if not street or street == fact.value:
+            return ask_user(field, "This form asks for the street and the house number apart. Add street_number to your "
+                                   "profile (the number at the start or end of your address line).")
+        return fill(field, street, [fact.id])
     if searchable_list(field):
         return fill(field, fact.value, [fact.id])
     if field.type in ("dropdown", "radio"):  # no model here: contact details never go to an LLM
@@ -214,6 +227,33 @@ def _profile_field(field: FormField, kind: str, ctx: Context) -> Proposal:
             return ask_user(field, f'Your profile says "{fact.value}", but it is not among the options. Please choose.')
         return fill(field, option, [fact.id])
     return fill(field, fact.value, [fact.id])
+
+
+THIS_COMPANY = re.compile(r"this (company|organi[sz]ation)|our company|\bfor us\b|questa (azienda|società)|"
+                          r"(la )?nostra azienda|\bper noi\b", re.IGNORECASE)
+
+
+def _previous_worker(field: FormField, ctx: Context) -> Proposal:
+    """"Have you already worked for <company>?", answered from the jobs in the CV. No model.
+    Yes if a job of the CV is at that company. Otherwise No, which is only an inference: a CV lists the jobs you had,
+    not the ones you did not have. So both answers come back with needs_review, and the panel shows them unticked."""
+    yes = next((o for o in field.options if simplify(o) in ("yes", "si")), None)
+    no = next((o for o in field.options if simplify(o) == "no"), None)
+    jobs = [job for job in ctx.cv.experience if job.company]
+    if field.type not in ("radio", "dropdown") or not yes or not no or not jobs:
+        return ask_user(field, "Only you know this.")
+    asked_about = f"{field.label} {ctx.company or ''}"   # the question usually names the company; the posting does too
+    there = [job for job in jobs if mentions_company(asked_about, job.company)]
+    if there:
+        return Proposal(field_id=field.field_id, value=yes, evidence_ids=[job.line.id for job in there], state="fill",
+                        needs_review=True, note="Your CV lists a job at this company, so HonestApply proposes "
+                                                f'"{yes}". Check it.')
+    if ctx.company is None and THIS_COMPANY.search(field.label):
+        return ask_user(field, "HonestApply does not know which company this question is about. Check your fit for "
+                               "the posting first, or answer it yourself.")
+    return Proposal(field_id=field.field_id, value=no, evidence_ids=[job.line.id for job in jobs], state="fill",
+                    needs_review=True, note="Your CV lists no job at this company, so HonestApply proposes "
+                                            f'"{no}". Check it.')
 
 
 def _date(field: FormField, month: int | None, year: int | None, with_month: bool, ids: list[str], note: str = "") -> Proposal:
@@ -258,9 +298,15 @@ def _education_field(field: FormField, kind: str, edu: Education, ctx: Context) 
         return _from_menu(field, edu.school, ids, ctx, chooser=choose_school_option)
     if kind == "degree":
         level = degree_level(edu.degree)[0]
-        same_level = lambda option: level is not None and degree_level(option)[0] == level  # an MSc is never a PhD
-        return _from_menu(field, edu.degree, ids, ctx, chooser=choose_degree_option, accept=same_level,
-                          clean=degree_name(edu.degree))
+        # an MSc is never a PhD; a general "university degree" option is fine for a bachelor or a master
+        levels = {level, "university"} if level in ("bachelor", "master") else {level}
+        same_level = lambda option: level is not None and degree_level(option)[0] in levels
+        proposal = _from_menu(field, edu.degree, ids, ctx, chooser=choose_degree_option, accept=same_level,
+                              clean=degree_name(edu.degree))
+        if proposal.state == "fill" and degree_level(proposal.value)[0] == "university":
+            proposal.note = (f'{proposal.note} This menu has no option for exactly "{degree_name(edu.degree)}": '
+                             f'"{proposal.value}" is its option for any university degree.').strip()
+        return proposal
     if kind == "field_of_study":
         if not edu.field_of_study:
             return ask_user(field, f'HonestApply could not read the field of study in "{edu.degree}".')
@@ -317,7 +363,9 @@ def propose(field: FormField, step: Step, ctx: Context) -> Proposal:
         return _profile_field(field, r.kind, ctx)
     if r.kind == "phone_extension":
         return ask_user(field, "Leave it empty unless your phone number has an extension.")
-    if r.kind in ("source", "previous_worker", "resume"):
+    if r.kind == "previous_worker":
+        return _previous_worker(field, ctx)
+    if r.kind in ("source", "resume", "preferred_name"):
         return ask_user(field, "Only you know this." if r.kind != "resume" else "Upload your CV yourself.")
     if r.kind == "skills":
         if not ctx.cv.skills:
@@ -374,6 +422,7 @@ def map_form_fields(step: Step, fields: list[FormField], ctx: Context) -> list[P
     kinds = [recognise(f).kind for f in fields
              if step != "application_questions" and not blocked_reason(f.field_id, f.label)]
     twice = {kind for kind in PROFILE_KINDS if kinds.count(kind) > 1}
+    ctx.kinds_in_step = frozenset(kind for kind in kinds if kind)
     proposals = []
     for field in fields:
         reason = blocked_reason(field.field_id, field.label)

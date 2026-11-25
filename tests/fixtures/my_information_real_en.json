@@ -1,0 +1,158 @@
+{
+  "_comment": "The 16 fields of My Information on a REAL Workday form (an Italian company's site, read on 25 Nov), with their real ids and labels; the long option lists are shortened and the company name is left out. This form asks for street and house number apart, has e-mail as a field, and City is a searchable list. Site in English.",
+  "step": "my_information",
+  "fields": [
+    {
+      "field_id": "source--source",
+      "label": "How Did You Hear About Us?",
+      "type": "dropdown",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "previousWorker--candidateIsPreviousWorker",
+      "label": "Have you already worked for this company? If so, please complete the sections below.",
+      "type": "radio",
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "country--country",
+      "label": "Country",
+      "type": "dropdown",
+      "options": [
+        "France",
+        "Germany",
+        "India",
+        "Indonesia",
+        "Ireland",
+        "Italy",
+        "Spain"
+      ],
+      "required": true,
+      "current_value": "Italy"
+    },
+    {
+      "field_id": "name--legalName--firstName",
+      "label": "Given Name(s)",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "name--legalName--lastName",
+      "label": "Family Name",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "name--preferredCheck",
+      "label": "I have a preferred name",
+      "type": "checkbox",
+      "options": [],
+      "required": false,
+      "current_value": "false"
+    },
+    {
+      "field_id": "address--addressLine1",
+      "label": "Street",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "address--addressLine4",
+      "label": "Street Number",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "address--postalCode",
+      "label": "Postal Code",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "address--countryCity",
+      "label": "City",
+      "type": "dropdown",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "address--countryRegion",
+      "label": "Province",
+      "type": "dropdown",
+      "options": [
+        "Bologna",
+        "Firenze",
+        "Milano",
+        "Napoli",
+        "Reggio Calabria",
+        "Reggio Emilia",
+        "Roma",
+        "Rovigo",
+        "Torino"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "emailAddress--emailAddress",
+      "label": "Email",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "phoneNumber--phoneType",
+      "label": "Phone Device Type",
+      "type": "dropdown",
+      "options": [
+        "Landline",
+        "Mobile"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "phoneNumber--countryPhoneCode",
+      "label": "Country Phone Code",
+      "type": "dropdown",
+      "options": [],
+      "required": true,
+      "current_value": "Italy (+39)"
+    },
+    {
+      "field_id": "phoneNumber--phoneNumber",
+      "label": "Phone Number",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "phoneNumber--extension",
+      "label": "Phone Extension",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    }
+  ]
+}

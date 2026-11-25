@@ -89,8 +89,39 @@ def test_only_the_extension_may_call_from_a_browser(client):
     assert "access-control-allow-origin" not in website.headers
 
 
+def test_a_role_description_is_written_once_per_posting_and_job(monkeypatch):
+    """Pressing "Propose values" again on the same step must not ask the model again, nor change the text."""
+    from honestapply.tailor import Tailored
+    written = []
+
+    def tailor(job, requirements, posting_text, trace):
+        written.append(job.line.id)
+        return Tailored(f"Description number {len(written)}.", [job.bullets[0].id], True, "Tailored to the posting.")
+
+    monkeypatch.setattr(server, "Context", partial(Context, tailor=tailor, pick=lambda *_: None))
+    monkeypatch.setattr(server, "_descriptions", {})
+    monkeypatch.setitem(server._postings, server._key("Posting A"), JobPosting(title="A", company=None, requirements=[]))
+    monkeypatch.setitem(server._postings, server._key("Posting B"), JobPosting(title="B", company=None, requirements=[]))
+    client = TestClient(server.app)
+    field = {"field_id": "workExperience-1--roleDescription", "label": "Work Experience 1: Role Description", "type": "textarea"}
+    ask = lambda posting: client.post("/fill", json={"step": "my_experience", "posting_text": posting, "fields": [field]}).json()["proposals"][0]["value"]
+    assert ask("Posting A") == "Description number 1."
+    assert ask("Posting A") == "Description number 1."   # the same text, and the model was not asked again
+    assert written == ["EXP1"]
+    assert ask("Posting B") == "Description number 2."   # another posting: written again
+
+
 def test_health(client):
     assert client.get("/health").json()["status"] == "ok"
+
+
+def test_entries_says_how_many_entries_the_cv_has(client, tmp_path):
+    """On real Workday the sections of My Experience start empty: this is how many times "Add" is needed in each."""
+    body = client.get("/entries").json()
+    assert (body["work_experience"], body["education"], body["languages"]) == (2, 2, 3)   # Giulia's CV
+    assert set(body["evidence"]) == {"EXP1", "EXP5", "EDU1", "EDU2", "LNG1"}              # the lines that were counted
+    assert set(body) == {"work_experience", "education", "languages", "evidence"}         # no certifications: never opened
+    assert len(list((tmp_path / "traces").glob("*_entries.jsonl"))) == 1
 
 
 def test_application_questions_go_to_the_agent_and_code_still_checks_it(client, monkeypatch):

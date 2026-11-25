@@ -85,6 +85,25 @@ def choose_option(value: str, options: list[str], min_similarity: float = 0.85) 
     return None
 
 
+# ---------------------------------------------------------------- company names
+
+_LEGAL_FORMS = {"spa", "srl", "inc", "ltd", "llc", "plc", "gmbh", "corp", "co", "ag", "sa", "s", "p", "a", "r", "l"}
+
+
+def company_core(name: str) -> str:
+    """A company's name without its legal form: 'Fictional Retail S.p.A.' → 'fictional retail'."""
+    tokens = simplify(name).split()
+    while len(tokens) > 1 and tokens[-1] in _LEGAL_FORMS:
+        tokens.pop()
+    return " ".join(tokens)
+
+
+def mentions_company(text: str, company: str) -> bool:
+    """Does the text name this company (as whole words)? Names shorter than 3 letters never match."""
+    core = company_core(company)
+    return len(core) >= 3 and _contains(simplify(text), core)
+
+
 # ---------------------------------------------------------------- degree names
 
 # (level, kind, pattern), checked in this order: the specific names before the general ones
@@ -97,6 +116,8 @@ _DEGREES = [
     ("bachelor", "science", r"\bb\.?\s?sc\b|bachelor of science"),
     ("bachelor", "arts", r"\bb\.?a\b\.?|bachelor of arts"),
     ("bachelor", None, r"bachelor|triennale|undergraduate"),
+    # a menu's single option for any university degree ("Laurea" in a list that goes Diploma, Laurea)
+    ("university", None, r"^\s*laurea\s*$|university degree|college degree|^\s*degree\s*$|titolo universitario"),
     ("high_school", None, r"high school|secondary school|diploma|maturit"),
 ]
 _DEGREE_PREFIX = re.compile(
@@ -135,9 +156,14 @@ def field_of_study(degree_text: str) -> str | None:
 
 def choose_degree_option(degree_text: str, options: list[str]) -> str | None:
     """The option of the same level as the CV's degree (an MSc is never offered as a Bachelor or a PhD).
-    With several options of that level: the same kind (science, arts), else the general one, else None."""
+    With several options of that level: the same kind (science, arts), else the general one, else None.
+    A menu with no option of that level but ONE option for any university degree ("Laurea"): that one, for a
+    bachelor or a master. It says less than the CV, never more."""
     level, kind = degree_level(degree_text)
     same_level = [o for o in options if level and degree_level(o)[0] == level]
+    if not same_level and level in ("bachelor", "master"):
+        any_university = [o for o in options if degree_level(o)[0] == "university"]
+        return any_university[0] if len(any_university) == 1 else None
     if len(same_level) <= 1:
         return same_level[0] if same_level else None
     same_kind = [o for o in same_level if kind and degree_level(o)[1] == kind]

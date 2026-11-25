@@ -77,3 +77,14 @@ class Proposal(BaseModel):
 class FillResponse(BaseModel):
     proposals: list[Proposal]
     evidence: dict[str, str] = {}  # the text of every CV line or profile fact cited by the proposals
+
+
+# ---------------------------------------------------------------- GET /entries
+
+class EntriesResponse(BaseModel):
+    """How many entries of each kind the CV has. On a real Workday form the sections of My Experience start empty,
+    with an "Add" button each: this is how many entries each section needs before /fill can propose their values."""
+    work_experience: int
+    education: int
+    languages: int
+    evidence: dict[str, str] = {}  # the CV lines that were counted

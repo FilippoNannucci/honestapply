@@ -32,3 +32,4 @@ def test_profile():
     profile = load_profile(PROFILE)
     assert profile["first_name"].value == "Giulia" and profile["first_name"].id == "PRF1"
     assert "linkedin" not in profile  # empty in the file: left out, so the form field becomes ask_user
+    assert profile["address_line1"].id == "PRF7" and profile["street_number"].id == "PRF13"  # new keys never renumber the old ones

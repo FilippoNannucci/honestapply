@@ -1,0 +1,158 @@
+{
+  "_comment": "The 16 fields of My Information on a REAL Workday form (an Italian company's site, read on 25 Nov), with their real ids and labels; the long option lists are shortened and the company name is left out. This form asks for street and house number apart, has e-mail as a field, and City is a searchable list. Site in Italian: same ids, Italian labels. (The option texts would be Italian too; here they are kept in English.)",
+  "step": "my_information",
+  "fields": [
+    {
+      "field_id": "source--source",
+      "label": "Come ci hai conosciuto?",
+      "type": "dropdown",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "previousWorker--candidateIsPreviousWorker",
+      "label": "Hai già lavorato per questa azienda? In caso affermativo, ti invitiamo a compilare le sezioni seguenti.",
+      "type": "radio",
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "country--country",
+      "label": "Paese",
+      "type": "dropdown",
+      "options": [
+        "France",
+        "Germany",
+        "India",
+        "Indonesia",
+        "Ireland",
+        "Italy",
+        "Spain"
+      ],
+      "required": true,
+      "current_value": "Italy"
+    },
+    {
+      "field_id": "name--legalName--firstName",
+      "label": "Nome",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "name--legalName--lastName",
+      "label": "Cognome",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "name--preferredCheck",
+      "label": "Ho un nome preferito",
+      "type": "checkbox",
+      "options": [],
+      "required": false,
+      "current_value": "false"
+    },
+    {
+      "field_id": "address--addressLine1",
+      "label": "Via",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "address--addressLine4",
+      "label": "N. civico",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "address--postalCode",
+      "label": "Codice postale",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "address--countryCity",
+      "label": "Città",
+      "type": "dropdown",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "address--countryRegion",
+      "label": "Provincia",
+      "type": "dropdown",
+      "options": [
+        "Bologna",
+        "Firenze",
+        "Milano",
+        "Napoli",
+        "Reggio Calabria",
+        "Reggio Emilia",
+        "Roma",
+        "Rovigo",
+        "Torino"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "emailAddress--emailAddress",
+      "label": "E-mail",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "phoneNumber--phoneType",
+      "label": "Tipo dispositivo telefonico",
+      "type": "dropdown",
+      "options": [
+        "Landline",
+        "Mobile"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "phoneNumber--countryPhoneCode",
+      "label": "Prefisso internazionale",
+      "type": "dropdown",
+      "options": [],
+      "required": true,
+      "current_value": "Italy (+39)"
+    },
+    {
+      "field_id": "phoneNumber--phoneNumber",
+      "label": "N. telefono",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "phoneNumber--extension",
+      "label": "Interno",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    }
+  ]
+}

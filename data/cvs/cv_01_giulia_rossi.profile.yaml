@@ -8,6 +8,7 @@ phone_country_code: "Italy (+39)"
 phone: "3330000000"
 phone_device_type: Mobile
 address_line1: Via Esempio 1
+street_number: "1"        # only for forms that ask for the house number in its own field
 city: Rome
 postal_code: "00100"
 region: Roma

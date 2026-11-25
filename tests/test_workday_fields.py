@@ -34,7 +34,17 @@ def run(step_name, context):
     ("phoneNumber--phoneNumber", "Phone Number", "phone"),
     ("phoneNumber--extension", "Phone Extension", "phone_extension"),         # was: the phone number
     ("source--source", "How Did You Hear About Us?", "source"),
-    ("name--preferredCheck", "I have a preferred name", None),
+    ("name--preferredCheck", "I have a preferred name", "preferred_name"),
+    # ids and labels read on a real form on 25 Nov, in English and in Italian
+    ("address--addressLine1", "Street", "address_line1"), ("address--addressLine4", "Street Number", "street_number"),
+    ("address--addressLine1", "Via", "address_line1"), ("address--addressLine4", "N. civico", "street_number"),
+    ("address--countryCity", "Città", "city"), ("emailAddress--emailAddress", "E-mail", "email"),
+    ("previousWorker--candidateIsPreviousWorker", "Hai già lavorato per questa azienda?", "previous_worker"),
+    ("name--legalName--firstName", "Nome", "first_name"), ("name--legalName--lastName", "Cognome", "last_name"),
+    ("name--preferredCheck", "Ho un nome preferito", "preferred_name"),      # was: the first name (the word "nome")
+    ("phoneNumber--phoneType", "Tipo dispositivo telefonico", "phone_device_type"),
+    ("phoneNumber--countryPhoneCode", "Prefisso internazionale", "phone_country_code"),
+    ("phoneNumber--phoneNumber", "N. telefono", "phone"), ("phoneNumber--extension", "Interno", "phone_extension"),
     ("workExperience-1--companyName", "Work Experience 1: Company", "company"),
     ("workExperience-2--roleDescription", "Work Experience 2: Role Description", "role_description"),
     ("education-1--schoolName", "Education 1: School or University", "school"),
@@ -84,6 +94,81 @@ def test_one_profile_fact_fills_one_field(context):
     assert states == [("ask_user", ""), ("ask_user", ""), ("fill", "Rome")]
 
 
+# ---------------------------------------------------------------- a real form: street and house number apart
+
+@pytest.mark.parametrize("step_name", ["my_information_real_en", "my_information_real_it"])
+def test_a_real_form_in_english_and_in_italian(step_name, context, calls):
+    """The same 16 real fields with English and with Italian labels: the ids decide, so the answers are the same."""
+    request, p = run(step_name, context)
+    check_guarantees(request, p, context)
+    value = lambda field_id: (p[field_id].state, p[field_id].value, p[field_id].evidence_ids)
+    assert value("name--legalName--firstName") == ("fill", "Giulia", ["PRF1"])
+    assert value("name--legalName--lastName") == ("fill", "Rossi", ["PRF2"])
+    assert value("address--addressLine1") == ("fill", "Via Esempio", ["PRF7"])     # the street without the number
+    assert value("address--addressLine4") == ("fill", "1", ["PRF13"])              # the number, from its own profile fact
+    assert value("address--postalCode") == ("fill", "00100", ["PRF9"])
+    assert value("address--countryCity") == ("fill", "Rome", ["PRF8"])
+    assert value("address--countryRegion") == ("fill", "Roma", ["PRF10"])
+    assert value("emailAddress--emailAddress") == ("fill", "giulia.rossi@example.com", ["PRF3"])
+    assert value("phoneNumber--phoneType") == ("fill", "Mobile", ["PRF6"])
+    assert value("phoneNumber--phoneNumber") == ("fill", "3330000000", ["PRF5"])
+    for only_the_user_knows in ("source--source", "previousWorker--candidateIsPreviousWorker", "name--preferredCheck",
+                                "phoneNumber--extension"):
+        assert p[only_the_user_knows].state == "ask_user"
+    assert calls == []
+
+
+def test_street_and_number(context):
+    street = FormField(field_id="address--addressLine1", label="Street", type="text")
+    number = FormField(field_id="address--addressLine4", label="Street Number", type="text")
+    values = lambda fields: [(p.state, p.value) for p in map_form_fields("my_information", fields, context)]
+    assert values([street]) == [("fill", "Via Esempio 1")]                          # one line in the form: the whole address
+    assert values([street, number]) == [("fill", "Via Esempio"), ("fill", "1")]     # two fields: street and number apart
+    context.profile["address_line1"].value = "12 Example Street"                   # the number can come first
+    context.profile["street_number"].value = "12"
+    assert values([street, number]) == [("fill", "Example Street"), ("fill", "12")]
+    context.profile["street_number"].value = "7"                                    # a number that is not in the line:
+    assert values([street, number])[0] == ("ask_user", "")                          # we do not guess what to remove
+    del context.profile["street_number"]                                            # no number in the profile: we ask,
+    assert values([street, number]) == [("ask_user", ""), ("ask_user", "")]         # we never split the line by guessing
+
+
+# ---------------------------------------------------------------- "Have you already worked for this company?"
+
+def worked_here(label, options=("Yes", "No"), type="radio"):
+    return FormField(field_id="previousWorker--candidateIsPreviousWorker", label=label, type=type, options=list(options))
+
+
+def answer(field, context):
+    p = map_form_fields("my_information", [field], context)[0]
+    return p.state, p.value, p.evidence_ids, p.needs_review
+
+
+def test_previous_worker_is_answered_from_the_jobs_in_the_cv(context, calls):
+    # a company that is not in the CV: "No", but only as an inference, so the user must tick it
+    no = worked_here("Have you already worked for Example Consulting? If so, please complete the sections below.")
+    assert answer(no, context) == ("fill", "No", ["EXP1", "EXP5"], True)
+    # a company of the CV, also without its legal form and in Italian
+    assert answer(worked_here("Have you already worked for Fictional Retail?"), context) == ("fill", "Yes", ["EXP1"], True)
+    italian = worked_here("Hai già lavorato per Università di Bologna?", ["Sì", "No"])
+    assert answer(italian, context) == ("fill", "Sì", ["EXP5"], True)
+    assert calls == []   # rules only
+
+
+def test_previous_worker_when_the_question_does_not_name_the_company(context):
+    generic = worked_here("Have you previously worked for this company?")
+    assert answer(generic, context)[0] == "ask_user"                       # which company? we do not know
+    context.company = "Example Consulting S.r.l."                          # /match read the posting
+    assert answer(generic, context) == ("fill", "No", ["EXP1", "EXP5"], True)
+    context.company = "Fictional Retail S.p.A."
+    assert answer(generic, context) == ("fill", "Yes", ["EXP1"], True)
+
+
+def test_previous_worker_is_left_to_the_user_when_it_is_not_a_yes_no_choice(context):
+    assert answer(worked_here("Have you already worked for Example Consulting?", ["Never", "In the past", "Now"]), context)[0] == "ask_user"
+    assert answer(worked_here("Have you already worked for Example Consulting?", [], "text"), context)[0] == "ask_user"
+
+
 # ---------------------------------------------------------------- My Experience and the searchable lists
 
 def test_my_experience(context):
@@ -109,6 +194,15 @@ def test_a_degree_for_a_list_without_options_is_in_plain_words(context):
     assert degree_name("Laurea Magistrale in Economia") == "Master's Degree"
     assert degree_name("Diploma di perito") == "High School Diploma"
     assert degree_name("Something unusual") == "Something unusual"
+
+
+def test_the_degree_menu_of_a_real_italian_form(context, calls):
+    degree = FormField(field_id="education-1--degree", label="Education 1: Degree", type="dropdown",
+                       options=["Nessuno", "Scuola Primaria", "Licenza Media", "Diploma", "Laurea"])
+    p = map_form_fields("my_experience", [degree], context)[0]
+    assert (p.state, p.value, p.evidence_ids) == ("fill", "Laurea", ["EDU1"])
+    assert "any university degree" in p.note    # the user is told the menu is less precise than the CV
+    assert calls == []                          # the rules decide: the model is not asked
 
 
 def test_only_a_dropdown_may_come_without_options():
