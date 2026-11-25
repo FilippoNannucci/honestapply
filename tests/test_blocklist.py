@@ -15,6 +15,9 @@ BLOCKED = [
     ("q9", "Genere"), ("q10", "Sesso"), ("q11", "Data di nascita"), ("q12", "Appartenenza alle categorie protette (L. 68/99)"),
     ("q13", "Autorizzo il trattamento dei dati personali"), ("q14", "Accetto i termini e condizioni"), ("q15", "Firma"),
     ("q16", "Codice di verifica"),
+    # consent or signature given now, also with the word "agreement"
+    ("q17", "Do you accept the user agreement?"), ("q18", "Please sign the agreement below"),
+    ("q19", "Do you agree to a background check?"), ("q20", "I certify that the information I gave is true"),
 ]
 ALLOWED = [
     ("workExperience-1--jobTitle", "Job Title"), ("workExperience-1--company", "Company"),
@@ -26,6 +29,10 @@ ALLOWED = [
     ("certification-1--name", "Certification"),  # "certification" is not "I certify"
     ("q1", "Hiring manager"), ("q2", "Lingua"), ("q3", "Are you legally authorised to work in Italy?"),
     ("q4", "Salary expectations"),
+    # a question about an agreement signed in the past is a fact the user answers (decided 24 Nov)
+    ("q5", "Have you signed an agreement with a current or former employer that limits where you can work "
+           "(for example a non-compete clause)?"),
+    ("q6", "Are you bound by a non-compete agreement with a current or former employer?"),
 ]
 
 

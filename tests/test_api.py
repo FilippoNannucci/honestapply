@@ -50,7 +50,7 @@ def test_fill_has_the_shape_of_the_contract(client, tmp_path):
     assert response.status_code == 200
     proposals = response.json()["proposals"]
     assert [p["field_id"] for p in proposals] == [f.field_id for f in request.fields]
-    assert all(set(p) == {"field_id", "value", "evidence_ids", "state", "note"} for p in proposals)
+    assert all(set(p) == {"field_id", "value", "evidence_ids", "state", "needs_review", "note"} for p in proposals)
     assert all(p["state"] in ("fill", "ask_user", "gap", "blocked") for p in proposals)
     assert all(p["value"] == "" for p in proposals if p["state"] != "fill")
     # the text of every cited line comes with the answer, and nothing else does
@@ -104,8 +104,12 @@ def test_application_questions_go_to_the_agent_and_code_still_checks_it(client, 
             asked.append(field.label)
             if "work permit" in field.label:
                 return Proposal(field_id=field.field_id, value="Yes", evidence_ids=["ANS1"], state="fill")
+            if "signed an agreement" in field.label:
+                return Proposal(field_id=field.field_id, value="No", evidence_ids=["ANS2"], state="fill",
+                                needs_review=True)
             if "relative" in field.label:
-                return Proposal(field_id=field.field_id, value="Maybe", evidence_ids=["ANS3"], state="fill")
+                return Proposal(field_id=field.field_id, value="Maybe", evidence_ids=["ANS3"], state="fill",
+                                needs_review=True)
             if "German" in field.label:
                 return Proposal(field_id=field.field_id, value="No", evidence_ids=["EXP99"], state="fill")
             return Proposal(field_id=field.field_id, state="ask_user", note="Only you can answer.")
@@ -116,9 +120,13 @@ def test_application_questions_go_to_the_agent_and_code_still_checks_it(client, 
     response = client.post("/fill", json=request.model_dump()).json()
     p = {proposal["field_id"].split("--")[1]: proposal for proposal in response["proposals"]}
     assert (p["4c1e9a70b2d30001"]["state"], p["4c1e9a70b2d30001"]["value"]) == ("fill", "Yes")  # work permit
+    assert (p["4c1e9a70b2d30001"]["needs_review"], p["4c1e9a70b2d30004"]["needs_review"]) == (False, True)
     assert p["4c1e9a70b2d30007"]["state"] == "ask_user"   # "Maybe" is not an option
+    assert p["4c1e9a70b2d30007"]["needs_review"] is False  # only a fill carries it
     assert p["4c1e9a81c5f00004"]["state"] == "ask_user"   # EXP99 does not exist
     assert p["4c1e9a92d7a10001"]["state"] == "blocked"    # disability: voluntary disclosure
-    assert not any("disability" in label for label in asked) and len(asked) == 4
-    assert response["evidence"] == {"ANS1": 'Your saved answer · "Do you possess a valid work permit in the country '
-                                            'where the position is based?": Yes (10 Nov 2026, for a job in Italy)'}
+    assert not any("disability" in label for label in asked)
+    assert len(asked) == 5  # the non-compete question is no longer blocked: it is a fact the user can save
+    assert set(response["evidence"]) == {"ANS1", "ANS2"}  # only the ids of the fills that passed
+    assert response["evidence"]["ANS1"] == ('Your saved answer · "Do you possess a valid work permit in the country '
+                                            'where the position is based?": Yes (10 Nov 2026, for a job in Italy)')

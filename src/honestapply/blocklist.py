@@ -22,8 +22,12 @@ BLOCKED_PATTERNS = {
     ),
     "legal consent or signature": (
         r"terms (and|&) conditions|terms of (use|service)|termini e condizioni|privacy|\bconsent\b|consenso|"
-        r"\bi agree\b|\bagreement\b|\baccetto\b|acconsento|autorizzo|signature|\bfirma\b|\bi certify\b|"
-        r"\bi acknowledge\b|\bdichiaro\b"
+        r"\bi agree\b|\bagree to\b|\baccetto\b|acconsento|autorizzo|signature|\bfirma\b|\bi certify\b|"
+        r"\bi acknowledge\b|\bdichiaro\b|"
+        # an agreement the user would accept or sign NOW is blocked; a question about past agreements is not
+        # ("Are you bound by a non-compete agreement?" is a fact the user answers, and may save)
+        r"\bagreement check ?box\b|\b(user|licen[cs]e|data processing) agreement\b|"
+        r"\b(accept|sign)\b[^?.]{0,40}\bagreement\b"
     ),
 }
 _COMPILED = {reason: re.compile(pattern, re.IGNORECASE) for reason, pattern in BLOCKED_PATTERNS.items()}

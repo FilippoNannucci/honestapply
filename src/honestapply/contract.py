@@ -63,13 +63,14 @@ class Proposal(BaseModel):
     value: str = ""
     evidence_ids: list[str] = []
     state: State
+    needs_review: bool = False  # a fill the user must check (e.g. a "No" inferred from the CV): shown unticked
     note: str = ""
 
     @model_validator(mode="after")
     def _only_fill_carries_a_value(self) -> "Proposal":
         """The type itself keeps the promise: ask_user, gap and blocked can never carry a value."""
         if self.state != "fill":
-            self.value, self.evidence_ids = "", []
+            self.value, self.evidence_ids, self.needs_review = "", [], False
         return self
 
 
