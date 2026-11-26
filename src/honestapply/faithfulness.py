@@ -7,6 +7,11 @@ A sentence copied word for word from a cited line is faithful by definition. Any
      about 280M parameters, run locally with Hugging Face transformers. It is a classifier: it cannot invent text.
   2. Numbers (plain code): every number in the sentence must be in the cited lines. NLI models are weak on
      numbers ("40 stores" vs "50 stores"); a regular expression is not.
+
+One sentence, one CV entry. If a sentence cites lines of different entries (a skill line and a project), ONE of those
+entries must support it by itself. Joined into one text, the lines would let the model connect facts the CV never
+connects: "Built the churn model in Power BI" passed from the skills line plus the churn project. That was the one
+miss of the held-out test (evals/faithfulness_heldout_results.md, suggestion 1); suggestion 4 is the number formats.
 """
 import os
 import re
@@ -61,8 +66,34 @@ def premise_of(lines: list[CVLine]) -> str:
 
 
 def numbers(text: str) -> set[str]:
-    """The numbers in a text: 'AUC 0.84 on 50k rows, 40 stores' → {'0.84', '50', '40'}."""
-    return {n.replace(",", ".") for n in re.findall(r"\d+(?:[.,]\d+)?", text)}
+    """The numbers in a text, each written one way only: 'AUC 0.84 on 50k rows, 40 stores' → {'0.84', '50000', '40'}.
+    So "50k", "50,000", "50.000" and "50000" are the same number, and "28,5" is 28.5."""
+    found = set()
+    for token in re.findall(r"\d+(?:[.,]\d+)*(?:k\b)?", text, re.IGNORECASE):
+        thousands = token[-1] in "kK"
+        parts = re.split(r"[.,]", token.rstrip("kK"))
+        if len(parts) > 1 and parts[0] != "0" and all(len(part) == 3 for part in parts[1:]):
+            value = float("".join(parts))                         # "50,000" or "50.000": the marks separate thousands
+        elif len(parts) <= 2:
+            value = float(".".join(parts))                        # "28,5" or "0.84": the mark is the decimal point
+        else:
+            found.add(token)                                      # not a number we can read ("1.2.3"): compared as written
+            continue
+        value = value * 1000 if thousands else value
+        found.add(str(int(value)) if value == int(value) else repr(value))
+    return found
+
+
+LISTS = ("skills", "languages")  # sections whose lines are one list, not separate entries
+
+
+def entries_of(lines: list[CVLine]) -> list[list[CVLine]]:
+    """The cited lines grouped by CV entry: a job with its bullets, a degree, a project; skills and languages as a whole."""
+    groups: dict[str, list[CVLine]] = {}
+    for line in lines:
+        key = line.context or (line.section if line.section.lower() in LISTS else line.text)
+        groups.setdefault(key, []).append(line)
+    return list(groups.values())
 
 
 def _plain(text: str) -> str:
@@ -70,6 +101,20 @@ def _plain(text: str) -> str:
 
 
 def faithfulness_check(sentence: str, lines: list[CVLine]) -> Verdict:
+    entries = entries_of(lines)
+    if len(entries) > 1:  # lines of several CV entries: one of them must say it by itself
+        verdicts = [_check(sentence, entry) for entry in entries]
+        best = max(verdicts, key=lambda verdict: (verdict.ok, verdict.entailment))
+        if best.ok:
+            return best
+        return Verdict(False, best.entailment, best.contradiction,
+                       f"no single CV entry among those cited says this by itself (best entailment {best.entailment:.2f}); "
+                       "a sentence must come from one job, degree or project")
+    return _check(sentence, lines)
+
+
+def _check(sentence: str, lines: list[CVLine]) -> Verdict:
+    """The two checks, against the lines of one CV entry."""
     premise = premise_of(lines)
     scores = nli(premise, sentence)
     entailment, contradiction = scores["entailment"], scores["contradiction"]
