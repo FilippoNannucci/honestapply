@@ -269,13 +269,14 @@ def test_job_context_is_read_once_per_posting():
     assert calls == [1]
 
 
-def test_to_proposal_never_pre_ticks_what_needs_review():
+def test_to_proposal_marks_what_needs_review():
     p = to_proposal("q1", AgentAnswer("fill", "Yes", ["ANS1"], "Your saved answer."))
-    assert (p.state, p.value, p.evidence_ids) == ("fill", "Yes", ["ANS1"])
+    assert (p.state, p.value, p.evidence_ids, p.needs_review) == ("fill", "Yes", ["ANS1"], False)
     p = to_proposal("q2", AgentAnswer("fill", "No", ["LNG1"], "Your CV does not list this.", needs_review=True))
-    assert (p.state, p.value, p.evidence_ids) == ("ask_user", "", [])
-    assert p.note.startswith('Suggested: "No" (LNG1).')
-    assert to_proposal("q3", AgentAnswer("gap", note="n")).state == "gap"
+    assert (p.state, p.value, p.evidence_ids, p.needs_review) == ("fill", "No", ["LNG1"], True)
+    assert p.note == "Your CV does not list this."
+    p = to_proposal("q3", AgentAnswer("gap", note="n"))
+    assert (p.state, p.needs_review) == ("gap", False)
 
 
 # ---------------------------------------------------------------- with the real models (uv run pytest -m ollama)

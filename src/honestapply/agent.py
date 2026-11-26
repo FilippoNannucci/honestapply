@@ -378,12 +378,9 @@ def job_context(posting_text: str, trace: Trace) -> JobContext:
 # ---------------------------------------------------------------- to the contract
 
 def to_proposal(field_id: str, answer: AgentAnswer) -> Proposal:
-    """The contract has no `needs_review` yet (proposed to coordination on 24 Nov). Until it has, an answer the user
-    must check goes back as ask_user, with the suggested answer in the note, so it is never pre-ticked."""
+    """An answer the user must check is a fill with `needs_review`: the panel shows it unticked, with its note, and
+    writes it only if the user ticks it (contract field decided by Filippo on 25 Nov)."""
     if answer.state != "fill":
         return Proposal(field_id=field_id, state=answer.state, note=answer.note)
-    if answer.needs_review:
-        return Proposal(field_id=field_id, state="ask_user",
-                        note=f'Suggested: "{answer.value}" ({", ".join(answer.evidence_ids)}). {answer.note}')
     return Proposal(field_id=field_id, value=answer.value, evidence_ids=answer.evidence_ids, state="fill",
-                    note=answer.note)
+                    needs_review=answer.needs_review, note=answer.note)
