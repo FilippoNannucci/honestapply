@@ -60,10 +60,14 @@ async function runInPage(func, args = []) {
 }
 
 // Send JSON to the backend and return its JSON answer. While waiting, show the seconds.
-async function callBackend(path, body) {
+// While it waits, the button that was pressed shows the seconds, so the user sees that it is working and not stuck.
+async function callBackend(path, body, button) {
   const started = Date.now();
+  const label = button.textContent;
   const clock = setInterval(() => {
-    showStatus("Waiting for the local model… " + Math.round((Date.now() - started) / 1000) + " s");
+    const seconds = Math.round((Date.now() - started) / 1000);
+    button.textContent = "Working… " + seconds + " s";
+    showStatus("Waiting for the local model. This can take about a minute: the button comes back when the answer is here.");
   }, 1000);
   try {
     const response = await fetch(BACKEND + path, {
@@ -80,6 +84,7 @@ async function callBackend(path, body) {
     throw error;
   } finally {
     clearInterval(clock);
+    button.textContent = label;
   }
 }
 
@@ -160,7 +165,7 @@ async function checkFit() {
     matchBox.hidden = true;
     fillBox.hidden = true;                 // a new posting means a new decision: part 2 closes until the user says Yes again
     postingText = page.result;
-    const match = await callBackend("/match", { posting_text: postingText, posting_url: page.url });
+    const match = await callBackend("/match", { posting_text: postingText, posting_url: page.url }, checkFitButton);
     lastMatch = match;
     showMatch(match);
     saveState(null);
@@ -222,11 +227,25 @@ async function loadCv() {
   const stored = await chrome.storage.local.get("cv");
   savedCv = stored.cv || null;
   cvSaved.textContent = savedCv ? "Saved: " + savedCv.name : "No file saved yet.";
+  if (savedCv && !isPdfOrDocx(savedCv.name)) {                 // a file saved before this check existed
+    cvSaved.textContent = savedCv.name + " is not a PDF or DOCX file, so it will not be attached. Choose another file.";
+    savedCv = null;
+  }
+}
+
+// Workday refuses other kinds of file ("Invalid File Type"), so HonestApply keeps only a PDF or a DOCX.
+function isPdfOrDocx(fileName) {
+  const name = fileName.toLowerCase();
+  return name.endsWith(".pdf") || name.endsWith(".docx");
 }
 
 function saveCv() {
   const file = cvFileInput.files[0];
   if (!file) return;
+  if (!isPdfOrDocx(file.name)) {
+    cvSaved.textContent = file.name + " is not a PDF or DOCX file. Workday refuses other kinds, so it was not saved.";
+    return;
+  }
   if (file.size > 4000000) {
     cvSaved.textContent = "This file is larger than 4 MB: too big to save.";
     return;
@@ -420,7 +439,7 @@ async function proposeValues() {
       menus.forEach((field, i) => { field.options = seen[i].options; });
     }
 
-    const answer = await callBackend("/fill", { step: form.step, posting_text: postingText, fields: form.fields });
+    const answer = await callBackend("/fill", { step: form.step, posting_text: postingText, fields: form.fields }, proposeButton);
     showProposals(form, answer.proposals, answer.evidence);
     showStatus("");
   } catch (error) {

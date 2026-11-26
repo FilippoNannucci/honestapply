@@ -14,6 +14,7 @@ Run it from the project folder; nothing is added to pyproject.toml:
 
 Add the word `answers` to make it also type test answers in the panel's answer boxes and tick the proposals marked
 "check this", as a user would.
+Add the word `italian` to rename the first three steps in Italian on the page: the panel must still recognise them.
 """
 import json
 import sys
@@ -25,6 +26,7 @@ from playwright.sync_api import sync_playwright
 EXT = str(Path(__file__).parent.resolve())                     # this folder is the extension
 PROFILE = tempfile.mkdtemp(prefix="honestapply-test-")         # a throwaway browser profile
 TYPE_ANSWERS = "answers" in sys.argv
+ITALIAN = "italian" in sys.argv                                # rename the three steps in Italian: they must still be recognised
 STEPS = [("my_information", "My Information"), ("my_experience", "My Experience"), ("application_questions", "Application Questions")]
 
 with sync_playwright() as p:
@@ -42,12 +44,23 @@ with sync_playwright() as p:
     panel_url = f"chrome-extension://{ext_id}/sidepanel.html?tab={tab_id}"
     panel.goto(panel_url)
     panel.evaluate("""async () => { await chrome.storage.local.clear(); await chrome.storage.session.clear();
-        await chrome.storage.local.set({ cv: { name: 'cv_giulia.md', type: 'text/markdown', base64: btoa('# Giulia Rossi') } }); }""")
+        await chrome.storage.local.set({ cv: { name: 'cv_giulia.pdf', type: 'application/pdf', base64: btoa('%PDF-1.4 a test file') } }); }""")
     panel.goto(panel_url)
     panel.wait_for_function("() => document.getElementById('backend').textContent !== ''")
+    refused = panel.evaluate("""async () => { await chrome.storage.local.set({ old: (await chrome.storage.local.get('cv')).cv,
+            cv: { name: 'cv_giulia.md', type: 'text/markdown', base64: btoa('# Giulia Rossi') } });
+        await loadCv(); const said = cvSaved.textContent + ' | offered: ' + (savedCv !== null);
+        await chrome.storage.local.set({ cv: (await chrome.storage.local.get('old')).old }); await chrome.storage.local.remove('old');
+        await loadCv(); return said; }""")
     out = {"backend": panel.inner_text("#backend")}
+    out["a saved Markdown CV"] = refused
 
     panel.click("#checkFit")
+    try:                                   # while the backend works, the button must show the seconds (seen only if it takes over a second)
+        panel.wait_for_function("() => document.getElementById('checkFit').textContent.startsWith('Working')", timeout=2500)
+        out["wait shown on the button"] = panel.inner_text("#checkFit") + " | " + panel.inner_text("#status")
+    except Exception:
+        out["wait shown on the button"] = "not seen: the answer came in about a second"
     panel.wait_for_function("() => document.getElementById('matchScore').textContent !== ''", timeout=200000)
     out["match"] = panel.inner_text("#matchScore")
     panel.click("#applyYes")
@@ -58,6 +71,11 @@ with sync_playwright() as p:
     panel.goto(panel_url)
     panel.wait_for_function("() => !document.getElementById('fill').hidden", timeout=10000)
     out["after_reopening_the_panel"] = panel.inner_text("#matchTitle") + " | " + panel.inner_text("#decision")
+
+    if ITALIAN:
+        page.evaluate("""() => { const names = ['Mie informazioni', 'Mia esperienza', 'Domande sulla candidatura'];
+            document.querySelectorAll('[data-automation-id^="progressBar"] label:last-child').forEach((label, i) => { if (names[i]) label.innerText = names[i]; }); }""")
+        out["step names on the page"] = page.evaluate("() => [...document.querySelectorAll('[data-automation-id^=\"progressBar\"] label:last-child')].map((l) => l.innerText).join(', ')")
 
     table = []
 

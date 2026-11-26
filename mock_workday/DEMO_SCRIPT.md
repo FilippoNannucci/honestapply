@@ -8,7 +8,7 @@ Left column: what to do. Right column: what to say. Sentences in **bold** are th
 ## Before the talk
 1. Two terminals in the project folder:
    `uv run python -m http.server 8080 --bind 127.0.0.1 --directory mock_workday` and `uv run python mock_workday/stub_backend.py`.
-2. Chrome: HonestApply loaded and pinned; panel closed. In the panel, "Your CV file" already holds the fictional CV;
+2. Chrome: HonestApply loaded and pinned; panel closed. In the panel, "Your CV file" already holds the fictional CV as a PDF;
    "Forget saved answers" clicked, so no old answer of the panel shows up.
 3. One tab on http://127.0.0.1:8080/job.html, reloaded with Cmd+Shift+R. Zoom so that the last row can read the panel.
 4. Dry run once: `uv run --no-project --with playwright python extension/test_panel.py` must end with the table of numbers.

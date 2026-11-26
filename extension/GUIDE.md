@@ -24,7 +24,8 @@ the page and run it there (`chrome.scripting.executeScript`), which is why every
 | `attachFile` | Hands the saved CV to the upload box | It rebuilds the file from its saved content with `DataTransfer`, the browser's own way to pass files. |
 | `pickInFields` | Chooses in dropdowns and lists you search | It holds the only click of the extension, in `clickInField`. |
 
-**Inside `readFields`, in order:** (1) the step, from the progress bar; (2) the name, replacing Workday's number with the panel's
+**Inside `readFields`, in order:** (1) the step, from the step's container (`applyFlowMyInfoPage`…: the same in every language;
+the progress bar's English name is the fallback); (2) the name, replacing Workday's number with the panel's
 position (`workExperience-107--jobTitle` → `workExperience-1--jobTitle`); (3) the question and whether it has a `*`; (4) the kind of
 field, by what is inside the box. It returns `targets` (fields that are written) and `picks` (fields where a value is chosen).
 
@@ -39,13 +40,13 @@ With no value to choose it only opens a dropdown, reads its options and closes i
 |---|---|
 | `checkBackend` | Calls `GET /health` and shows the model and the CV in use. |
 | `runInPage` | Runs one `page.js` function in the open tab and returns its result. |
-| `callBackend` | Sends JSON to the backend, shows the seconds, turns errors into plain sentences. Waits up to 120 s. |
+| `callBackend` | Sends JSON to the backend, shows the seconds on the pressed button, turns errors into plain sentences. Waits up to 120 s. |
 | `addItem`, `addText`, `addEvidence` | Put text on screen. Always with `textContent`. |
 | `showMatch` | Shows the answer of `/match`: scores, requirements, CV lines, gaps, suspicious instructions. |
 | `checkFit` | The "Check my fit" button: `readPosting` → `/match` → `showMatch`. |
 | `showDecision`, `decide` | The answer to "Apply?". Yes opens part 2 and the application form; No stops. |
 | `saveState`, `restoreState` | Keep the posting, the match and the decision while the browser is open, so a closed panel loses nothing. |
-| `loadCv`, `saveCv` | Keep the CV file in the browser. |
+| `loadCv`, `saveCv`, `isPdfOrDocx` | Keep the CV file in the browser, only if it is a PDF or a DOCX (Workday refuses other kinds). |
 | `showProposals` | Shows the answer of `/fill`, one line per field, by state. |
 | `questionKey`, `loadAnswers`, `saveAnswers`, `forgetAnswers` | The saved answers: same question text, same answer offered. |
 | `showWhatIsLeft` | After filling, lists the fields still empty. |

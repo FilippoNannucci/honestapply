@@ -66,7 +66,8 @@ has loaded. So the user sees whose CV the proposals will come from before anythi
    signing in stay with the user.
 
 ## What happens when you click "Propose values"
-1. `runInPage(readFields)`: in the page, `readFields` finds the open step from the progress bar, then every visible box marked
+1. `runInPage(readFields)`: in the page, `readFields` finds the open step from the step's container (`applyFlowMyInfoPage`,
+   `applyFlowMyExpPage`: the same name in every language; the English name in the progress bar is only a fallback), then every visible box marked
    `formField-…`. For each it returns the name (`field_id`), the question, the kind of field, whether it is required and what is in
    it now. It also says how each field can be filled:
    - `targets`: fields that are **written** (text, dates, tick boxes);
@@ -148,7 +149,7 @@ position is based"): this is why the saved answer is shown, with its date, befor
 
 ## The CV file
 Under "Your CV file" the user chooses a file once. `saveCv` keeps its name and content in `chrome.storage.local`, which lives in this
-browser on this computer. When a step has a resume upload that is still empty, the panel adds a line "Resume/CV file", ticked.
+browser on this computer. Only a PDF or a DOCX is kept (`isPdfOrDocx`): a real Workday site answered "Invalid File Type" to a Markdown file. When a step has a resume upload that is still empty, the panel adds a line "Resume/CV file", ticked.
 "Write approved values" then runs `attachFile` in the page: it rebuilds the file from the saved content and hands it to the upload box,
 the same way the browser does when the user chooses a file. The file goes from the panel to the form only: never to the backend.
 
@@ -171,6 +172,11 @@ one in front. In the real side panel there is no `?tab=`, so nothing changes. Ho
 After `/match`, and again after the answer to "Apply?", `saveState` keeps the posting, the match and the decision in
 `chrome.storage.session`, which lasts until the browser is closed. When the panel opens, `restoreState` shows them again, so a panel
 closed by mistake loses nothing. The proposals of a step are not kept: click "Propose values" again.
+
+## While the backend works
+`callBackend` gets the button that was pressed. Every second it writes "Working… 12 s" on that button, and the line at the bottom
+says that the local model can take about a minute. When the answer is here the button gets its name back. The button is disabled
+during the wait on purpose: a second press would ask the model the same thing again.
 
 ## Voluntary Disclosures
 `readFields` reads fields only on the three steps HonestApply works on. On any other step it returns no field at all. When the step

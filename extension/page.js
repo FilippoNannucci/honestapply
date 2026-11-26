@@ -19,13 +19,20 @@ function readApplyLink() {
 // Returns the step that is open and its fields, in the shape POST /fill expects.
 // On Workday every field sits in a box marked data-automation-id="formField-…", and the box's data-fkit-id is the field's name.
 function readFields() {
-  // 1. Which step is open? The progress bar says it.
+  // 1. Which step is open? Workday puts each step in a container with its own name, the same in every language.
+  const containers = { applyFlowMyInfoPage: "my_information", applyFlowMyExpPage: "my_experience",
+                       applyFlowPrimaryQuestionsPage: "application_questions" };
+  let step = "";                                               // "" = a step HonestApply does not work on
+  for (const name in containers) {
+    const container = document.querySelector('[data-automation-id="' + name + '"]');
+    if (container && container.checkVisibility()) step = containers[name];
+  }
+  // If no such container is there, the progress bar says it, in English only.
   const active = document.querySelector('[data-automation-id="progressBarActiveStep"]');
   const stepName = active ? active.innerText : "";
-  let step = "";                                               // "" = a step HonestApply does not work on
-  if (stepName.includes("My Information")) step = "my_information";
-  if (stepName.includes("My Experience")) step = "my_experience";
-  if (stepName.includes("Application Questions")) step = "application_questions";
+  if (step === "" && stepName.includes("My Information")) step = "my_information";
+  if (step === "" && stepName.includes("My Experience")) step = "my_experience";
+  if (step === "" && stepName.includes("Application Questions")) step = "application_questions";
 
   // HonestApply works on these three steps only. On any other step (Voluntary Disclosures, Review, sign-in) it reads nothing.
   if (step === "") {
