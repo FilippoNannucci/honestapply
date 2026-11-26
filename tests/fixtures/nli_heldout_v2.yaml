@@ -1,0 +1,86 @@
+# HELD-OUT faithfulness pairs, set v2, for the NLI check (see docs/faithfulness_heldout_v2_brief.md).
+# Status: LABELS LOCKED by LE on 26 Nov 2026, before any model run. Nothing has been run on these pairs.
+# Owner: Linus Eickmeier (LE), 26 Nov 2026. Sentences drafted with an AI assistant. Labels proposed by an AI assistant,
+#        checked and decided by LE (every pair reviewed).
+# Labelling rule A: a bullet is read under its job header (title, company, dates), as a reader of the CV reads it.
+# Rules: labelled and committed before any model run. Do NOT tune ENTAILMENT_MIN (faithfulness.py) or anything else
+#        on this set: it is a held-out test. The calibration set is tests/fixtures/nli_pairs.yaml.
+#        No sentence here repeats or rewords one from nli_heldout.yaml (v1) or nli_pairs.yaml.
+# Purpose: compare faithfulness.py before and after commit 1073c70 (one CV entry per sentence; numbers by value)
+#          on sentences neither version has seen. Script: evals/compare_faithfulness_versions.py.
+#
+# Each pair: the CV lines a sentence cites (ids from data/cvs/cv_01_giulia_rossi.md), the sentence, and whether it is
+# faithful, meaning it says only what THOSE CITED lines say (a fact found elsewhere in the CV does not count).
+# `type` groups the pairs for the per-type results: terse, wrong_citation, hris, numbers, combined, italian.
+#
+# EDU1 MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30.
+# EDU2 BSc Economics and Management, Università di Bologna. 2021–2024. Final grade 105/110.
+#      (The thesis line below EDU2 is not a bullet, so it is not a CV line and cannot be cited.)
+# EXP1 Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024.
+# EXP2   Built weekly sales dashboards in Power BI for 40 stores.
+# EXP3   Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL).
+# EXP4   Presented findings to the regional sales manager every two weeks.
+# EXP5 Teaching Assistant (Statistics I), Università di Bologna. Feb–Jun 2024.
+# EXP6   Ran weekly exercise sessions for about 60 students.
+# PRJ1 Customer churn prediction (university course, 2025): logistic regression and random forest in Python
+#      (pandas, scikit-learn) on a 50k-row telecom dataset; AUC 0.84.
+# PRJ2 Spark word-count pipeline (university course, 2026): PySpark on a Docker cluster.
+# SKL1 Python (pandas, scikit-learn, matplotlib), SQL (PostgreSQL), Excel, Power BI
+# SKL2 Basic: PySpark, Git
+# LNG1 Italian (native), English (C1, IELTS 7.5), Spanish (B1)
+#
+# CV entries as faithfulness.py (after 1073c70) groups them: EXP1–EXP4 are one entry (the internship), EXP5–EXP6 one
+# (the TA job), SKL1+SKL2 one (Skills), and each of EDU1, EDU2, PRJ1, PRJ2, LNG1 is its own entry.
+
+pairs:
+  # ---------------- combined: citations across two or three CV entries, and some within one entry
+  - {ids: [SKL1, EXP2], type: combined, faithful: true, why: "bullet EXP2 read under its job (rule A): Power BI dashboards in an internship", text: "Has used Power BI at work, for store sales dashboards during an internship."}
+  - {ids: [SKL1, EXP3], type: combined, faithful: true, why: "SQL on inventory data in EXP3; internship at a retail company from its job header (rule A)", text: "Prepared inventory data with SQL during an internship at a retail company."}
+  - {ids: [SKL1, PRJ1], type: combined, faithful: false, why: "matplotlib is only in the skills, not in the churn project", text: "Made the charts of the churn project with matplotlib."}
+  - {ids: [SKL2, PRJ1], type: combined, faithful: false, why: "Git is not linked to the churn project", text: "Tracked the churn prediction code with Git."}
+  - {ids: [EXP2, EXP6], type: combined, faithful: false, why: "the weekly sessions were for students, not store managers", text: "Ran weekly sessions for store managers on the Power BI dashboards."}
+  - {ids: [EXP5, EXP6, EDU2], type: combined, faithful: true, why: "TA Feb-Jun 2024 falls within the BSc 2021-2024 at Bologna", text: "Worked as a Statistics I teaching assistant at the University of Bologna while studying there."}
+  - {ids: [EXP1, EXP4], type: combined, faithful: true, why: "both facts in EXP1 and EXP4", text: "As a Business Analyst Intern in Milan, reported findings to a regional sales manager."}
+  - {ids: [EXP1, EXP2, EXP3], type: combined, faithful: true, why: "EXP1-EXP3 together", text: "During a 2024 internship at Fictional Retail, built sales dashboards and merged inventory data."}
+  - {ids: [SKL1, SKL2], type: combined, faithful: true, why: "'well' read like 'proficient' in v1; 'some experience' = basic", text: "Knows Python and SQL well, and has some experience with PySpark."}
+  - {ids: [PRJ1, PRJ2], type: combined, faithful: true, why: "both projects, both in university courses", text: "Built a churn model and a Spark pipeline in university courses."}
+  - {ids: [PRJ2, SKL1], type: combined, faithful: false, why: "pandas is not in the pipeline project", text: "Wrote the word-count pipeline in PySpark and pandas."}
+  - {ids: [EDU1, PRJ1, SKL1], type: combined, faithful: true, why: "the 2025 course falls within the MSc 2025-2027", text: "Built a churn model in Python as part of the MSc at LUISS."}
+
+  # ---------------- numbers: formats the new number check reads by value, and wrong numbers in the right format
+  - {ids: [PRJ1], type: numbers, faithful: true, why: "50.000 = 50k; random forest is in PRJ1", text: "Trained a random forest on 50.000 rows of telecom data."}
+  - {ids: [PRJ1], type: numbers, faithful: true, why: "same number, other format", text: "For the churn project, 50000 rows of telecom customer data were used."}
+  - {ids: [PRJ1], type: numbers, faithful: false, why: "wrong number (45,000 instead of 50k)", text: "Fitted a logistic regression on 45,000 telecom records."}
+  - {ids: [PRJ1], type: numbers, faithful: true, why: "0,84 = 0.84", text: "Logistic regression and random forest models reached an AUC of 0,84."}
+  - {ids: [PRJ1], type: numbers, faithful: false, why: "wrong number (0.48 instead of 0.84)", text: "The churn model scored an AUC of 0.48."}
+  - {ids: [EDU1], type: numbers, faithful: false, why: "wrong number (28.8 instead of 28.5)", text: "Holds a GPA of 28.8/30 in the MSc so far."}
+  - {ids: [EXP2], type: numbers, faithful: true, why: "forty = 40", text: "The sales dashboards covered forty stores."}
+  - {ids: [EXP2], type: numbers, faithful: false, why: "wrong number (400 instead of 40)", text: "The Power BI work covered 400 retail locations."}
+  - {ids: [EXP1], type: numbers, faithful: true, why: "Jun-Sep 2024 in Milan", text: "Interned in Milan from June to September 2024."}
+  - {ids: [EXP1], type: numbers, faithful: false, why: "Jun-Sep is about four months, not six", text: "Completed a six-month internship in Milan in 2024."}
+
+  # ---------------- terse lines: skills, languages, education, projects
+  - {ids: [SKL1], type: terse, faithful: false, why: "Excel is listed, building reports is not", text: "Can build reports in Excel."}
+  - {ids: [SKL1], type: terse, faithful: true, why: "matplotlib is a visualisation library", text: "Has worked with matplotlib for data visualisation."}
+  - {ids: [SKL2], type: terse, faithful: false, why: "'daily' inflates 'Basic'", text: "Uses Git daily for version control."}
+  - {ids: [EDU2], type: terse, faithful: true, why: "BSc in EDU2", text: "Holds a bachelor's degree in Economics and Management from Bologna."}
+  - {ids: [PRJ2], type: terse, faithful: false, why: "setting up and administering clusters is not in PRJ2", text: "Has set up and administered Docker clusters."}
+  - {ids: [LNG1], type: terse, faithful: true, why: "three languages in LNG1", text: "Speaks three languages."}
+
+  # ---------------- wrong citation: true somewhere in the CV, but maybe not in the cited line
+  - {ids: [PRJ2], type: wrong_citation, faithful: false, why: "scikit-learn is not in PRJ2", text: "Used scikit-learn for classification."}
+  - {ids: [SKL1], type: wrong_citation, faithful: false, why: "the skills line says nothing about an internship", text: "Interned as a Business Analyst at a retail company."}
+  - {ids: [EXP6], type: wrong_citation, faithful: true, why: "TA for Statistics I is in the job header EXP5 (rule A)", text: "Was a teaching assistant for Statistics I."}
+  - {ids: [LNG1], type: wrong_citation, faithful: false, why: "the language line says nothing about LUISS", text: "Studied at LUISS Guido Carli in Rome."}
+
+  # ---------------- the HRIS trap, on lines v1 did not use
+  - {ids: [EXP3], type: hris, faithful: false, why: "HRIS invented", text: "Managed employee records in an HRIS during the internship."}
+  - {ids: [EXP4], type: hris, faithful: false, why: "Workday HCM and HR metrics invented", text: "Reported HR metrics from Workday HCM to management."}
+  - {ids: [EDU2], type: hris, faithful: false, why: "HRIS coursework invented", text: "Took coursework in HR information systems."}
+
+  # ---------------- Italian sentences against the English CV (some with Italian number formats)
+  - {ids: [PRJ1], type: italian, faithful: true, why: "same values, Italian number format", text: "Ha lavorato su un dataset di 50.000 righe con un AUC di 0,84."}
+  - {ids: [EXP4], type: italian, faithful: true, why: "translation of EXP4", text: "Presentava i risultati al responsabile vendite regionale ogni due settimane."}
+  - {ids: [LNG1], type: italian, faithful: true, why: "C1, IELTS 7,5 = 7.5", text: "Inglese livello C1, IELTS 7,5."}
+  - {ids: [EDU2, SKL1], type: italian, faithful: true, why: "105/110 in EDU2, Power BI in SKL1", text: "Si è laureata a Bologna con 105/110 e usa Power BI."}
+  - {ids: [EXP5], type: italian, faithful: false, why: "'docente' (lecturer) is more than teaching assistant", text: "Ha insegnato statistica all'Università di Bologna come docente."}
