@@ -54,4 +54,10 @@ One real site in Italian, the My Information step, the real backend, Giulia's fi
 After "Propose values" and one click on "Write approved values" the panel reported "7 value(s) written, 7 chosen in dropdowns and
 lists", and the page, read back, had 15 of its 16 fields filled: seven text boxes, three dropdowns, three lists you search (City,
 Country Phone Code, "How did you hear about us?", this one typed by the user in the panel), and the Yes / No question after the
-user ticked it. Left empty: the optional phone extension. The other steps of that site are not measured yet.
+user ticked it. Left empty: the optional phone extension.
+
+My Experience on the same site, same day: the user had opened one entry in each section; the extension pressed "Add" for the rest
+(sections ended with 2 jobs, 2 degrees, 3 languages; Certifications and Websites untouched). First click: "23 value(s) written,
+22 chosen". Second click, after the backend chose among the entries the Skills list had shown: "0 written, 4 chosen". Read back:
+6 Skills, all dates with month and year, no error message. Left to the user: Field of Study of both degrees, the place of the
+second job (not in the CV), the CV file (none saved as PDF in the panel). Voluntary Disclosures and Review were not opened.

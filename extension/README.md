@@ -257,9 +257,13 @@ is Voluntary Disclosures the panel says so in a grey line ("HonestApply does not
   On that step the panel filled 15 of 16 fields: the lists City, Country Phone Code and "How did you hear about us?", three
   dropdowns, the Yes / No question and seven text boxes. Only the optional phone extension was left.
   A name is still chosen only when it is exactly the proposed one, so Skills can still miss entries that Workday names differently.
-- **Not tried on real Workday yet:** the "Add" buttons pressed by the extension (built on the mock, from the structure read on a
-  real page). Dates: the fix was checked by hand on a real page, not yet through the panel. Skills on a real site: 2 of 6 entered,
-  because Workday's list names the others differently ("Microsoft Excel", "Structured Query Language (SQL)").
+- **My Experience on the same real site** (26 Nov, fictional data, nothing saved): the extension pressed "Add" (1 + 1 + 2, on
+  top of the entries the user had opened), wrote the dates and the two degrees, chose three languages with their levels, and,
+  after the second click, six Skills in the list's own wording ("Microsoft Excel", "Structured Query Language (SQL)", …).
+  Left to the user there: Field of Study (the list shows nothing for the CV's wording), the place of a job the CV gives no
+  place for, and the CV file.
+- **Not tried on real Workday yet:** attaching the CV file as a PDF or DOCX; a tick box changed by the panel (the fix was checked
+  by hand on the real page); the Review step; any site in a language other than English or Italian.
 - **The real backend** (tried on 24 Nov with the same requests, sent from the shell): it accepts the field names and, now that the
   dropdown options are sent, proposes Country, Province, Country Phone Code and Degree with an exact option. Still to fix on its side:
   it proposes the phone number for "Phone Extension", it does not recognise "Phone Device Type", and it leaves Skills and Field of
