@@ -66,6 +66,8 @@ line: `checkbox.checked = !toCheck`. The value is written only if the user ticks
 button to write. *Why?* Those answers are personal and voluntary: a tool that fills them would be deciding for the user.
 
 ## Questions you may get
+- **What if I open the panel on the form, without "Check my fit"?** `openOnForm` sees that the tab is on a form step and opens part 2,
+  with a line saying no posting was checked. Values still come from the CV; the job descriptions are just not adapted to the job.
 - **Where does the human approve?** Values are shown with their source before anything touches the form; one click fills the ticked
   ones; nothing is saved until the user clicks Save and Continue, and HonestApply cannot click it (`clickInField` refuses it).
 - **Can text from a posting attack the panel?** It is always written with `textContent`, so it stays text. The backend also lists

@@ -26,6 +26,7 @@ summary { cursor: pointer; color: #1a5fb4; margin-top: 8px; }
 #proposals li { border-left: 4px solid #ccc; padding: 2px 0 2px 8px; }
 #proposals li.fill { border-left-color: #1a7f37; }
 #proposals li.fill.review { border-left-color: #d4a72c; }
+#noPosting { color: #7a5b00; background: #fff8c5; border: 1px solid #d4a72c; border-radius: 6px; padding: 6px 8px; font-size: 12px; }
 .tag.review { color: #7a5b00; border-color: #d4a72c; background: #fff8c5; }
 #proposals li.ask_user { border-left-color: #d4a72c; }
 #proposals li.gap { border-left-color: #cf222e; }

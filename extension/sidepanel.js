@@ -160,7 +160,10 @@ async function checkFit() {
     } catch (error) {
       throw new Error("HonestApply cannot read this page. Open a Workday job posting.");
     }
-    if (page.result === "") throw new Error("This page is not a job posting. Open the posting, then try again.");
+    if (page.result === "") {
+      if (await openOnForm()) throw new Error("This page is an application form, not a posting. You can propose values below.");
+      throw new Error("This page is not a job posting. Open the posting, then try again.");
+    }
 
     matchBox.hidden = true;
     fillBox.hidden = true;                 // a new posting means a new decision: part 2 closes until the user says Yes again
@@ -185,9 +188,27 @@ function showDecision(apply) {
     ? "You chose to apply."
     : "You chose not to apply. HonestApply stops here. Nothing was filled.";
   if (apply) {
+    document.getElementById("noPosting").hidden = true;
     loadCv();
     loadAnswers();
   }
+}
+
+// A user can arrive on the application form with no checked posting: a draft taken up again, a new day, the extension reloaded.
+// If the tab shows a step of an application form, part 2 opens anyway, with a line that says no posting was checked.
+// Returns true when the tab is an application form.
+async function openOnForm() {
+  try {
+    const form = (await runInPage(readFields)).result;
+    if (form.step === "" && form.stepName === "") return false;   // no step of a form on this page
+  } catch (error) {
+    return false;                                                 // a page HonestApply cannot read
+  }
+  fillBox.hidden = false;
+  document.getElementById("noPosting").hidden = postingText !== "";
+  loadCv();
+  loadAnswers();
+  return true;
 }
 
 // The gate: the user answers "Apply?". Yes also opens the application form: the tab goes to the address of the posting's
@@ -213,7 +234,10 @@ function saveState(decision) {
 
 async function restoreState() {
   const stored = await chrome.storage.session.get("state");
-  if (!stored.state) return;
+  if (!stored.state) {
+    openOnForm();                          // nothing to show again: is the tab already on an application form?
+    return;
+  }
   postingText = stored.state.postingText;
   lastMatch = stored.state.match;
   showMatch(lastMatch);

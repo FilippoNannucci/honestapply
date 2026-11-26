@@ -173,6 +173,14 @@ After `/match`, and again after the answer to "Apply?", `saveState` keeps the po
 `chrome.storage.session`, which lasts until the browser is closed. When the panel opens, `restoreState` shows them again, so a panel
 closed by mistake loses nothing. The proposals of a step are not kept: click "Propose values" again.
 
+## Arriving on the form without a checked posting
+A user can open the panel when the tab is already on the application form: a draft taken up again, a new day, the extension
+reloaded. Nothing is remembered then, and "Check my fit" cannot work on a form. So `openOnForm` asks the page which step is open
+(`readFields`): if it is a step of an application form, part 2 opens anyway, with a yellow line saying that no posting was checked
+and that the job descriptions will not be adapted to the job. `/fill` is then called with an empty `posting_text`. It runs when the
+panel opens with nothing to restore, and when "Check my fit" is clicked on a form. The "Apply?" question still comes first for a
+user who starts from the posting; a user already on the form has made that choice.
+
 ## While the backend works
 `callBackend` gets the button that was pressed. Every second it writes "Working… 12 s" on that button, and the line at the bottom
 says that the local model can take about a minute. When the answer is here the button gets its name back. The button is disabled

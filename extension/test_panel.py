@@ -130,6 +130,17 @@ with sync_playwright() as p:
             + ', ' + !step.querySelector('input[type=checkbox]').checked; }""")
     out["write button on that step"] = "hidden" if panel.evaluate("() => document.getElementById('write').hidden") else "visible"
 
+    # Arriving on the form with nothing remembered (a draft taken up again): part 2 must open, and say no posting was checked.
+    panel.evaluate("async () => { await chrome.storage.session.clear(); }")
+    page.goto("http://127.0.0.1:8080/apply.html")
+    panel.goto(panel_url)
+    panel.wait_for_function("() => !document.getElementById('fill').hidden", timeout=10000)
+    out["on the form with no checked posting"] = ("part 1 result shown: " + str(not panel.evaluate("() => document.getElementById('match').hidden"))
+                                                  + " | " + panel.inner_text("#noPosting").replace("\n", " "))
+    panel.click("#propose")
+    panel.wait_for_function("() => document.querySelectorAll('#proposals li').length > 0", timeout=200000)
+    out["proposals without a posting"] = panel.inner_text("#stepName") + ": " + str(panel.evaluate("() => document.querySelectorAll('#proposals li').length")) + " lines"
+
     print(json.dumps(out, indent=1, ensure_ascii=False))
     print("\n| Step | Fields | Filled by HonestApply | Proposed, for the user to check | Answered by the user in the panel | Left to the user in the form | Blocked |")
     print("|---|---|---|---|---|---|---|")

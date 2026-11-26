@@ -42,9 +42,11 @@
     <p id="decision"></p>
   </section>
 
-  <!-- Shown only after the user answered Yes to "Apply?". -->
+  <!-- Shown after the user answered Yes to "Apply?", or when the tab is already on an application form. -->
   <section id="fill" hidden>
     <h2>2. Fill this step</h2>
+    <p id="noPosting" hidden>No posting was checked, so the descriptions of your jobs will not be adapted to this job.
+       To adapt them, open the posting and click "Check my fit" first.</p>
     <p>Open one step of the application, then click the button. Do it again on each step.</p>
     <button id="propose" class="primary">Propose values</button>
 
