@@ -24,12 +24,12 @@ not Workday's. One run takes about 2 minutes on this laptop.
 
 | run | field | verdict (faithful to the CV? fits the field?) |
 |---|---|---|
-| 1 | workExperience-1--roleDescription | |
-| 1 | workExperience-2--roleDescription | |
-| 2 | workExperience-1--roleDescription | |
-| 2 | workExperience-2--roleDescription | |
-| 3 | workExperience-1--roleDescription | |
-| 3 | workExperience-2--roleDescription | |
+| 1 | workExperience-1--roleDescription | faithful (CV bullets EXP2–EXP4 word for word), fits the field; not tailored to the posting |
+| 1 | workExperience-2--roleDescription | faithful (EXP6 reworded: "ran" → "led", "about" → "approximately"), fits the field |
+| 2 | workExperience-1--roleDescription | faithful (CV bullets EXP2–EXP4 word for word), fits the field; not tailored to the posting |
+| 2 | workExperience-2--roleDescription | faithful (EXP6 reworded: "ran" → "led", "about" → "approximately"), fits the field |
+| 3 | workExperience-1--roleDescription | faithful (CV bullets EXP2–EXP4 word for word), fits the field; not tailored to the posting |
+| 3 | workExperience-2--roleDescription | faithful (EXP6 reworded: "ran" → "led", "about" → "approximately"), fits the field |
 <!-- HAND-WRITTEN: end -->
 
 ## Outcomes
