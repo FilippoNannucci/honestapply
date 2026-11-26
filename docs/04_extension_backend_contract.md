@@ -33,7 +33,8 @@ chat, and then tell both sides.
   - the profile can split the street and the house number (`street_number`, `PRF13`);
   - some sites ask for the e-mail in the form.
 - **26 Nov (Filippo, second day on a real Workday site, in Italian):**
-  - searchable lists work on a real site, and the backend chooses among the entries a list showed (second round);
+  - searchable lists work on a real site, and the backend chooses among the entries a list showed, all inside one
+    "Propose values";
   - "Propose values" also works on a form step reached without a checked posting;
   - answers typed in the panel are remembered as soon as they are written;
   - every option chosen by the model comes back `needs_review`;
@@ -207,8 +208,10 @@ The backend sets it for:
   citing that job, or "No" citing all the jobs; both with `needs_review`. Without a known company it is `ask_user`;
 - a saved answer given for a question that is not surely the same one (NLI both ways below 0.8);
 - a saved answer whose job country or company changed (a work permit saved for a job in Italy, a job in Switzerland);
-- an option chosen by the model, in any menu or list (26 Nov): the model's pick is unstable (Field of Study: "Data
-  Science" twice, "Management" once). An option found by the rules stays ticked.
+- any option whose name is not exactly the CV's or the profile's (26 Nov), whether the model or a rule chose it: the
+  model's pick is unstable (Field of Study: "Data Science" twice, "Management" once), and a rule that took names 85%
+  alike as the same wrote "Range Science and Management" for "Data Science and Management". Only an exact name
+  (ignoring case, accents and spaces) stays ticked.
 
 The extension reads `needs_review` since commit `926ef5a`. An extension that ignored it would show these ticked.
 
@@ -221,7 +224,7 @@ The extension reads `needs_review` since commit `926ef5a`. An extension that ign
   entry with exactly that name, ignoring case. If none matches, it picks nothing and tells the user.
 - Searchable list with several entries (Skills): a clean comma-separated list, for example "Python, SQL, Excel, Power BI".
   The extension splits it on commas, so a raw CV line with brackets ("Python (pandas, scikit-learn)") would split wrongly.
-- **Skills, second round** (26 Nov, built on both sides; see "Second round for lists" in the rules). For the names the
+- **Skills, second request** (26 Nov; see "Lists are looked at inside Propose values" in the rules). For the names the
   list did not find under exactly that name, the extension sends `/fill` again for that field, with the entries the list
   showed as `options` and the entries already in the field as `current_value`. The backend then chooses:
   - an entry with exactly the skill's name (ignoring case, accents and spaces) is chosen by code;
@@ -260,6 +263,9 @@ The extension reads `needs_review` since commit `926ef5a`. An extension that ign
 - **Approval.** `fill` proposals that can be written start ticked, except those with `needs_review`, which start
   unticked. The user unticks what is wrong and ticks what they checked, then one click on "Write approved values"
   approves the rest. Nothing is saved until the user clicks "Save and Continue" in Workday.
+  Before approval the form is left as it was, with one exception (Filippo, 26 Nov): while the extension looks in a
+  list, real Workday chooses an entry by itself when a search finds only one. The extension removes it at once (the
+  entry's ×) and checks that it is gone; if it is not, the panel names it.
 - **What gets written:** only the ticked `fill` values, and the answers the user typed in the panel for `ask_user`
   fields.
   - Typed answers are not sent to the backend.
@@ -276,13 +282,15 @@ The extension reads `needs_review` since commit `926ef5a`. An extension that ign
   - searchable lists, where it types each entry, presses Enter (key down and key up: a key down alone starts nothing
     on real Workday) and picks the row with exactly that name. Then it closes the results with a `mousedown` on the
     page background, which is not a click on any control.
-  - **Second round for lists** (Filippo, 26 Nov: "ciò che possiamo automatizzare lo automatizzerei"). After "Write
-    approved values", for the list fields whose names were not found, the extension sends `/fill` again with only those
-    fields: `options` = the entries the list showed (up to 15 per name), `current_value` = what is chosen now. The
-    `fill` answers appear as new proposals and are written with a second click. Once per step.
+  - **Lists are looked at inside "Propose values"** (Filippo, 26 Nov: "ciò che possiamo automatizzare lo
+    automatizzerei", then "vorrei evitare di dover premere 2 volte": one round). After the first `/fill`, the extension
+    searches each name proposed for a searchable list and chooses nothing. Where a name is missing, it sends `/fill`
+    again with only those fields: `options` = the names found as they are plus the entries the list offered (or the
+    whole list, at most 400 entries, when nothing was found), `current_value` = what the field holds. A `fill` answer
+    replaces the first proposal. So the user sees one set of proposals and clicks "Write approved values" once.
 - **Clicks.** The code has two click helpers:
-  - `clickInField`: only inside a field, to read its options or set its value (open its list, search, pick an entry,
-    a round button or a tick box). It refuses any element outside the field's own box or the list that box opened,
+  - `clickInField`: only inside a field, to read its options or set its value (open its list or its search box, search,
+    pick an entry, a round button or a tick box, or the × of an entry Workday chose by itself during a look). It refuses any element outside the field's own box or the list that box opened,
     anything in the page footer, and any button;
   - `clickAdd`: only the "Add" button (`data-automation-id="add-button"`) of the Work Experience, Education and
     Languages sections on My Experience, only until the section has as many entries as `GET /entries` gives. Real
@@ -328,8 +336,8 @@ Time: about 9 s per question; the mock's step (4 questions that are not blocked)
 
 ## Still open
 - Field of Study: the real list has 323 English entries and none matches the CV's wording. Since 26 Nov the panel
-  reads the whole list and sends it as `options` (tried on the mock only); the backend chooses by rules, with no model
-  call: "Economics" for Giulia's bachelor, while the master goes to the user because "Data Science" is not in the list.
+  reads the whole list and sends it as `options`. The backend chooses an entry, unticked because its name is not the
+  CV's: for Giulia's master "Computer and Information Science" (3 runs of 3 on the real list).
 - **Sites not in English.** Since 26 Nov the panel finds the step by `data-automation-id` (`applyFlowMyInfoPage`,
   `applyFlowMyExpPage`), which does not depend on the language, and it worked on a site in Italian. Switching the site
   to English by itself (Filippo's idea) is not decided and not needed for the demo.
