@@ -94,7 +94,8 @@ def folder(tmp_path):
     cases = tmp_path / "cases.yaml"
     cases.write_text(yaml.safe_dump({"cases": [
         {"id": "E1", "expected": {"requirements": [{"text": t} for t, *_ in DRAFT]}},
-        {"id": "T1", "expected": {"requirements": "TODO"}}]}), encoding="utf-8")
+        {"id": "T1", "expected": {"requirements": "TODO"}},
+        {"id": "T4", "expected": {"requirements": "TODO"}}]}), encoding="utf-8")
     return tmp_path
 
 
@@ -157,6 +158,22 @@ def test_alignment_file_wins_over_embeddings(folder):
     # pairs SQL/SQL and Excel/English (same kind and status); Python XX, Python YY, English XX alone → 3 of 5
     assert "| T1 | XX, YY | 3 of 5 |" in text
     assert (folder / "alignment.yaml").read_text(encoding="utf-8") == edited   # never rewritten
+
+
+def test_sheet_that_is_not_a_case_is_skipped_with_a_note(folder, capsys):
+    # like Chiara's "Confronto CB-LE": no Requirement header, would be an error if it were read
+    from openpyxl import load_workbook
+    for labeller in ("XX", "YY"):
+        path = folder / f"{labeller}_labels.xlsx"
+        wb = load_workbook(path)
+        wb.create_sheet("Confronto XX-YY")["A1"] = "Caso"
+        wb.save(path)
+    text, _ = run(folder, only_case="T1")
+    assert "| T1 | XX, YY | 2 of 4 |" in text
+    assert "Confronto" not in text
+    err = capsys.readouterr().err.splitlines()
+    assert err == ["skipped sheet 'Confronto XX-YY' in XX_labels.xlsx: not a case id in cases.yaml",
+                   "skipped sheet 'Confronto XX-YY' in YY_labels.xlsx: not a case id in cases.yaml"]
 
 
 def test_missing_header_is_a_clear_error(tmp_path):
