@@ -167,3 +167,59 @@ def test_a_model_that_misbehaves_changes_nothing(context):
     ]
     states = [(p.state, p.value) for p in map_form_fields("my_experience", fields, context)]
     assert states == [("ask_user", ""), ("ask_user", ""), ("ask_user", ""), ("blocked", "")]
+
+
+# ---------------------------------------------------------------- the trace says why a Role Description failed
+
+def test_the_trace_records_why_the_models_drafts_were_refused(cv_lines, monkeypatch):
+    """On 26 Nov one run gave no tailored description and the trace did not say why. Now the reasons are kept."""
+    from types import SimpleNamespace
+    from pydantic_ai import ModelRetry
+    from pydantic_ai.exceptions import UnexpectedModelBehavior
+    from honestapply import tailor
+    from honestapply.cv_entries import parse_cv_entries
+    from honestapply.schemas import Requirement
+    from honestapply.trace import Trace
+
+    # 1. the validator keeps the reason it sends back to the model
+    deps = tailor.TailorDeps(allowed_ids={"EXP2", "EXP3"})
+    invented = tailor.Description(sentences=[tailor.Sentence(text="Led a team.", evidence_ids=["EXP9"])])
+    with pytest.raises(ModelRetry):
+        tailor._ids_must_be_of_this_job(SimpleNamespace(deps=deps), invented)
+    assert len(deps.refused) == 1 and "EXP9" in deps.refused[0]
+
+    # 2. when the model never gives a valid draft, the trace says why, and the CV lines are used as they are
+    def never_valid(prompt, deps, **_):
+        deps.refused += ["Write 1 to 4 sentences (you wrote 0)."] * 3
+        raise UnexpectedModelBehavior("Exceeded maximum output retries (2)")
+    monkeypatch.setattr(tailor._tailor, "run_sync", never_valid)
+    job, trace = parse_cv_entries(cv_lines).experience[0], Trace("test")
+    result = tailor.tailor_role_description(job, [Requirement(text="SQL", kind="must_have")], "A posting", trace)
+    assert not result.tailored and result.evidence_ids == ["EXP2", "EXP3", "EXP4"]
+    assert trace.records[-1]["refused"] == ["Write 1 to 4 sentences (you wrote 0)."] * 3
+    assert "you wrote 0" in trace.records[-1]["summary"]
+
+
+def test_a_description_copied_from_the_cv_is_not_called_tailored(cv_lines, monkeypatch):
+    """For posting E1 the model gives the CV lines back word for word (26 Nov). The note must not call that tailoring."""
+    from types import SimpleNamespace
+    from honestapply import tailor
+    from honestapply.cv_entries import parse_cv_entries
+    from honestapply.faithfulness import Verdict
+    from honestapply.schemas import Requirement
+    from honestapply.trace import Trace
+
+    job = parse_cv_entries(cv_lines).experience[0]
+    monkeypatch.setattr(tailor, "faithfulness_check", lambda sentence, lines: Verdict(True, 0.99, 0.0, ""))
+
+    def answer(*texts):
+        sentences = [tailor.Sentence(text=text, evidence_ids=[bullet.id]) for text, bullet in zip(texts, job.bullets)]
+        result = SimpleNamespace(output=tailor.Description(sentences=sentences), new_messages=lambda: [],
+                                 usage=SimpleNamespace(requests=1, input_tokens=1, output_tokens=1))
+        monkeypatch.setattr(tailor._tailor, "run_sync", lambda prompt, **_: result)
+        return tailor.tailor_role_description(job, [Requirement(text="SQL", kind="must_have")], "A posting", Trace("test"))
+
+    copied = answer(*[bullet.text for bullet in job.bullets])
+    assert copied.tailored and "nothing was reworded" in copied.note and "Tailored" not in copied.note
+    reworded = answer("Created Power BI dashboards to track weekly sales across 40 stores.")
+    assert reworded.note.startswith("Tailored to the posting")

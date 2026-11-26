@@ -10,6 +10,9 @@ open in Chrome cannot read the CV through it.
 """
 import hashlib
 import os
+import threading
+import time
+from contextlib import contextmanager
 from functools import lru_cache
 from typing import Callable
 
@@ -77,6 +80,22 @@ def evidence_texts(cited: list[list[str]]) -> dict[str, str]:
     return {i: texts[i] for ids in cited for i in ids if i in texts}
 
 
+_model_lock = threading.Lock()
+
+
+@contextmanager
+def one_at_a_time(trace: Trace):
+    """One request works with the model at a time; another one waits for it to finish.
+    Two requests working at the same moment broke one of them (a RuntimeError inside the model client, measured on
+    26 Nov: a second "Check my fit" pressed while the first was running). The local model answers one at a time anyway."""
+    asked = time.time()
+    with _model_lock:
+        waited = time.time() - asked
+        if waited >= 1:
+            trace.log("wait", f"waited {waited:.0f} s for another request to finish", seconds=round(waited, 1))
+        yield
+
+
 _postings: dict[str, JobPosting] = {}  # requirements already extracted by /match, so /fill does not ask the model again
 # Role Descriptions already written, by (posting, job). "Propose values" pressed again on the same step then answers
 # at once and with the same text: without this every press took the model about 30 s per job and could word it differently.
@@ -135,7 +154,8 @@ def match(request: MatchRequest) -> MatchResponse:
     trace.log("request", f"POST /match · {len(request.posting_text)} characters · {request.posting_url or 'no url'}",
               posting_url=request.posting_url, posting_text=request.posting_text)
     try:
-        posting, matches, score = run_posting(request.posting_text, user_data()[0], trace)
+        with one_at_a_time(trace):
+            posting, matches, score = run_posting(request.posting_text, user_data()[0], trace)
     except Exception as error:
         raise _fail(trace, error)
     _postings[_key(request.posting_text)] = posting
@@ -175,7 +195,8 @@ def fill(request: FillRequest) -> FillResponse:
         if request.step == "application_questions":
             context.answer_question = application_agent(request.posting_text, trace)
             context.extra_ids = frozenset(answer.id for answer in saved_answers())
-        proposals = map_form_fields(request.step, request.fields, context)
+        with one_at_a_time(trace):
+            proposals = map_form_fields(request.step, request.fields, context)
     except Exception as error:
         raise _fail(trace, error)
     counts = {state: sum(p.state == state for p in proposals) for state in ("fill", "ask_user", "gap", "blocked")}

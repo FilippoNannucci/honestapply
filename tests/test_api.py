@@ -111,6 +111,22 @@ def test_a_role_description_is_written_once_per_posting_and_job(monkeypatch):
     assert ask("Posting B") == "Description number 2."   # another posting: written again
 
 
+def test_two_requests_never_work_with_the_model_at_the_same_time(monkeypatch):
+    """Two "Check my fit" at once: on 26 Nov the second one failed inside the model client. Now it waits."""
+    import threading, time
+    working, most_at_once, answers = [], [], []
+
+    def slow_run_posting(posting_text, cv_lines, trace):
+        working.append(1); most_at_once.append(len(working)); time.sleep(0.2); working.pop()
+        return JobPosting(title="T", company=None, requirements=[]), [], Score(1.0, 1.0, [])
+
+    monkeypatch.setattr(server, "run_posting", slow_run_posting)
+    ask = lambda: answers.append(TestClient(server.app).post("/match", json={"posting_text": "x"}).status_code)
+    threads = [threading.Thread(target=ask) for _ in range(3)]
+    [t.start() for t in threads]; [t.join() for t in threads]
+    assert answers == [200, 200, 200] and max(most_at_once) == 1
+
+
 def test_health(client):
     assert client.get("/health").json()["status"] == "ok"
 
