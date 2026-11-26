@@ -16,6 +16,15 @@ function readApplyLink() {
   return applyLink ? applyLink.href : "";
 }
 
+// After "Apply", Workday asks how to apply: with the resume, manually, or with the last application. Each choice is a link.
+// Returns the address of the "Apply Manually" link, "form" if the application form is already open, or "" if neither is there yet.
+// The link has the same name in every language.
+function readManualLink() {
+  if (document.querySelector('[data-automation-id="applyFlowPage"]')) return "form";
+  const manualLink = document.querySelector('a[data-automation-id="applyManually"]');
+  return manualLink ? manualLink.href : "";
+}
+
 // Returns the step that is open and its fields, in the shape POST /fill expects.
 // On Workday every field sits in a box marked data-automation-id="formField-…", and the box's data-fkit-id is the field's name.
 function readFields() {
@@ -286,7 +295,9 @@ async function pickInFields(picks) {
   //   - an option of the list that this button opened;
   //   - a row of the results of the field's own search list;
   //   - one of the field's own round buttons (a Yes / No question);
-  //   - the field's own tick box.
+  //   - the field's own tick box;
+  //   - the search box of the field's own list, to open the list and read it;
+  //   - the x of an entry that Workday chose by itself while HonestApply was only looking in the list, to take it out again.
   // Never the bar with Back / Save and Continue / Submit, never a button that sends a form.
   function clickInField(element, box, openedList) {
     const button = box.querySelector('button[aria-haspopup]');
@@ -295,8 +306,10 @@ async function pickInFields(picks) {
     const isOwnResultRow = element.matches('[data-automation-id="promptLeafNode"]')
       && (box.contains(element) || element.closest('[role="listbox"]') !== null);
     const isOwnRadio = (element.type === "radio" || element.type === "checkbox") && box.contains(element);   // round button or tick box
+    const isOwnSearchBox = element === box.querySelector('[data-automation-id="multiSelectContainer"] input');  // opens the field's own list
+    const isOwnRemove = element.matches('[data-automation-id="DELETE_charm"]') && box.contains(element);         // the x of a chosen entry
     const forbidden = element.closest('[data-automation-id="pageFooter"]') !== null || element.type === "submit";
-    if (forbidden || !element.checkVisibility() || !(isOwnButton || isOwnOption || isOwnResultRow || isOwnRadio)) return false;
+    if (forbidden || !element.checkVisibility() || !(isOwnButton || isOwnOption || isOwnResultRow || isOwnRadio || isOwnSearchBox || isOwnRemove)) return false;
     element.click();
     return true;
   }
@@ -304,6 +317,14 @@ async function pickInFields(picks) {
   // The rows of the results list that is open now. Rows of a closed list do not count.
   const resultRows = () => Array.from(document.querySelectorAll('[data-automation-id="promptLeafNode"]')).filter((row) => row.checkVisibility());
   const resultsText = () => resultRows().map(nameOf).join("|");
+
+  // After a search real Workday writes a title above the rows: "Search Results (40)", or "No matches found" followed by the
+  // WHOLE list. The words change with the language, the number does not: a title with no number means nothing was found,
+  // and the rows under it are not results.
+  const foundNothing = () => {
+    const title = document.querySelector('[data-automation-id="multiSelectHeader"]');   // the title together with its count
+    return title !== null && title.checkVisibility() && !/\d/.test(title.innerText);
+  };
 
   // Close the results of a search and leave the field tidy: empty the search box, press Escape (enough for the mock), then
   // press the mouse down on the page's empty background, which is how real Workday closes a list. That is not a click and it
@@ -317,12 +338,34 @@ async function pickInFields(picks) {
     for (let tries = 0; tries < 5 && resultRows().length > 0; tries++) await sleep(200);
   }
 
+  // Read every entry of a list you search, when the list is short enough. A click on its search box opens the whole list;
+  // only some rows are in the page at a time, so scroll down the list and collect the names. Nothing is chosen.
+  // A list with more than 400 entries (skills, cities) is not read: [] comes back.
+  async function readWholeList(search, box) {
+    clickInField(search, box, null);
+    for (let tries = 0; tries < 15 && resultRows().length === 0; tries++) await sleep(200);
+    const list = Array.from(document.querySelectorAll('[data-automation-id="activeListContainer"]')).find((open) => open.checkVisibility());
+    const names = resultRows().map(nameOf);
+    for (let steps = 0; list && steps < 80 && names.length <= 400; steps++) {
+      if (list.scrollTop + list.clientHeight >= list.scrollHeight - 2) break;        // the end of the list
+      list.scrollTop = list.scrollTop + list.clientHeight - 40;                      // one screen further down
+      await sleep(120);
+      for (const name of resultRows().map(nameOf)) {
+        if (!names.includes(name)) names.push(name);
+      }
+    }
+    await closeResults(search);
+    return names.length > 400 ? [] : names;
+  }
+
   const boxes = Array.from(document.querySelectorAll('[data-automation-id^="formField-"][data-fkit-id]'));
   const report = [];
+  const wholeLists = {};                                       // lists already read whole, by kind of field: two degrees share one list
   for (const pick of picks) {
     const box = boxes.find((candidate) => candidate.getAttribute("data-fkit-id") === pick.boxName);
     const picked = [];
     const notFound = [];
+    const left = [];                                           // entries Workday chose by itself during a look, that could not be taken out
     let seenOptions = [];                                      // the names of a dropdown's options, once it has been opened
     const button = box ? box.querySelector('button[aria-haspopup]') : null;
     const search = box ? box.querySelector('[data-automation-id="multiSelectContainer"] input') : null;
@@ -377,6 +420,9 @@ async function pickInFields(picks) {
       }
 
     } else {                                                   // ---- a list you search ----
+      if (pick.items.length === 0) seenOptions = await readWholeList(search, box);   // nothing to choose: only read the list
+      const chipNames = () => Array.from(box.querySelectorAll('[data-automation-id="selectedItem"]')).map(nameOf);
+      let nothingFor = 0;                                      // while looking: the names for which the list had no result at all
       for (const item of pick.items) {
         const chosen = Array.from(box.querySelectorAll('[data-automation-id="selectedItem"]'));
         if (chosen.some((chip) => sameName(chip, item))) {     // already there: clicking it again would remove it
@@ -384,6 +430,7 @@ async function pickInFields(picks) {
           continue;
         }
         const before = resultsText();                          // what the list shows before this search
+        const chipsBefore = chipNames();                       // and what is chosen before it
         search.focus();
         search.value = item;
         search.dispatchEvent(new Event("input", { bubbles: true }));
@@ -398,28 +445,56 @@ async function pickInFields(picks) {
           await sleep(200);
           // When only one entry fits, Workday can choose it by itself, with no list of results: then it is among the chosen ones.
           chip = findByName(Array.from(box.querySelectorAll('[data-automation-id="selectedItem"]')), item, pick.partial);
-          if (chip) break;
+          if (chip || chipNames().length > chipsBefore.length) break;   // (it can also choose an entry with another name)
           row = findByName(resultRows(), item, pick.partial);
           if (row) break;                                      // an entry with this name
           const now = resultsText();
           if (now !== "" && now !== before) break;             // new results came, and none fits
         }
+        if (pick.look) {
+          // ONLY LOOKING, before the user approved anything: find out what the list calls this, and leave the form as it was.
+          const added = Array.from(box.querySelectorAll('[data-automation-id="selectedItem"]')).filter((entry) => !chipsBefore.includes(nameOf(entry)));
+          for (const entry of added) {                         // Workday chose it by itself: take it out again, and check it is gone
+            const name = nameOf(entry);
+            const remove = entry.querySelector('[data-automation-id="DELETE_charm"]');
+            if (remove) clickInField(remove, box, null);
+            for (let tries = 0; tries < 10 && chipNames().includes(name); tries++) await sleep(100);
+            if (chipNames().includes(name)) left.push(name);   // still there: the panel tells the user
+            if (name.toLowerCase() === item.toLowerCase()) picked.push(name);          // the list has an entry with this very name
+            else if (!seenOptions.includes(name)) seenOptions.push(name);              // or one with another name
+          }
+          if (added.length === 0 && row) {
+            picked.push(nameOf(row));                          // the list has an entry with this very name: nothing more to ask
+          } else if (added.length === 0) {
+            const shown = foundNothing() ? [] : resultRows().map(nameOf);
+            if (shown.length === 0) nothingFor = nothingFor + 1;
+            for (const entry of shown.slice(0, 15)) {          // what the list offers instead: the backend will choose among these
+              if (!seenOptions.includes(entry)) seenOptions.push(entry);
+            }
+          }
+          await closeResults(search);
+          continue;
+        }
+
         const name = chip ? nameOf(chip) : row ? nameOf(row) : "";
         if (chip || (row && clickInField(row, box, null))) {
           picked.push(name);
         } else {                                               // say what the list showed, so the user knows why
-          const shown = resultRows().map(nameOf);
+          const shown = foundNothing() ? [] : resultRows().map(nameOf);
           const names = shown.slice(0, 5).join(", ") + (shown.length > 5 ? ", …" : "");
-          // Keep what the list showed (up to 15 entries for each name): the backend can choose among these, see proposeFromLists.
-          for (const entry of shown.slice(0, 15)) {
-            if (!seenOptions.includes(entry)) seenOptions.push(entry);
-          }
           notFound.push(item + (shown.length === 0 ? " (the list showed nothing)" : " (the list showed: " + names + ")"));
         }
         await closeResults(search);                            // before the next search, so that it starts from an empty list
       }
+      // Looking, and the list had nothing for any of the names (a field of study in the CV's words): read the whole list,
+      // if it is short. Two fields of the same kind (the two degrees) share one list, so it is read once.
+      if (pick.look && nothingFor > 0 && nothingFor === pick.items.length) {
+        const kind = box.getAttribute("data-automation-id");
+        if (!wholeLists[kind]) wholeLists[kind] = await readWholeList(search, box);
+        seenOptions = wholeLists[kind];
+      }
     }
-    report.push({ boxName: pick.boxName, picked: picked, notFound: notFound, options: seenOptions });
+    report.push({ boxName: pick.boxName, picked: picked, notFound: notFound, options: seenOptions, left: left });
   }
   return report;
 }

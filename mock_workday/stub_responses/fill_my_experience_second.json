@@ -1,8 +1,13 @@
 {
   "proposals": [
-    {"field_id": "skills--skills", "value": "Microsoft Excel, Microsoft Power BI", "evidence_ids": ["SKL1"], "state": "fill", "needs_review": true, "note": "Chosen among the entries Workday's list showed for \"Excel\" and \"Power BI\". Check them."}
+    {"field_id": "skills--skills", "value": "Python, SQL, PySpark, Microsoft Excel, Microsoft Power BI", "evidence_ids": ["SKL1", "SKL2"], "state": "fill", "needs_review": true, "note": "Chosen among the entries of the list, please check: Excel → \"Microsoft Excel\"; Power BI → \"Microsoft Power BI\"."},
+    {"field_id": "education-1--fieldOfStudy", "value": "Data Science", "evidence_ids": ["EDU1"], "state": "fill", "needs_review": true, "note": "Chosen by the model among the options: please check."},
+    {"field_id": "education-2--fieldOfStudy", "value": "Economics", "evidence_ids": ["EDU2"], "state": "fill", "needs_review": true, "note": "Chosen by the model among the options: please check."}
   ],
   "evidence": {
-    "SKL1": "Python (pandas, scikit-learn, matplotlib), SQL (PostgreSQL), Excel, Power BI"
+    "SKL1": "Python (pandas, scikit-learn, matplotlib), SQL (PostgreSQL), Excel, Power BI",
+    "EDU1": "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30.",
+    "EDU2": "BSc Economics and Management, Università di Bologna. 2021–2024. Final grade 105/110.",
+    "SKL2": "Basic: PySpark, Git"
   }
 }

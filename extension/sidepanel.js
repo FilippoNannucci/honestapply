@@ -16,7 +16,6 @@ let fileTick = null;                       // the tick box of the "Resume/CV fil
 let savedCv = null;                        // the CV file the user saved in the panel: { name, type, base64 }
 let savedAnswers = {};                     // the user's own answers, kept by question: { "the question": { answer, date } }
 let askedIds = [];                         // the fields of this step that were left to the user ("you decide")
-let secondRound = false;                   // true once the backend was asked to choose among a list's own entries, for this step
 
 const checkFitButton = document.getElementById("checkFit");
 const statusLine = document.getElementById("status");
@@ -213,7 +212,7 @@ async function openOnForm() {
 }
 
 // The gate: the user answers "Apply?". Yes also opens the application form: the tab goes to the address of the posting's
-// Apply button. Nothing is clicked.
+// Apply button, and then to the address of "Apply Manually". Nothing is clicked.
 async function decide(apply) {
   showDecision(apply);
   saveState(apply);
@@ -222,6 +221,22 @@ async function decide(apply) {
     const page = await runInPage(readApplyLink);
     if (page.result === "") throw new Error("no Apply button on this page");
     await chrome.tabs.update(page.tabId, { url: page.result });
+    // Workday now asks how to apply. HonestApply takes "Apply Manually": it is a link, so the tab goes to its address and
+    // nothing is clicked. The page needs a moment to load: look every half second, for 10 seconds at most.
+    for (let tries = 0; tries < 20; tries++) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      let found = "";
+      try {
+        found = (await runInPage(readManualLink)).result;
+      } catch (error) {
+        continue;                                            // the page is still loading
+      }
+      if (found === "form") break;                           // this site opens the form at once
+      if (found !== "") {
+        await chrome.tabs.update(page.tabId, { url: found });
+        break;
+      }
+    }
   } catch (error) {
     document.getElementById("decision").textContent = "You chose to apply. Open the application form yourself.";
   }
@@ -329,7 +344,7 @@ function showProposals(form, proposals, evidence) {
         item.className = "fill review";
         addText(title, "span", "tag review", "check this");
       }
-      if (pick) choices.push({ checkbox: checkbox, pick: pick, value: proposal.value, label: field.label, fieldId: field.field_id });
+      if (pick) choices.push({ checkbox: checkbox, pick: pick, value: proposal.value, label: field.label });
       else approvals.push({ checkbox: checkbox, boxName: boxName, value: proposal.value });
       const shown = field.type !== "checkbox" ? proposal.value : proposal.value === "true" ? "Ticked" : "Not ticked";
       addText(item, "span", "value", shown);
@@ -455,7 +470,6 @@ async function proposeValues() {
   proposalsList.textContent = "";
   document.getElementById("stepName").textContent = "";
   document.getElementById("entriesNote").textContent = "";
-  secondRound = false;
   writeButton.hidden = true;
   writeResult.textContent = "";
   leftTitle.hidden = true;
@@ -498,6 +512,11 @@ async function proposeValues() {
     }
 
     const answer = await callBackend("/fill", { step: form.step, posting_text: postingText, fields: form.fields }, proposeButton);
+    try {
+      document.getElementById("entriesNote").textContent += await lookInLists(form, answer.proposals, answer.evidence);
+    } catch (error) {
+      // The look in the lists did not work: the first proposals are shown as they are.
+    }
     showProposals(form, answer.proposals, answer.evidence);
     showStatus("");
   } catch (error) {
@@ -513,42 +532,37 @@ function asPick(pick, value, label, partial) {
   return { boxName: pick.boxName, items: items, partial: partial, label: label };
 }
 
-// Workday's lists have their own names ("Microsoft Excel", not "Excel"). When an approved name was not in a list, send the
-// backend the entries that list showed and let it choose among them (POST /fill again, with those entries as `options`).
-// Its answer is shown as new proposals: the user approves them with one more click on "Write approved values".
-// Done once for a step, never in a loop.
-async function proposeFromLists(again) {
-  const form = (await runInPage(readFields)).result;         // the fields as they are now, after writing
-  const fields = [];
-  for (const list of again) {
-    const field = form.fields.find((candidate) => candidate.field_id === list.fieldId);
-    if (!field) continue;
-    field.options = list.options;
+// Workday's lists have their own names ("Microsoft Excel", not "Excel"), and a value is chosen only when the list has an entry
+// with exactly its name. So, before showing the proposals, look in each list for the proposed names (pickInFields with
+// `look: true`: it searches, chooses nothing, and takes out again anything Workday chooses by itself). Where a name is not in
+// the list, send the backend the entries the list offers instead (POST /fill again, with those entries as `options`) and take
+// its answer in place of the first proposal. Returns a sentence for the panel when an entry could not be taken out again.
+async function lookInLists(form, proposals, evidence) {
+  const lists = proposals.filter((proposal) =>
+    proposal.state === "fill" && proposal.value !== "" && form.picks[proposal.field_id] && form.picks[proposal.field_id].many);
+  if (lists.length === 0) return "";
+
+  showStatus("Looking in Workday's lists for the proposed names…");
+  const looks = lists.map((proposal) => ({ ...asPick(form.picks[proposal.field_id], proposal.value, "", false), look: true }));
+  const seen = (await runInPage(pickInFields, [looks])).result;
+
+  const fields = [];                                           // the lists where a proposed name is missing
+  seen.forEach((list, i) => {
+    if (list.options.length === 0) return;                     // every name is there as it is, or the list offers nothing else
+    const field = form.fields.find((candidate) => candidate.field_id === lists[i].field_id);
+    field.options = list.picked.concat(list.options);          // the names found as they are, then what the list offers instead
     fields.push(field);
+  });
+  if (fields.length > 0) {
+    const second = await callBackend("/fill", { step: form.step, posting_text: postingText, fields: fields }, proposeButton);
+    for (const better of second.proposals) {
+      const place = proposals.findIndex((proposal) => proposal.field_id === better.field_id);
+      if (place >= 0 && better.state === "fill" && better.value !== "") proposals[place] = better;   // else the first proposal stays
+    }
+    Object.assign(evidence, second.evidence);
   }
-  if (fields.length === 0) return;
-
-  let answer;
-  writeButton.disabled = true;
-  try {
-    answer = await callBackend("/fill", { step: form.step, posting_text: postingText, fields: fields }, writeButton);
-  } catch (error) {
-    return;                                                  // no second answer: the result of the first write stays as it is
-  } finally {
-    writeButton.disabled = false;
-  }
-  const proposals = answer.proposals.filter((proposal) =>
-    proposal.state === "fill" && proposal.value !== "" && fields.some((field) => field.field_id === proposal.field_id));
-  if (proposals.length === 0) return;
-
-  const stepBlocked = blockedIds;                            // showProposals starts these lists again from the few new proposals:
-  const stepAsked = askedIds;                                // keep the ones of the whole step
-  showProposals({ step: form.step, fields: fields, targets: {}, picks: form.picks, fileUpload: "none" }, proposals, answer.evidence);
-  blockedIds = stepBlocked;
-  askedIds = stepAsked;
-  secondRound = true;
-  document.getElementById("entriesNote").textContent = "Workday's lists use other names than your CV. HonestApply chose among the "
-    + "entries the lists showed: check them, then click Write approved values again.";
+  const left = seen.flatMap((list) => list.left);
+  return left.length === 0 ? "" : " While looking, Workday added " + left.join(", ") + " to a list and HonestApply could not take it out: remove it if you do not want it.";
 }
 
 // "Write approved values": write the proposals still ticked and the answers the user typed, attach the CV file if ticked,
@@ -559,11 +573,8 @@ async function writeApproved() {
   for (const approval of approvals) {
     if (approval.checkbox.checked) writes.push({ boxName: approval.boxName, value: approval.value });
   }
-  const pickChoices = [];                                    // for each entry of `picks`, the proposal it comes from
   for (const choice of choices) {
-    if (!choice.checkbox.checked) continue;
-    picks.push(asPick(choice.pick, choice.value, choice.label, false));
-    pickChoices.push(choice);
+    if (choice.checkbox.checked) picks.push(asPick(choice.pick, choice.value, choice.label, false));
   }
   for (const answer of answers) {
     const typed = answer.input.value.trim();
@@ -588,17 +599,12 @@ async function writeApproved() {
 
     let chosen = 0;
     const notFound = [];                                     // "Skills: Excel, Power BI"
-    const again = [];                                        // lists where a proposed name was missing, with the entries the list showed
     if (picks.length > 0) {
       showStatus("Choosing in dropdowns and lists…");
       const report = (await runInPage(pickInFields, [picks])).result;
       report.forEach((field, i) => {
         chosen = chosen + field.picked.length;
         if (field.notFound.length > 0) notFound.push(picks[i].label + ": " + field.notFound.join(", "));
-        const choice = pickChoices[i];                       // undefined for an answer the user typed: that one is not asked again
-        if (choice && choice.pick.many && field.notFound.length > 0 && field.options.length > 0) {
-          again.push({ fieldId: choice.fieldId, options: field.options });
-        }
       });
     }
 
@@ -610,7 +616,6 @@ async function writeApproved() {
     await showWhatIsLeft();
     // The user typed an answer in the panel: remember it now, without another click, for the next form with the same question.
     if (answers.some((answer) => answer.input.value.trim() !== "")) await saveAnswers();
-    if (again.length > 0 && !secondRound) await proposeFromLists(again);
   } catch (error) {
     showStatus("HonestApply cannot write on this page.");
   }

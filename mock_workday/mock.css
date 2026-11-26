@@ -58,3 +58,4 @@ ul[role="listbox"] li[aria-disabled="true"] { color: #999; cursor: default; }
   display: flex; justify-content: center; gap: 12px; }
 .details-line { color: #666; font-size: 14px; margin: 16px 0; }
 [data-automation-id="add-button"] { margin: 4px 0 8px; padding: 6px 14px; border: 1px solid #0875e1; border-radius: 16px; background: #fff; color: #0875e1; cursor: pointer; }
+[data-automation-id="DELETE_charm"]::after { content: " \00d7"; cursor: pointer; }

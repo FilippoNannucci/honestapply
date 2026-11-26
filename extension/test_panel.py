@@ -117,15 +117,17 @@ with sync_playwright() as p:
     for key, title in STEPS:
         fill_step(title)
         if key == "my_experience":
-            # The lists named two skills differently: the panel must have asked the backend to choose among the entries shown.
-            panel.wait_for_function("() => document.getElementById('entriesNote').textContent.includes('other names')", timeout=20000)
-            out["second proposals (entries chosen by the backend)"] = panel.inner_text("#proposals").replace("\n", " | ")
-            panel.evaluate("() => document.querySelectorAll('#proposals input[type=checkbox]').forEach((box) => { box.checked = true; })")
+            # The proposals for the lists arrive already with the list's own names, unticked ("check this"), at the first
+            # "Propose values". A user who agrees ticks them and writes once more here; in real use it is the same single click.
+            out["skills chosen by the first write (list proposals not ticked yet)"] = page.evaluate("() => [...document.querySelectorAll('[data-fkit-id=\"skills--skills\"] [data-automation-id=\"selectedItem\"]')].map((c) => c.textContent.trim()).join(', ') || '(none)'")
+            out["list proposals shown at the first Propose values"] = panel.evaluate("() => [...document.querySelectorAll('#proposals li.review')].map((li) => li.querySelector('label').innerText.replace('check this', '').trim() + ' → ' + li.querySelector('.value').innerText).join(' | ')")
+            panel.evaluate("() => document.querySelectorAll('#proposals li.review input[type=checkbox]').forEach((box) => { box.checked = true; })")
             panel.evaluate("() => { document.getElementById('writeResult').textContent = ''; }")
             panel.click("#write")
             panel.wait_for_function("() => document.getElementById('writeResult').textContent !== ''", timeout=60000)
-            out["after approving them"] = panel.inner_text("#writeResult")
-            out["skills after the second write"] = page.evaluate("() => [...document.querySelectorAll('[data-fkit-id=\"skills--skills\"] [data-automation-id=\"selectedItem\"]')].map((c) => c.innerText.trim()).join(', ')")
+            out["after ticking them and writing"] = panel.inner_text("#writeResult")
+            out["fields of study on the page"] = page.evaluate("() => [...document.querySelectorAll('[data-fkit-id$=\"--fieldOfStudy\"]')].map((b) => [...b.querySelectorAll('[data-automation-id=\"selectedItem\"]')].map((c) => c.textContent.trim()).join('+') || 'empty').join(', ')")
+            out["skills on the page"] = page.evaluate("() => [...document.querySelectorAll('[data-fkit-id=\"skills--skills\"] [data-automation-id=\"selectedItem\"]')].map((c) => c.textContent.trim()).join(', ')")
             out["'I am fluent' tick boxes on the page (Italian, English, Spanish)"] = page.evaluate(
                 "() => [...document.querySelectorAll('[data-fkit-id$=\"--native\"] input')].map((box) => box.checked).join(', ')")
             count_entries = "() => [...document.querySelectorAll('[role=\"group\"][aria-labelledby$=\"-section\"]')].map((s) => document.getElementById(s.getAttribute('aria-labelledby')).innerText + ' ' + s.querySelectorAll('[aria-labelledby$=\"-panel\"]').length).join(', ')"

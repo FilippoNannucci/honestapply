@@ -19,6 +19,7 @@ the page and run it there (`chrome.scripting.executeScript`), which is why every
 |---|---|---|
 | `readPosting` | Returns the title and text of the posting, or "" | It looks for `jobPostingHeader` and `jobPostingDescription`, Workday's own names. |
 | `readApplyLink` | Returns the address of the Apply button | The panel opens that address. The button is not clicked. |
+| `readManualLink` | Returns the address of "Apply Manually" on the page that asks how to apply | Same idea: the panel opens the link's address, no click. |
 | `readFields` | Returns the open step and its fields | A field is a box marked `formField-…`; its name is the box's `data-fkit-id`. It skips files and passwords. |
 | `writeValues` | Sets text and dates, one date box at a time | After setting a value it sends the page an `input` and a `change` event, as typing would. Tick boxes are not set here: Workday only accepts a click, so `pickInFields` clicks them. |
 | `attachFile` | Hands the saved CV to the upload box | It rebuilds the file from its saved content with `DataTransfer`, the browser's own way to pass files. |
@@ -52,7 +53,7 @@ With no value to choose it only opens a dropdown, reads its options and closes i
 | `questionKey`, `loadAnswers`, `saveAnswers`, `forgetAnswers` | The saved answers: same question text, same answer offered. |
 | `showWhatIsLeft` | After filling, lists the fields still empty. |
 | `openEntries` | Asks `GET /entries` and runs `addEntries` in the page; returns the sentence shown in the panel. |
-| `proposeFromLists` | After writing: sends the backend the entries a list showed, so it chooses among them; shows the answer as new proposals. |
+| `lookInLists` | Before the proposals are shown: looks in the lists for the proposed names (choosing nothing), sends the backend what the lists offer instead, and takes its answer in place of the first proposal. |
 | `proposeValues` | The "Propose values" button: `readFields` → read the dropdowns' options → `/fill` → `showProposals`. |
 | `asPick`, `writeApproved` | The "Write approved values" button: `writeValues`, `attachFile`, `pickInFields`, then the summary. |
 

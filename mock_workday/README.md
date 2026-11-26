@@ -6,6 +6,8 @@ The company (Example Consulting S.r.l.), the posting (eval case E1) and the cand
 | File | What it is |
 |---|---|
 | `job.html` | The job posting page, with an Apply button. |
+| `start.html` | The page that asks how to apply, as on real Workday: three links, of which "Apply Manually" leads to the form. |
+| `cv_01_giulia_rossi.pdf` | The fictional CV as a PDF, to save in the panel under "Your CV file" (Workday refuses a Markdown file). Made from `data/cvs/cv_01_giulia_rossi.md`. |
 | `apply.html` | The application: My Information, My Experience, Application Questions, Voluntary Disclosures and Review, in one page that changes, like Workday. |
 | `mock.js` | Moves between the steps and builds the Review page. It is the fake website, not HonestApply. |
 | `mock.css` | The look. |
@@ -52,6 +54,8 @@ Checked on 19–20 Nov 2026: a public Workday posting, and one real application 
   opens `<ul role="listbox">` at the end of the page, with one `<li role="option">` per option ("Select One" is disabled); the button
   then has `aria-expanded="true"` and `aria-controls` with the list's id. A click on an option sets the value and closes the list; a
   second click on the button closes it too. In the mock the options wait in the button's `data-options`, which only `mock.js` reads.
+- **A list chooses by itself:** as on real Workday, when only one entry fits what was typed, the mock's list chooses it and shows no
+  results; a chosen entry has an x (`DELETE_charm`) that takes it out. A click on the search box opens the whole list.
 - **Lists you search:** Skills and Field of Study sit in a `multiSelectContainer`: you search Workday's own list and tick an entry.
 - **Email:** not a field. It is the account's email, shown as text.
 - **File upload:** `file-upload-input-ref`.
@@ -97,6 +101,7 @@ Written by hand for Giulia Rossi and E1, in the shape of contract v1.1. `match.j
   step, recorded on 25 Nov with Giulia's fictional CV and saved answers. One answer is ticked (a saved answer), three carry
   `needs_review` (shown unticked, each with its reason), the motivation question is `ask_user`, the voluntary-disclosure one is `blocked`.
 - `fill_my_experience_second.json` is the answer to the extension's second request for that step, the one that carries the entries
-  the Skills list showed: "Microsoft Excel, Microsoft Power BI", with `needs_review`. It is the expected shape: on 26 Nov the real
+  the Skills list showed: "Microsoft Excel, Microsoft Power BI", with `needs_review`, and a field of study for each degree,
+  chosen in the whole list. It is the expected shape: on 26 Nov the real
   backend did not choose several Skills among a list's entries yet. `entries.json` is the real backend's answer to `GET /entries`.
 - No stub answer shows the `gap` state at the moment; the panel still knows how to show it.

@@ -193,7 +193,7 @@
           <div data-automation-id="multiSelectContainer" data-list="fieldOfStudy">
             <div class="chips"></div>                                   <!-- the entries already chosen -->
             <input type="text" id="education-{N}--fieldOfStudy" placeholder="Search">       <!-- type, then press Enter -->
-            <div class="results" role="listbox" hidden></div>           <!-- the entries found; click one to choose it -->
+            <div class="results" role="listbox" data-automation-id="activeListContainer" hidden></div>           <!-- the entries found; click one to choose it -->
           </div>
         </div>
         <div class="field" data-automation-id="formField-gradeAverage" data-fkit-id="education-{N}--gradeAverage">
@@ -247,7 +247,7 @@
         <div data-automation-id="multiSelectContainer" data-list="skills">
           <div class="chips"></div>                                   <!-- the entries already chosen -->
           <input type="text" id="skills--skills" placeholder="Search">       <!-- type, then press Enter -->
-          <div class="results" role="listbox" hidden></div>           <!-- the entries found; click one to choose it -->
+          <div class="results" role="listbox" data-automation-id="activeListContainer" hidden></div>           <!-- the entries found; click one to choose it -->
         </div>
       </div>
 

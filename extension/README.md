@@ -34,7 +34,7 @@ After changing a file, click the reload arrow of HonestApply in `chrome://extens
 | `background.js` | in the background | One line: a click on the icon opens the side panel. |
 | `sidepanel.html`, `sidepanel.css` | in the panel | The layout and look of the panel. |
 | `sidepanel.js` | in the panel | The buttons, the calls to the backend, and showing the answers. |
-| `page.js` | inside the web page | Six functions: `readPosting`, `readApplyLink`, `readFields`, `writeValues`, `attachFile`, `pickInFields`. |
+| `page.js` | inside the web page | Eight functions: `readPosting`, `readApplyLink`, `readManualLink`, `readFields`, `addEntries`, `writeValues`, `attachFile`, `pickInFields`. |
 
 The panel and the web page are two separate worlds. `sidepanel.js` cannot see the page. It asks Chrome to copy one function of
 `page.js` into the page, run it there and bring back what it returns (`chrome.scripting.executeScript`).
@@ -62,8 +62,10 @@ has loaded. So the user sees whose CV the proposals will come from before anythi
    ("EXP2: Built weekly sales dashboards in Power BI for 40 stores."). The text comes from the `evidence` map of the answer.
 4. The gate: **Apply? Yes / No**. `decide` records the answer. With No, HonestApply stops.
    With Yes, `readApplyLink` reads the address the posting's Apply button leads to, and `chrome.tabs.update` sends the tab there.
-   The button itself is not clicked. On real Workday that address is the "Start Your Application" page: choosing how to apply and
-   signing in stay with the user.
+   Workday then asks how to apply (with the resume, manually, with the last application): each choice is a link. `readManualLink`
+   reads the address of "Apply Manually" (`applyManually`, the same name in every language) and the tab goes there too.
+   Nothing is clicked. If the form opens at once, or no such link shows up within 10 seconds, the panel leaves the page as it is.
+   Signing in, where a site asks for it, stays with the user: HonestApply never handles a login.
 
 ## What happens when you click "Propose values"
 1. `runInPage(readFields)`: in the page, `readFields` finds the open step from the step's container (`applyFlowMyInfoPage`,
@@ -131,19 +133,29 @@ no field to fill until an entry is open. When "Propose values" is clicked on tha
 It never deletes an entry, never presses "Add" in another section (Certifications, Websites) and never more than the CV has.
 On a site in another language the sections are not recognised: nothing is pressed and the panel asks the user to press Add.
 
-## When a list names things differently: `proposeFromLists`
-Workday's lists have their own names: "Microsoft Excel", not "Excel". A proposal is chosen only when the list has an entry with
-exactly its name, so some stay out. After "Write approved values", for each list where that happened:
-1. `pickInFields` gives back the entries the list showed for the missing names (up to 15 for each);
-2. `proposeFromLists` calls `POST /fill` again with only those fields and those entries as `options`, so the backend can choose
-   among names that really exist in this list;
-3. its answer is shown as new proposals, with the note "Workday's lists use other names than your CV". A proposal with
-   `needs_review` is unticked. The user clicks "Write approved values" once more.
+## When a list names things differently: `lookInLists`
+Workday's lists have their own names: "Microsoft Excel", not "Excel". A value is chosen only when the list has an entry with
+exactly its name. So the panel finds out what the list calls things **before** it shows the proposals, in the same
+"Propose values":
+1. after the first `POST /fill`, `lookInLists` takes the proposals for lists you search (Skills, Field of Study);
+2. `pickInFields` runs with `look: true`: for each proposed name it searches the list and reads what comes back, and chooses
+   nothing. A name the list has as it is needs nothing more. For the others it keeps the entries the list offers (up to 15 each);
+3. when the list has nothing at all for a name (a field of study in the CV's words), `readWholeList` opens the list with a click
+   on its search box and reads all of it by scrolling, if it has at most 400 entries (on a real site the fields of study were
+   323, read in about 6 seconds; Skills and cities are far longer and are not read). Two degrees share one list: it is read once;
+4. a second `POST /fill` goes out with only those fields and those entries as `options`; a `fill` answer takes the place of the
+   first proposal. The backend marks what it chose with `needs_review`, so it is shown unticked with its reason.
 
-Nothing is written without that second click, and it happens once for a step, never in a loop. An answer the user typed in the
-panel is not sent again. If the second answer is not a `fill`, the first result stays as it is.
-The real backend already answers this way for a field with one value (Field of Study); for Skills, with several values, it is
-being built by the backend chat (26 Nov). The stub's answer for it is in `stub_responses/fill_my_experience_second.json`.
+The user then sees one set of proposals, ticks what is right and clicks "Write approved values" once.
+
+**What looking costs, said openly.** On real Workday, when only one entry fits the text of a search, the list chooses it by
+itself. During a look this would put an entry in the form before the user approved it, so `pickInFields` takes it out again at
+once (a click on the entry's x) and checks that it is gone; if it is not, the panel says which entry stayed. The form is the
+same before and after "Propose values", but for a moment an entry can appear in it. It also makes "Propose values" slower on
+My Experience. An entry whose name has a comma cannot be chosen this way.
+
+Tried on a real site on 26 Nov: one "Propose values", one "Write approved values", and My Experience was complete but for one
+field the CV says nothing about. No entry was left behind by the look.
 
 ## The two places where HonestApply clicks
 There are two, each with its own guard: `clickInField` (inside one field, below) and `clickAdd` (a section's "Add" button, above).
@@ -260,10 +272,13 @@ is Voluntary Disclosures the panel says so in a grey line ("HonestApply does not
 - **My Experience on the same real site** (26 Nov, fictional data, nothing saved): the extension pressed "Add" (1 + 1 + 2, on
   top of the entries the user had opened), wrote the dates and the two degrees, chose three languages with their levels, and,
   after the second click, six Skills in the list's own wording ("Microsoft Excel", "Structured Query Language (SQL)", …).
-  Left to the user there: Field of Study (the list shows nothing for the CV's wording), the place of a job the CV gives no
-  place for, and the CV file.
-- **Not tried on real Workday yet:** attaching the CV file as a PDF or DOCX; a tick box changed by the panel (the fix was checked
-  by hand on the real page); the Review step; any site in a language other than English or Italian.
+  Field of Study: that site's list has 323 entries in English and none with the CV's wording; the panel read the whole list and
+  the backend proposed "Computer and Information Science" and "Economics", both unticked, each with its reason.
+  Left to the user there: the place of a job the CV gives no place for.
+- **Also seen on that real site** (26 Nov, a second application started from zero): the CV attached as a PDF is accepted
+  ("upload successful", where a Markdown file had given "Invalid File Type"), and a tick box is ticked by the panel's click.
+- **Not tried on real Workday yet:** the Review step; a site in a language other than English or Italian; a site that asks to
+  sign in before the form.
 - **The real backend** (tried on 24 Nov with the same requests, sent from the shell): it accepts the field names and, now that the
   dropdown options are sent, proposes Country, Province, Country Phone Code and Degree with an exact option. Still to fix on its side:
   it proposes the phone number for "Phone Extension", it does not recognise "Phone Device Type", and it leaves Skills and Field of

@@ -95,7 +95,10 @@ function setUpList(container) {
       const chip = document.createElement("span");
       chip.setAttribute("data-automation-id", "selectedItem");
       chip.textContent = name;
-      chip.addEventListener("click", () => chip.remove());     // click a chosen entry to remove it
+      const remove = document.createElement("span");           // the x that takes the entry out again, as on Workday
+      remove.setAttribute("data-automation-id", "DELETE_charm");
+      remove.addEventListener("click", () => chip.remove());
+      chip.append(remove);
       chips.append(chip);
     }
   }
@@ -119,8 +122,20 @@ function setUpList(container) {
     results.hidden = false;
   }
 
+  search.addEventListener("click", showResults);               // a click in the box opens the list, with every entry that fits
   search.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") setTimeout(showResults, 300);   // real Workday answers after a moment, so the mock waits too
+    if (event.key === "Enter") setTimeout(() => {              // real Workday answers after a moment, so the mock waits too
+      const typed = search.value.trim().toLowerCase();
+      const found = names.filter((name) => name.toLowerCase().includes(typed));
+      const chosen = Array.from(chips.children).some((chip) => chip.textContent === found[0]);
+      // Like real Workday: when only one entry fits what was typed, the list chooses it by itself and shows no results.
+      if (typed !== "" && found.length === 1 && !chosen) {
+        toggle(found[0]);
+        results.hidden = true;
+      } else {
+        showResults();
+      }
+    }, 300);
     if (event.key === "Escape") results.hidden = true;
   });
 }

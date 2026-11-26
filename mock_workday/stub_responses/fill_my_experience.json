@@ -35,7 +35,7 @@
     {"field_id": "language-3--language", "value": "Spanish", "evidence_ids": ["LNG1"], "state": "fill", "note": ""},
     {"field_id": "language-3--native", "value": "false", "evidence_ids": ["LNG1"], "state": "fill", "note": "Already correct in the form."},
     {"field_id": "language-3--4c1e9aa3e8b20001", "value": "3 - Intermediate", "evidence_ids": ["LNG1"], "state": "fill", "note": ""},
-    {"field_id": "skills--skills", "value": "Python, SQL, Excel, Power BI", "evidence_ids": ["SKL1"], "state": "fill", "note": "Workday has its own list: search each skill and pick the closest entry."}
+    {"field_id": "skills--skills", "value": "Python, SQL, Excel, Power BI, PySpark", "evidence_ids": ["SKL1", "SKL2"], "state": "fill", "note": "Workday has its own list: search each skill and pick the closest entry."}
   ],
   "evidence": {
     "EXP1": "Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024.",
@@ -46,6 +46,7 @@
     "EXP6": "Ran weekly exercise sessions for about 60 students.",
     "EDU1": "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30.",
     "SKL1": "Python (pandas, scikit-learn, matplotlib), SQL (PostgreSQL), Excel, Power BI",
+    "SKL2": "Basic: PySpark, Git",
     "EDU2": "BSc Economics and Management, Università di Bologna. 2021–2024. Final grade 105/110.",
     "LNG1": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)"
   }
