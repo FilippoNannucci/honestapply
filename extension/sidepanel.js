@@ -43,7 +43,7 @@ async function checkBackend() {
     const health = await response.json();
     line.textContent = "Backend ready · model: " + health.model + " · CV: " + health.cv;
   } catch (error) {
-    line.textContent = "The backend is not running on " + BACKEND + ".";
+    line.textContent = "HonestApply cannot reach the backend on " + BACKEND + ". Start it with: uv run honestapply-server";
   }
 }
 
@@ -76,11 +76,16 @@ async function callBackend(path, body, button) {
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!response.ok) throw new Error("The backend answered with error " + response.status + ".");
+    if (!response.ok) {
+      let detail = "";
+      try { detail = (await response.json()).detail; } catch (_) {}
+      if (detail) throw new Error(detail);
+      throw new Error("The backend answered with error " + response.status + ". Check the terminal where the server is running.");
+    }
     return await response.json();
   } catch (error) {
-    if (error.name === "TimeoutError") throw new Error("No answer after " + TIMEOUT_MS / 1000 + " seconds. Is the local model running?");
-    if (error instanceof TypeError) throw new Error("The HonestApply backend is not running on " + BACKEND + ".");
+    if (error.name === "TimeoutError") throw new Error("No answer after " + TIMEOUT_MS / 1000 + " seconds. The model may be busy or not running. Check the terminal.");
+    if (error instanceof TypeError) throw new Error("HonestApply cannot reach the backend on " + BACKEND + ". Start it with: uv run honestapply-server");
     throw error;
   } finally {
     clearInterval(clock);
@@ -158,7 +163,7 @@ async function checkFit() {
     try {
       page = await runInPage(readPosting);
     } catch (error) {
-      throw new Error("HonestApply cannot read this page. Open a Workday job posting.");
+      throw new Error("HonestApply cannot read this page. Make sure you are on a Workday job posting page.");
     }
     if (page.result === "") {
       if (await openOnForm()) throw new Error("This page is an application form, not a posting. You can propose values below.");
@@ -449,7 +454,7 @@ async function openEntries() {
     if (!response.ok) throw new Error("no answer");
     counts = await response.json();
   } catch (error) {
-    return "HonestApply could not ask how many entries your CV has. Press Add yourself for each job, degree and language, then click Propose values again.";
+    return "HonestApply could not read the CV entries from the backend. Press Add yourself for each job, degree and language, then click Propose values again.";
   }
   showStatus("Opening the entries of your CV…");
   const report = (await runInPage(addEntries, [counts])).result;
@@ -497,7 +502,7 @@ async function proposeValues() {
       return;
     }
     if (form.step === "" || form.fields.length === 0) {
-      throw new Error("HonestApply does not work on this page. It helps on My Information, My Experience and Application Questions.");
+      throw new Error("HonestApply does not work on this page. It works on My Information, My Experience and Application Questions.");
     }
     await loadAnswers();
 
@@ -617,7 +622,7 @@ async function writeApproved() {
     // The user typed an answer in the panel: remember it now, without another click, for the next form with the same question.
     if (answers.some((answer) => answer.input.value.trim() !== "")) await saveAnswers();
   } catch (error) {
-    showStatus("HonestApply cannot write on this page.");
+    showStatus("HonestApply cannot write on this page. Try reloading and clicking Propose values again.");
   }
 }
 
