@@ -80,6 +80,23 @@ def test_options():
     assert choose_option("Portugal", ["France", "Italy"]) is None
 
 
+def test_countries_and_phone_codes_in_any_language():
+    from honestapply.normalize import (choose_country_option, choose_phone_code_option, country_code, dial_code,
+                                       same_country, same_phone_code)
+    assert country_code("Italy") == country_code("Italia") == country_code("Italien") == "IT"
+    assert country_code("Stati Uniti") == country_code("United States") == "US"
+    assert country_code("Rome") is None and country_code("Roma") is None          # cities are not countries
+    assert same_country("Germany", "Germania") and not same_country("Italy", "Romania") and not same_country("Rome", "Roma")
+    assert choose_country_option("Italy", ["Francia", "Germania", "Italia", "Romania"]) == "Italia"
+    assert choose_country_option("Italy", ["India", "Indonesia", "Irlanda"]) is None
+    assert dial_code("Italy (+39)") == dial_code("Italia (+39)") == dial_code("+39") == "+39"
+    assert same_phone_code("Italy (+39)", "Italia (+39)") and same_phone_code("Italy (+39)", "+39")
+    assert not same_phone_code("Italy (+39)", "Francia (+33)")
+    assert not same_phone_code("United States (+1)", "Canada (+1)")              # the same number, another country
+    assert choose_phone_code_option("Italy (+39)", ["Francia (+33)", "Germania (+49)", "Italia (+39)"]) == "Italia (+39)"
+    assert choose_phone_code_option("United States (+1)", ["Canada (+1)", "Stati Uniti (+1)"]) == "Stati Uniti (+1)"
+
+
 LEVELS = ["1 - Beginner", "2 - Intermediate", "3 - Advanced", "4 - Fluent"]
 
 

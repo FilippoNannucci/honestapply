@@ -91,7 +91,7 @@ def test_one_profile_fact_fills_one_field(context):
               FormField(field_id="x2", label="Telefono", type="text"),
               FormField(field_id="x3", label="City", type="text")]
     states = [(p.state, p.value) for p in map_form_fields("my_information", fields, context)]
-    assert states == [("ask_user", ""), ("ask_user", ""), ("fill", "Rome")]
+    assert states == [("ask_user", ""), ("ask_user", ""), ("fill", "Roma")]
 
 
 # ---------------------------------------------------------------- a real form: street and house number apart
@@ -107,7 +107,7 @@ def test_a_real_form_in_english_and_in_italian(step_name, context, calls):
     assert value("address--addressLine1") == ("fill", "Via Esempio", ["PRF7"])     # the street without the number
     assert value("address--addressLine4") == ("fill", "1", ["PRF13"])              # the number, from its own profile fact
     assert value("address--postalCode") == ("fill", "00100", ["PRF9"])
-    assert value("address--countryCity") == ("fill", "Rome", ["PRF8"])
+    assert value("address--countryCity") == ("fill", "Roma", ["PRF8"])               # the city's own name
     assert value("address--countryRegion") == ("fill", "Roma", ["PRF10"])
     assert value("emailAddress--emailAddress") == ("fill", "giulia.rossi@example.com", ["PRF3"])
     assert value("phoneNumber--phoneType") == ("fill", "Mobile", ["PRF6"])
@@ -116,6 +116,31 @@ def test_a_real_form_in_english_and_in_italian(step_name, context, calls):
                                 "phoneNumber--extension"):
         assert p[only_the_user_knows].state == "ask_user"
     assert calls == []
+
+
+def test_the_profile_in_english_on_a_form_in_italian(context, calls):
+    """Real site, 26 Nov: the profile says "Italy", the menu lists "Italia" and the form already holds it."""
+    request, p = run("my_information_real_it", context)
+    country, code = p["country--country"], p["phoneNumber--countryPhoneCode"]
+    assert (country.state, country.value, country.evidence_ids) == ("fill", "Italia", ["PRF11"])   # was: ask_user
+    assert country.note.startswith("Already correct in the form.") and '"Italy"' in country.note
+    assert (code.state, code.value, code.evidence_ids) == ("fill", "Italia (+39)", ["PRF4"])       # was: "Italy (+39)"
+    assert code.note.startswith("Already correct in the form.")
+    assert p["phoneNumber--phoneType"].value == "Mobile"
+    assert p["previousWorker--candidateIsPreviousWorker"].state == "ask_user"    # "questa azienda": which one is not known
+    assert calls == []                                                           # no model: names come from Babel's data
+
+
+def test_a_country_menu_in_another_language(context):
+    def country(options, current=""):
+        field = FormField(field_id="country--country", label="Paese", type="dropdown", options=options, current_value=current)
+        p = map_form_fields("my_information", [field], context)[0]
+        return p.state, p.value
+    assert country(["Francia", "Germania", "Italia", "Romania"]) == ("fill", "Italia")          # chosen, not only recognised
+    assert country(["Frankreich", "Deutschland", "Italien"]) == ("fill", "Italien")
+    assert country(["France", "Germany", "Italy"]) == ("fill", "Italy")
+    assert country(["Francia", "Germania", "Romania"]) == ("ask_user", "")                      # Italy is not in the menu
+    assert country(["Francia", "Germania", "Italia"], current="Germania") == ("fill", "Italia")  # a wrong value is corrected
 
 
 def test_street_and_number(context):

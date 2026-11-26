@@ -24,8 +24,9 @@ from .contract import FormField, Proposal, Step
 from .cv import CVLine
 from .cv_entries import CVEntries, Education, Experience, ProfileFact
 from .llm import chat_model, settings_for
-from .normalize import (choose_degree_option, choose_level_option, choose_option, choose_school_option, degree_level,
-                        degree_name, level_rank, mentions_company, month_year, simplify)
+from .normalize import (choose_country_option, choose_degree_option, choose_level_option, choose_option,
+                        choose_phone_code_option, choose_school_option, degree_level, degree_name, level_rank,
+                        mentions_company, month_year, same_country, same_phone_code, simplify)
 from .schemas import Requirement
 from .tailor import Tailored, tailor_role_description
 from .trace import Trace
@@ -178,6 +179,16 @@ def gap(field: FormField, note: str) -> Proposal:
     return Proposal(field_id=field.field_id, state="gap", note=note)
 
 
+def _same(a: str, b: str) -> bool:
+    return " ".join(a.split()).lower() == " ".join(b.split()).lower()
+
+
+# Profile facts a form may word in its own language: how to tell two wordings are the same fact, and how to find
+# the fact among the options of a menu. Every other fact must match as written.
+SAME_FACT = {"country": (same_country, choose_country_option),
+             "phone_country_code": (same_phone_code, choose_phone_code_option)}
+
+
 def searchable_list(field: FormField) -> bool:
     """A dropdown that arrives with no options (Skills, Field of Study): the extension cannot read its entries.
     docs/04: we propose the clean wording, and the extension picks only an entry with exactly that name."""
@@ -219,13 +230,19 @@ def _profile_field(field: FormField, kind: str, ctx: Context) -> Proposal:
             return ask_user(field, "This form asks for the street and the house number apart. Add street_number to your "
                                    "profile (the number at the start or end of your address line).")
         return fill(field, street, [fact.id])
+    # The same fact can be worded in the form's language: "Italy" is "Italia", "Italy (+39)" is "Italia (+39)".
+    same, chooser = SAME_FACT.get(kind, (_same, choose_option))
+    wording = lambda value: "" if _same(value, fact.value) else f'Your profile says "{fact.value}"; this form calls it "{value}".'
+    current = field.current_value.strip()
+    if current and same(current, fact.value) and (current in field.options or not field.options):
+        return fill(field, current, [fact.id], wording(current))  # what the form holds is already this fact: keep it
     if searchable_list(field):
         return fill(field, fact.value, [fact.id])
     if field.type in ("dropdown", "radio"):  # no model here: contact details never go to an LLM
-        option = choose_option(fact.value, field.options)
+        option = chooser(fact.value, field.options)
         if option is None:
             return ask_user(field, f'Your profile says "{fact.value}", but it is not among the options. Please choose.')
-        return fill(field, option, [fact.id])
+        return fill(field, option, [fact.id], wording(option))
     return fill(field, fact.value, [fact.id])
 
 
@@ -409,10 +426,6 @@ def enforce(field: FormField, proposal: Proposal, known_ids: set[str]) -> Propos
     if problem:
         return ask_user(field, f"HonestApply had no safe value for this field ({problem}).")
     return proposal
-
-
-def _same(a: str, b: str) -> bool:
-    return " ".join(a.split()).lower() == " ".join(b.split()).lower()
 
 
 def map_form_fields(step: Step, fields: list[FormField], ctx: Context) -> list[Proposal]:

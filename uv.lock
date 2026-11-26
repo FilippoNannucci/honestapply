@@ -624,6 +624,7 @@ name = "honestapply"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "babel" },
     { name = "fastapi" },
     { name = "gradio" },
     { name = "numpy" },
@@ -650,6 +651,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "babel", specifier = ">=2.18.0" },
     { name = "fastapi", specifier = ">=0.163.1" },
     { name = "gradio" },
     { name = "numpy", specifier = ">=2.5.5" },

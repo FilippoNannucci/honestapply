@@ -1,5 +1,5 @@
 {
-  "_comment": "The 16 fields of My Information on a REAL Workday form (an Italian company's site, read on 25 Nov), with their real ids and labels; the long option lists are shortened and the company name is left out. This form asks for street and house number apart, has e-mail as a field, and City is a searchable list. Site in Italian: same ids, Italian labels. (The option texts would be Italian too; here they are kept in English.)",
+  "_comment": "The 16 fields of My Information on a REAL Workday form (an Italian company's site, read on 25 Nov), with their real ids and labels; the long option lists are shortened and the company name is left out. This form asks for street and house number apart, has e-mail as a field, and City is a searchable list. Site in Italian: same ids, Italian labels. The country menu and the values the form already holds are in Italian too (\"Italia\", \"Italia (+39)\").",
   "step": "my_information",
   "fields": [
     {
@@ -15,7 +15,7 @@
       "label": "Hai già lavorato per questa azienda? In caso affermativo, ti invitiamo a compilare le sezioni seguenti.",
       "type": "radio",
       "options": [
-        "Yes",
+        "Sì",
         "No"
       ],
       "required": true,
@@ -26,16 +26,17 @@
       "label": "Paese",
       "type": "dropdown",
       "options": [
-        "France",
-        "Germany",
+        "Francia",
+        "Germania",
         "India",
         "Indonesia",
-        "Ireland",
-        "Italy",
-        "Spain"
+        "Irlanda",
+        "Italia",
+        "Romania",
+        "Spagna"
       ],
       "required": true,
-      "current_value": "Italy"
+      "current_value": "Italia"
     },
     {
       "field_id": "name--legalName--firstName",
@@ -124,7 +125,7 @@
       "label": "Tipo dispositivo telefonico",
       "type": "dropdown",
       "options": [
-        "Landline",
+        "Fisso",
         "Mobile"
       ],
       "required": true,
@@ -136,7 +137,7 @@
       "type": "dropdown",
       "options": [],
       "required": true,
-      "current_value": "Italy (+39)"
+      "current_value": "Italia (+39)"
     },
     {
       "field_id": "phoneNumber--phoneNumber",

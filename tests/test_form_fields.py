@@ -90,7 +90,7 @@ def test_my_information(context, calls):
     assert p["phone-device-type"].value == "Mobile"
     assert p["countryPhoneCode"].value == "Italy (+39)"
     assert p["country"].value == "Italy"
-    assert p["addressSection_city"].value == "Rome"
+    assert p["addressSection_city"].value == "Roma"
     for field_id in ("sourceDropdown", "previousWorker", "linkedinQuestion"):
         assert p[field_id].state == "ask_user"
     for field_id in ("password", "verificationCode"):

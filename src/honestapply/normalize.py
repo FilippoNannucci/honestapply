@@ -7,6 +7,9 @@ import re
 import unicodedata
 from dataclasses import dataclass
 from difflib import SequenceMatcher
+from functools import lru_cache
+
+from babel import Locale
 
 # ---------------------------------------------------------------- dates
 
@@ -83,6 +86,59 @@ def choose_option(value: str, options: list[str], min_similarity: float = 0.85) 
     if scored and scored[0][0] >= min_similarity and (len(scored) == 1 or scored[0][0] > scored[1][0]):
         return scored[0][1]
     return None
+
+
+# ---------------------------------------------------------------- countries and phone codes, in any language
+
+# A profile says "Italy"; a form in Italian lists "Italia". The names come from Babel, which carries the Unicode
+# CLDR data (the country names browsers and phones use): nothing is typed by hand here. Add a language to read more.
+COUNTRY_LANGUAGES = ("en", "it", "de", "fr", "es", "pt", "nl")
+
+
+@lru_cache(maxsize=1)
+def _country_codes() -> dict[str, str]:
+    """Every country name in those languages → its ISO code: 'italy' → 'IT', 'italia' → 'IT', 'italien' → 'IT'."""
+    codes: dict[str, str] = {}
+    for language in COUNTRY_LANGUAGES:
+        for code, name in Locale(language).territories.items():
+            if len(code) == 2 and code.isalpha():  # countries only, not "Europe" or "World"
+                codes.setdefault(simplify(name), code)
+    return codes
+
+
+def country_code(text: str) -> str | None:
+    """'Italy', 'Italia', 'Italien' → 'IT'. None if the text is not the name of a country."""
+    return _country_codes().get(simplify(text))
+
+
+def same_country(a: str, b: str) -> bool:
+    return country_code(a) is not None and country_code(a) == country_code(b)
+
+
+def choose_country_option(country: str, options: list[str]) -> str | None:
+    """The option that is this country, whatever language the menu is in. Otherwise as choose_option."""
+    same = [o for o in options if same_country(country, o)]
+    return same[0] if len(same) == 1 else choose_option(country, options)
+
+
+def dial_code(text: str) -> str | None:
+    """'Italy (+39)' → '+39'. The number is the same in every language."""
+    found = re.search(r"\+\s?\d{1,4}", text)
+    return found.group().replace(" ", "") if found else None
+
+
+def same_phone_code(a: str, b: str) -> bool:
+    """'Italy (+39)' and 'Italia (+39)': the same number and, where both name a country, the same country.
+    (The United States and Canada share +1, so the number alone is not always enough.)"""
+    if dial_code(a) is None or dial_code(a) != dial_code(b):
+        return False
+    countries = [country_code(re.sub(r"\(?\+\s?\d{1,4}\)?", "", text)) for text in (a, b)]
+    return None in countries or countries[0] == countries[1]
+
+
+def choose_phone_code_option(phone_code: str, options: list[str]) -> str | None:
+    same = [o for o in options if same_phone_code(phone_code, o)]
+    return same[0] if len(same) == 1 else choose_option(phone_code, options)
 
 
 # ---------------------------------------------------------------- company names
