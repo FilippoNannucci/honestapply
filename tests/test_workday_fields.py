@@ -273,3 +273,92 @@ def test_the_model_only_sees_short_menus(context, calls):
     assert result.state == "ask_user" and calls == []
     map_form_fields("my_experience", [school(long_menu[:MAX_PICK_OPTIONS])], context)
     assert calls == [("pick", "Education 1: School or University")]
+
+
+# ---------------------------------------------------------------- Skills: choosing among the entries the list showed
+
+# what a real Italian site showed on 26 Nov for the four skills its list did not have under the CV's name
+SHOWN = ["Linguaggio di programmazione Python", "C Python", "Python IDLE", "Sviluppo software Python", "Framework Python",
+         "Structured Query Language (SQL)", "U-SQL", "Database SQL", "Sviluppo SQL (Structured Query Language)", "SQLCLR",
+         "Microsoft Excel", "Fogli excel", "Gestione di fogli di calcolo", "Excel-DNA", "ExcelToCI",
+         "Microsoft Power BI", "Microsoft Power Business Intelligence (BI) Desktop", "Microsoft Copilot for Power BI",
+         "PySpark", "Git"]
+
+
+def skills(options, current=""):
+    return FormField(field_id="skills--skills", label="Type to Add Skills", type="dropdown", options=options, current_value=current)
+
+
+def test_skills_are_chosen_among_the_entries_the_list_showed(context, calls):
+    """The stand-in model picks the entry a person would. Code offers it only entries that name the skill."""
+    offered = {}
+    right = {"Python (a skill)": "Linguaggio di programmazione Python", "SQL (a skill)": "Structured Query Language (SQL)",
+             "Excel (a skill)": "Microsoft Excel", "Power BI (a skill)": "Microsoft Power BI"}
+
+    def pick(label, cv_fact, options, trace):
+        offered[cv_fact] = options
+        return right[cv_fact]
+    context.pick = pick
+    p = map_form_fields("my_experience", [skills(SHOWN, current="PySpark, Git")], context)[0]
+    assert p.state == "fill" and p.evidence_ids == ["SKL1"]
+    assert p.value == "Linguaggio di programmazione Python, Structured Query Language (SQL), Microsoft Excel, Microsoft Power BI"
+    assert p.needs_review                                                       # the model chose: shown unticked
+    assert 'Excel → "Microsoft Excel"' in p.note
+    assert "PySpark" not in p.value and "Git" not in p.value                    # already in the form: not added again
+    assert p.note.startswith("To add to what the list already holds (PySpark, Git).") and "The form had" not in p.note
+    assert "ExcelToCI" not in offered["Excel (a skill)"] and "SQLCLR" not in offered["SQL (a skill)"]   # not the word itself
+    assert all("Python" in entry for entry in offered["Python (a skill)"])      # only entries that name the skill
+
+
+def test_skills_with_the_same_name_need_no_model(context, calls):
+    p = map_form_fields("my_experience", [skills(["Python", "SQL", "Excel", "PowerBI", "PySpark", "Git", "Tableau"])], context)[0]
+    assert (p.state, p.value) == ("fill", "Python, SQL, Excel, PowerBI, PySpark, Git")   # "PowerBI" is "Power BI"
+    assert not p.needs_review and p.evidence_ids == ["SKL1", "SKL2"] and calls == []
+    assert "Tableau" not in p.value                                             # in the list, not in the CV: never chosen
+
+
+def test_a_skill_with_no_fitting_entry_is_left_out(context):
+    context.pick = lambda label, cv_fact, options, trace: None                  # the model says: none of these
+    p = map_form_fields("my_experience", [skills(["Python IDLE", "Excel-DNA", "Git"], current="")], context)[0]
+    assert (p.state, p.value, p.needs_review) == ("fill", "Git", False)
+    assert "No fitting entry for: Python, SQL, Excel, Power BI, PySpark." in p.note
+    assert "Your CV adds a level to: Git (basic)." in p.note                   # only for what is being added
+    nothing = map_form_fields("my_experience", [skills(["Tableau", "SAP"])], context)[0]
+    assert (nothing.state, nothing.value) == ("ask_user", "")
+
+
+def test_the_model_cannot_add_an_entry_the_list_did_not_show(context):
+    context.pick = lambda label, cv_fact, options, trace: "Senior Python Architect"   # not one of the entries
+    p = map_form_fields("my_experience", [skills(["Python IDLE", "Git"])], context)[0]
+    assert p.value == "Git"
+
+
+def test_several_entries_are_accepted_only_for_skills_and_only_from_the_options():
+    ok = Proposal(field_id="skills--skills", value="Microsoft Excel, Git", evidence_ids=["EXP1"], state="fill")
+    bad = Proposal(field_id="skills--skills", value="Microsoft Excel, Tableau", evidence_ids=["EXP1"], state="fill")
+    assert enforce(skills(["Microsoft Excel", "Git"]), ok, {"EXP1"}).state == "fill"
+    assert enforce(skills(["Microsoft Excel", "Git"]), bad, {"EXP1"}).state == "ask_user"
+    country = FormField(field_id="country--country", label="Country", type="dropdown", options=["Italy", "France"])
+    two = Proposal(field_id="country--country", value="Italy, France", evidence_ids=["EXP1"], state="fill")
+    assert enforce(country, two, {"EXP1"}).state == "ask_user"                  # a menu takes one value
+
+
+def test_field_of_study_takes_the_first_subject_by_rule(context, calls):
+    """Real request of 26 Nov: the model chose "Data Science" twice and "Management" once. Now a rule decides."""
+    field = FormField(field_id="education-1--fieldOfStudy", label="Education 1: Field of Study", type="dropdown",
+                      options=["Data Science", "Data Analytics", "Management", "Statistics"])
+    p = map_form_fields("my_experience", [field], context)[0]
+    assert (p.state, p.value, p.evidence_ids, p.needs_review) == ("fill", "Data Science", ["EDU1"], False)
+    assert "first subject" in p.note and calls == []                           # explained, and no model call
+
+
+def test_an_option_chosen_by_the_model_is_shown_unticked(context):
+    """When the rules find nothing and the model picks, the proposal comes back to review."""
+    context.pick = lambda label, cv_fact, options, trace: "Analytics and Business"
+    field = FormField(field_id="education-1--fieldOfStudy", label="Education 1: Field of Study", type="dropdown",
+                      options=["Analytics and Business", "Statistics"])
+    p = map_form_fields("my_experience", [field], context)[0]
+    assert (p.state, p.value, p.needs_review) == ("fill", "Analytics and Business", True)
+    exact = FormField(field_id="education-1--fieldOfStudy", label="Education 1: Field of Study", type="dropdown",
+                      options=["Data Science and Management", "Statistics"])
+    assert not map_form_fields("my_experience", [exact], context)[0].needs_review   # found by the rules: ticked

@@ -22,11 +22,12 @@ from pydantic_ai import Agent, ModelRetry, NativeOutput, RunContext
 from .blocklist import blocked_reason, words
 from .contract import FormField, Proposal, Step
 from .cv import CVLine
-from .cv_entries import CVEntries, Education, Experience, ProfileFact
+from .cv_entries import CVEntries, Education, Experience, ProfileFact, split_commas
 from .llm import chat_model, settings_for
 from .normalize import (choose_country_option, choose_degree_option, choose_level_option, choose_option,
-                        choose_phone_code_option, choose_school_option, degree_level, degree_name, level_rank,
-                        mentions_company, month_year, same_country, same_phone_code, simplify)
+                        choose_phone_code_option, choose_school_option, choose_subject_option, degree_level,
+                        degree_name, level_rank, mentions_company, month_year, names, same_country, same_phone_code,
+                        simplify, subjects)
 from .schemas import Requirement
 from .tailor import Tailored, tailor_role_description
 from .trace import Trace
@@ -167,8 +168,9 @@ class Context:
     company: str | None = None                                      # the company of the posting, if /match read it
 
 
-def fill(field: FormField, value: str, ids: list[str], note: str = "") -> Proposal:
-    return Proposal(field_id=field.field_id, value=value, evidence_ids=ids, state="fill", note=note)
+def fill(field: FormField, value: str, ids: list[str], note: str = "", needs_review: bool = False) -> Proposal:
+    return Proposal(field_id=field.field_id, value=value, evidence_ids=ids, state="fill", note=note,
+                    needs_review=needs_review)
 
 
 def ask_user(field: FormField, note: str) -> Proposal:
@@ -204,17 +206,18 @@ def _from_menu(field: FormField, cv_fact: str, ids: list[str], ctx: Context, cho
         return fill(field, cv_fact, ids, note)
     if searchable_list(field):
         return fill(field, clean or cv_fact, ids, note)
-    option = chooser(cv_fact, field.options)
+    option, by_model = chooser(cv_fact, field.options), False
     if option is None and len(field.options) > MAX_PICK_OPTIONS:
         return ask_user(field, f'Your CV says "{cv_fact}", but none of the {len(field.options)} options clearly '
                                "matches it. Please choose.")
     if option is None and field.options:
         picked = ctx.pick(field.label, cv_fact, field.options, ctx.trace)
         if picked in field.options and accept(picked):
-            option, note = picked, (note + " Chosen by the model among the options: please check.").strip()
+            option, by_model = picked, True
+            note = (note + " Chosen by the model among the options: please check.").strip()
     if option is None:
         return ask_user(field, f'Your CV says "{cv_fact}", but no option of this menu clearly matches it. Please choose.')
-    return fill(field, option, ids, note)
+    return fill(field, option, ids, note, needs_review=by_model)  # a choice of the model is shown unticked
 
 
 def _profile_field(field: FormField, kind: str, ctx: Context) -> Proposal:
@@ -273,6 +276,48 @@ def _previous_worker(field: FormField, ctx: Context) -> Proposal:
                                             f'"{no}". Check it.')
 
 
+def _skills_field(field: FormField, ctx: Context) -> Proposal:
+    """Skills is a list that takes several entries. Two cases (docs/04):
+    - no options: the skills of the CV, as a clean comma-separated list; the extension searches each name.
+    - options: the entries the form's list showed for the names it did not find ("Microsoft Excel" for "Excel").
+      We choose among them. An entry with exactly the skill's name is chosen by code. Otherwise the model picks one of
+      the entries that contain the name, or none: "Python IDLE" is not "Python". Whatever the model picked comes back
+      to review, unticked: each entry is a claim about the candidate."""
+    if not ctx.cv.skills:
+        return gap(field, "Your CV has no skills section.")
+    qualified = [f"{s.name} ({s.qualifier.lower()})" for s in ctx.cv.skills if s.qualifier]
+    levels = f"Your CV adds a level to: {', '.join(qualified)}." if qualified else ""
+    if not field.options or field.type != "dropdown":
+        return fill(field, ", ".join(s.name for s in ctx.cv.skills), sorted({s.line.id for s in ctx.cv.skills}), levels)
+
+    entries = [o for o in field.options if split_commas(o) == [o]]  # an entry with a comma cannot go in a comma list
+    already = split_commas(field.current_value)                    # what the form's list already holds
+    chosen, ids, by_model, without, with_level = [], [], [], [], []
+    for skill in ctx.cv.skills:
+        if any(names(entry, skill.name) for entry in already):
+            continue
+        same = [e for e in entries if simplify(e).replace(" ", "") == simplify(skill.name).replace(" ", "")]
+        candidates = [e for e in entries if names(e, skill.name)][:MAX_PICK_OPTIONS]
+        picked = same[0] if same else ctx.pick(field.label, f"{skill.name} (a skill)", candidates, ctx.trace) if candidates else None
+        if picked not in entries:
+            without.append(skill.name)
+            continue
+        if picked not in chosen:
+            chosen.append(picked); ids.append(skill.line.id)
+            with_level += [f"{skill.name} ({skill.qualifier.lower()})"] if skill.qualifier else []
+        if not same:
+            by_model.append(f'{skill.name} → "{picked}"')
+    if not chosen:
+        return ask_user(field, f"None of the entries the list showed is clearly one of your skills ({', '.join(without)}). "
+                               "Choose them in the form if the list has them under another name.")
+    note = " ".join(part for part in (
+        f"To add to what the list already holds ({', '.join(already)})." if already else "",
+        f"Chosen by the model among the entries of the list, please check: {'; '.join(by_model)}." if by_model else "",
+        f"No fitting entry for: {', '.join(without)}." if without else "",
+        f"Your CV adds a level to: {', '.join(with_level)}." if with_level else "") if part)
+    return fill(field, ", ".join(chosen), sorted(set(ids)), note, needs_review=bool(by_model))
+
+
 def _date(field: FormField, month: int | None, year: int | None, with_month: bool, ids: list[str], note: str = "") -> Proposal:
     if with_month:
         value = month_year(month, year)
@@ -327,7 +372,12 @@ def _education_field(field: FormField, kind: str, edu: Education, ctx: Context) 
     if kind == "field_of_study":
         if not edu.field_of_study:
             return ask_user(field, f'HonestApply could not read the field of study in "{edu.degree}".')
-        return _from_menu(field, edu.field_of_study, ids, ctx)
+        proposal = _from_menu(field, edu.field_of_study, ids, ctx, chooser=choose_subject_option)
+        one_subject = [s for s in subjects(edu.field_of_study) if simplify(s) == simplify(proposal.value)]
+        if proposal.state == "fill" and not proposal.needs_review and one_subject and len(subjects(edu.field_of_study)) > 1:
+            proposal.note = (f'{proposal.note} Your degree is in "{edu.field_of_study}"; this list has no entry for all '
+                             f'of it, so its first subject found in the list is proposed.').strip()
+        return proposal
     if kind == "grade":
         return fill(field, edu.grade, ids) if edu.grade else ask_user(field, "Your CV gives no grade for this degree.")
     if kind == "start":
@@ -385,11 +435,7 @@ def propose(field: FormField, step: Step, ctx: Context) -> Proposal:
     if r.kind in ("source", "resume", "preferred_name"):
         return ask_user(field, "Only you know this." if r.kind != "resume" else "Upload your CV yourself.")
     if r.kind == "skills":
-        if not ctx.cv.skills:
-            return gap(field, "Your CV has no skills section.")
-        qualified = [f"{s.name} ({s.qualifier.lower()})" for s in ctx.cv.skills if s.qualifier]
-        note = f"Your CV adds a level to: {', '.join(qualified)}." if qualified else ""
-        return fill(field, ", ".join(s.name for s in ctx.cv.skills), sorted({s.line.id for s in ctx.cv.skills}), note)
+        return _skills_field(field, ctx)
     if entries is None:
         return ask_user(field, "HonestApply cannot tell which section this field belongs to.")
     if r.section == "work":
@@ -415,7 +461,9 @@ def enforce(field: FormField, proposal: Proposal, known_ids: set[str]) -> Propos
     problem = None
     if not value:
         problem = "the proposed value was empty"
-    elif field.type in ("dropdown", "radio") and value not in field.options and not searchable_list(field):
+    elif field.type in ("dropdown", "radio") and not searchable_list(field) and not (
+            value in field.options
+            or recognise(field).kind == "skills" and all(entry in field.options for entry in split_commas(value))):
         problem = f'"{value}" is not one of the options'
     elif field.type == "checkbox" and value not in ("true", "false"):
         problem = f'"{value}" is not true or false'
@@ -447,7 +495,8 @@ def map_form_fields(step: Step, fields: list[FormField], ctx: Context) -> list[P
         else:       # 2 and 3. rules, then the model only where needed
             proposal = propose(field, step, ctx)
         proposal = enforce(field, proposal, known_ids)  # 4. code has the last word
-        if proposal.state == "fill" and field.current_value.strip():  # what did Workday's autofill write?
+        adds_to_a_list = bool(field.options) and step != "application_questions" and recognise(field).kind == "skills"
+        if proposal.state == "fill" and field.current_value.strip() and not adds_to_a_list:  # what did the form hold?
             was = (f'Already correct in the form.' if _same(field.current_value, proposal.value)
                    else f'The form had "{field.current_value.strip()}".')
             proposal.note = f"{was} {proposal.note}".strip()

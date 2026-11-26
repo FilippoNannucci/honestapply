@@ -70,6 +70,11 @@ def _contains(longer: str, shorter: str) -> bool:
     return f" {shorter} " in f" {longer} "  # whole words only
 
 
+def names(text: str, name: str) -> bool:
+    """Does the text contain this name as whole words? 'Microsoft Excel' names 'Excel'; 'ExcelToCI' does not."""
+    return bool(simplify(name)) and _contains(simplify(text), simplify(name))
+
+
 def choose_option(value: str, options: list[str], min_similarity: float = 0.85) -> str | None:
     """The option that says the same as value: equal, or one containing the other, or almost equal.
     None when no option matches or when two match equally well."""
@@ -208,6 +213,25 @@ def field_of_study(degree_text: str) -> str | None:
     """'MSc Data Science and Management' → 'Data Science and Management'. None if we don't recognise the degree name."""
     m = _DEGREE_PREFIX.match(degree_text)
     return degree_text[m.end():].strip() or None if m else None
+
+
+def subjects(field: str) -> list[str]:
+    """The subjects a field of study names, in the order written: 'Data Science and Management' → ['Data Science', 'Management']."""
+    return [part.strip() for part in re.split(r"\s+(?:and|e|und|et|y)\s+|\s*[&,/]\s*", field) if part.strip()]
+
+
+def choose_subject_option(field: str, options: list[str]) -> str | None:
+    """The option for a field of study. The whole name if the menu has it (as choose_option). If not, the first of its
+    subjects that the menu has: a degree names its main subject first, so 'Data Science and Management' takes
+    "Data Science" before "Management" (Filippo's rule, 26 Nov). It says less than the CV, never more."""
+    whole = choose_option(field, options)
+    if whole is not None:
+        return whole
+    for subject in subjects(field):
+        same = [o for o in options if simplify(o) == simplify(subject)]
+        if same:
+            return same[0]
+    return None
 
 
 def choose_degree_option(degree_text: str, options: list[str]) -> str | None:

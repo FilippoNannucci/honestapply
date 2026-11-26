@@ -80,6 +80,20 @@ def test_options():
     assert choose_option("Portugal", ["France", "Italy"]) is None
 
 
+def test_field_of_study_takes_the_first_subject_the_menu_has():
+    from honestapply.normalize import choose_subject_option, subjects
+    assert subjects("Data Science and Management") == ["Data Science", "Management"]
+    assert subjects("Economia e Management") == ["Economia", "Management"]
+    assert subjects("Business Administration & Management") == ["Business Administration", "Management"]
+    menu = ["Data Science", "Data Analytics", "Management", "Statistics", "Business Administration", "Economics"]
+    assert choose_subject_option("Data Science and Management", menu) == "Data Science"            # not Management
+    assert choose_subject_option("Business Administration and Management", menu) == "Business Administration"
+    assert choose_subject_option("Economics and Management", menu) == "Economics"
+    assert choose_subject_option("Philosophy and Management", menu) == "Management"                # the only one it has
+    assert choose_subject_option("Data Science and Management", menu + ["Data Science and Management"]) == "Data Science and Management"
+    assert choose_subject_option("Philosophy and History", menu) is None
+
+
 def test_countries_and_phone_codes_in_any_language():
     from honestapply.normalize import (choose_country_option, choose_phone_code_option, country_code, dial_code,
                                        same_country, same_phone_code)
