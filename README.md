@@ -1,16 +1,21 @@
 # HonestApply
 
 **AI Frontiers: Large Language Models (EM84) · LUISS · Project work · Group E**
-Chiara Baldoni · Linus Tristan Eickmeier · Filippo Nannucci
+Chiara Baldoni · Linus Tristan Eickmeier · Filippo Nannucci · Nurkhanym Ziyabek
 
-An **honest job application agent** for Workday (working name). See the team proposal for the idea.
-**Status (25 Nov):**
+An **honest job application agent** for Workday. See the team proposal for the idea.
+**Status (26 Nov):**
 - **Working:**
   - the posting → requirements → CV evidence → match score pipeline;
-  - a local server with `/match` and `/fill` (form fields, blocklist, NLI check);
+  - a local server with `/match`, `/fill` and `/entries` (form fields, blocklist, NLI check);
   - an agent for Application Questions that can reuse the user's saved answers;
-  - the Chrome extension on a mock Workday page.
-- **In progress:** the demo; labels for the 10 eval cases (they were due Mon 23 Nov).
+  - the Chrome extension on the mock Workday page and on a real Workday site (My Information: 15/16 fields, My Experience with dates, degrees, languages and skills).
+- **Measured:**
+  - form-fill on mock Workday: 43/59 right and ticked, 0 wrong (3 runs);
+  - NLI faithfulness check: 0 misses on 19 supported claims, 8/21 false blocks (held-out v2);
+  - Application Questions: agent 13/17 correct vs single call 8/17;
+  - label agreement (CB, LE): 5/24 disagreements, Cohen's kappa 0.79.
+- **In progress:** the presentation (3 Dec); labels for 7 of 10 eval cases (waiting for FN).
 
 ## Start here
 | File | What |
@@ -18,13 +23,13 @@ An **honest job application agent** for Workday (working name). See the team pro
 | [docs/05_handover.md](docs/05_handover.md) | **Start here (26 Nov):** where things stand, what is left before 3 Dec, how to run the demo |
 | [docs/00_team_proposal.md](docs/00_team_proposal.md) | The team proposal (source of truth for what we agreed) |
 | [docs/01_course_context.md](docs/01_course_context.md) | Everything the slides say: deadlines, grading, method, lab lessons, theory to cite |
-| [docs/02_project_canvas.md](docs/02_project_canvas.md) | **Canvas** with the decisions agreed on 17 Nov; [OPEN] items still to decide |
+| [docs/02_project_canvas.md](docs/02_project_canvas.md) | **Canvas** with the decisions agreed on 17 Nov |
 | [docs/HonestApply_canvas_19Nov.pdf](docs/HonestApply_canvas_19Nov.pdf) | The one-page canvas (official) |
 | [docs/architecture/architecture_v3.png](docs/architecture/architecture_v3.png) | The architecture diagram (official) |
 | [docs/03_questions_for_professors.md](docs/03_questions_for_professors.md) | Our questions for the professors, and the answers we got |
 | [docs/04_extension_backend_contract.md](docs/04_extension_backend_contract.md) | **Contract** between the Chrome extension and the backend: calls, field names, value formats |
-| [evals/cases.yaml](evals/cases.yaml) | Early draft of the 10 eval cases (5 typical, 3 edge, 2 attacks), to be rewritten by the eval owner |
-| [evals/labelling/](evals/labelling/) | **Labelling the eval cases:** guide + one Excel workbook per team member (FN, CB, LE) |
+| [evals/cases.yaml](evals/cases.yaml) | The 10 eval cases (5 typical, 3 edge, 2 attacks) |
+| [evals/labelling/](evals/labelling/) | **Labelling the eval cases:** guide, one Excel workbook per labeller, agreement report |
 | [data/](data/) | A fictional CV and postings (one with a prompt-injection attack). Real CVs go in `data/private/` (git-ignored). |
 
 ## Setup (once per laptop)
@@ -113,6 +118,6 @@ Plain code, under a second. `uv run pytest -m nli` also runs the NLI model; `uv 
   Use text output when the agent needs tools, then a separate typed call.
 
 ## Deadlines
-- **19 Nov:** prototype clinic. Bring the canvas, an architecture photo, the 10 eval cases, a first working slice with a trace, and our question.
-- **Mon 23 Nov:** agreed labels in `evals/cases.yaml`; checkpoint for the extension side panel.
+- **19 Nov:** prototype clinic (done).
+- **23 Nov:** agreed labels in `evals/cases.yaml` (3/10 done, 7 waiting for FN).
 - **3 Dec:** Group E presents (15 min + Q&A).
