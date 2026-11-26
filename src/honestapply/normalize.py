@@ -6,7 +6,6 @@ or returns None when it cannot decide. None never becomes a guess: the caller as
 import re
 import unicodedata
 from dataclasses import dataclass
-from difflib import SequenceMatcher
 from functools import lru_cache
 
 from babel import Locale
@@ -75,22 +74,22 @@ def names(text: str, name: str) -> bool:
     return bool(simplify(name)) and _contains(simplify(text), simplify(name))
 
 
-def choose_option(value: str, options: list[str], min_similarity: float = 0.85) -> str | None:
-    """The option that says the same as value: equal, or one containing the other, or almost equal.
-    None when no option matches or when two match equally well."""
+def choose_option(value: str, options: list[str]) -> str | None:
+    """The option whose name IS the value: the same words, whatever the case, accents, punctuation and spaces.
+    Nothing else counts as the same. Until 26 Nov a name that was "almost equal" (85% of the letters) counted too:
+    on a real list of 323 fields of study that rule took "Range Science and Management" for "Data Science and
+    Management", ticked, and it was written into the form. A look-alike is not the same thing."""
     target = simplify(value)
-    if not target:
-        return None
-    same = [o for o in options if simplify(o) == target]
-    if same:
-        return same[0]
-    inside = [o for o in options if simplify(o) and (_contains(simplify(o), target) or _contains(target, simplify(o)))]
-    if len(inside) == 1:
-        return inside[0]
-    scored = sorted(((SequenceMatcher(None, target, simplify(o)).ratio(), o) for o in options), reverse=True)
-    if scored and scored[0][0] >= min_similarity and (len(scored) == 1 or scored[0][0] > scored[1][0]):
-        return scored[0][1]
-    return None
+    same = [o for o in options if target and simplify(o).replace(" ", "") == target.replace(" ", "")]
+    return same[0] if same else None
+
+
+def near_option(value: str, options: list[str]) -> str | None:
+    """The only option that contains the value as whole words, or is contained in it ("Mobile" and "Mobile phone").
+    It may say more or less than the value, so the caller proposes it to be checked, never as sure."""
+    target = simplify(value)
+    inside = [o for o in options if target and simplify(o) and (_contains(simplify(o), target) or _contains(target, simplify(o)))]
+    return inside[0] if len(inside) == 1 else None
 
 
 # ---------------------------------------------------------------- countries and phone codes, in any language

@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass
 from typing import Callable
 
+import numpy as np
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, ModelRetry, NativeOutput, RunContext
 
@@ -26,9 +27,10 @@ from .cv_entries import CVEntries, Education, Experience, ProfileFact, split_com
 from .llm import chat_model, settings_for
 from .normalize import (choose_country_option, choose_degree_option, choose_level_option, choose_option,
                         choose_phone_code_option, choose_school_option, choose_subject_option, degree_level,
-                        degree_name, level_rank, mentions_company, month_year, names, same_country, same_phone_code,
-                        simplify, subjects)
+                        degree_name, level_rank, mentions_company, month_year, names, near_option, same_country,
+                        same_phone_code, simplify, subjects)
 from .schemas import Requirement
+from .search import embed
 from .tailor import Tailored, tailor_role_description
 from .trace import Trace
 
@@ -149,6 +151,50 @@ def pick_option(label: str, cv_fact: str, options: list[str], trace: Trace) -> s
     return chosen
 
 
+# ---------------------------------------------------------------- a long menu without the CV's wording
+
+# A real list of fields of study has 323 entries and no "Data Science". Showing 323 options to the model is not an
+# option, and the rules found nothing. So, as in /match: first SEARCH (the 12 entries closest in meaning, by
+# embeddings), then the model picks among those 12, or none. Whatever it picks is an approximation: always to review.
+
+_option_vectors: dict[tuple[str, ...], np.ndarray] = {}   # the vectors of a menu's options, computed once per menu
+
+
+def closest_options(text: str, options: list[str], k: int = MAX_PICK_OPTIONS) -> list[str]:
+    """The k options closest in meaning to the text (bge-m3 embeddings, cosine similarity), closest first."""
+    key = tuple(options)
+    if key not in _option_vectors:
+        _option_vectors[key] = embed(list(options))
+    similarities = _option_vectors[key] @ embed([text])[0]
+    return [options[i] for i in np.argsort(-similarities)[:k]]
+
+
+CLOSEST_INSTRUCTIONS = """A form menu has no option that says exactly one fact of a candidate's CV.
+You get the fact and the few options closest to it. Answer with the number of the option a careful candidate would
+choose for that fact: the closest in meaning. If the fact names several subjects, prefer the first one named.
+Answer 0 if no option is about the same thing at all. Never pick an option that claims more than the CV fact."""
+
+_closest_picker = Agent(chat_model(), output_type=NativeOutput(OptionChoice), instructions=CLOSEST_INSTRUCTIONS,
+                        model_settings=settings_for("pick_option"), deps_type=int, retries=2)
+_closest_picker.output_validator(_number_must_be_an_option)
+_closest_picks: dict[tuple[str, tuple[str, ...]], str | None] = {}  # one answer per fact and shortlist, while the server runs
+
+
+def pick_closest_option(label: str, cv_fact: str, options: list[str], trace: Trace) -> str | None:
+    """Ask the model which of a few close options to propose for the CV fact. The answer is kept: asking again
+    for the same fact and the same options returns it at once, and does not change it."""
+    key = (cv_fact, tuple(options))
+    if key not in _closest_picks:
+        numbered = "\n".join(f"{i}. {o}" for i, o in enumerate(options, 1))
+        result = _closest_picker.run_sync(f"Form field: {label}\nCV fact: {cv_fact}\n\nClosest options:\n{numbered}",
+                                          deps=len(options))
+        _closest_picks[key] = options[result.output.number - 1] if result.output.number else None
+        trace.log("pick_closest", f'"{label}" for "{cv_fact}" → {_closest_picks[key]!r}', label=label, cv_fact=cv_fact,
+                  options=options, chosen=_closest_picks[key], llm_requests=result.usage.requests,
+                  input_tokens=result.usage.input_tokens, output_tokens=result.usage.output_tokens)
+    return _closest_picks[key]
+
+
 # ---------------------------------------------------------------- the rules: one proposal per field
 
 @dataclass
@@ -162,6 +208,8 @@ class Context:
     trace: Trace
     tailor: Callable[..., Tailored] = tailor_role_description
     pick: Callable[..., str | None] = pick_option
+    closest: Callable[..., list[str]] = closest_options            # a long menu: the few options closest in meaning
+    pick_closest: Callable[..., str | None] = pick_closest_option  # and the model's pick among those
     answer_question: Callable[[FormField], Proposal] | None = None  # the agent (agent.py); None: the user answers
     extra_ids: frozenset[str] = frozenset()                         # other ids a proposal may cite: ANS1, ANS2, ...
     kinds_in_step: frozenset[str] = frozenset()                     # the kinds of field this step has (set by map_form_fields)
@@ -198,18 +246,42 @@ def searchable_list(field: FormField) -> bool:
 
 
 def _from_menu(field: FormField, cv_fact: str, ids: list[str], ctx: Context, chooser=choose_option,
-               accept: Callable[[str], bool] = lambda option: True, note: str = "", clean: str | None = None) -> Proposal:
-    """A value for a field that may be a menu. Free text: the CV fact as written. Menu: the option the rules find;
-    if they cannot decide, the model picks one from a short menu and `accept` (code) can still refuse it.
-    Searchable list: `clean`, the CV fact in plain words ("Master of Science" for "MSc …")."""
+               accept: Callable[[str], bool] = lambda option: True, note: str = "", clean: str | None = None,
+               main: str | None = None, near=near_option) -> Proposal:
+    """A value for a field that may be a menu. Free text: the CV fact as written. Searchable list: `clean`, the CV
+    fact in plain words ("Master of Science" for "MSc …"). Menu with options, in this order:
+      1. `chooser`: the option that IS the CV fact (the same name, or an equivalence written as a rule) → ticked.
+      2. `near`: an option close by name (one contains the other) → proposed to review.
+      3. the model: among the options of a short menu, or among the 12 closest of a long one → proposed to review.
+    Only step 1 is sure. Anything that is not the CV's own wording comes back unticked (`needs_review`)."""
     if field.type not in ("dropdown", "radio"):
         return fill(field, cv_fact, ids, note)
     if searchable_list(field):
         return fill(field, clean or cv_fact, ids, note)
     option, by_model = chooser(cv_fact, field.options), False
+    if option is None:
+        close = near(cv_fact, field.options)
+        if close is not None and accept(close):
+            return fill(field, close, ids, needs_review=True, note=(
+                f'{note} This menu has no option with exactly your CV\'s wording ("{cv_fact}"); "{close}" is the '
+                "closest by name. Please check.").strip())
     if option is None and len(field.options) > MAX_PICK_OPTIONS:
+        # a long menu without the CV's wording: search the closest entries, the model picks one of them, the user checks
+        # `main`: the part of the fact that matters most (the first subject of a degree). We search for that.
+        near = ctx.closest(main or cv_fact, field.options, MAX_PICK_OPTIONS)
+        ctx.trace.log("closest_options", f'"{main or cv_fact}" among {len(field.options)} options → {near[:5]}',
+                      searched=main or cv_fact, options=len(field.options), closest=near)
+        asked = f"{cv_fact} (main subject: {main})" if main and main != cv_fact else cv_fact
+        picked = ctx.pick_closest(field.label, asked, near, ctx.trace) if near else None
+        if picked in near and accept(picked):
+            # The note names only the pick. The other entries of the shortlist are not named: the search is rough
+            # (for "Data Science" it returns "Library Science" and "Food Science"), and they would look like advice.
+            return fill(field, picked, ids, needs_review=True, note=(
+                f'This list has no entry for "{cv_fact}". "{picked}" is the closest one the model found among its '
+                f"{len(field.options)} entries. It is a suggestion: please check, or choose another one."))
         return ask_user(field, f'Your CV says "{cv_fact}", but none of the {len(field.options)} options clearly '
-                               "matches it. Please choose.")
+                               "matches it. " + (f"The closest are: {', '.join(near[:5])}. " if near else "")
+                               + "Please choose.")
     if option is None and field.options:
         picked = ctx.pick(field.label, cv_fact, field.options, ctx.trace)
         if picked in field.options and accept(picked):
@@ -243,9 +315,13 @@ def _profile_field(field: FormField, kind: str, ctx: Context) -> Proposal:
         return fill(field, fact.value, [fact.id])
     if field.type in ("dropdown", "radio"):  # no model here: contact details never go to an LLM
         option = chooser(fact.value, field.options)
-        if option is None:
-            return ask_user(field, f'Your profile says "{fact.value}", but it is not among the options. Please choose.')
-        return fill(field, option, [fact.id], wording(option))
+        if option is not None:
+            return fill(field, option, [fact.id], wording(option))
+        close = near_option(fact.value, field.options)  # "Mobile" and "Mobile phone": proposed, to be checked
+        if close is not None:
+            return fill(field, close, [fact.id], needs_review=True, note=(
+                f'Your profile says "{fact.value}"; the closest option by name is "{close}". Please check.'))
+        return ask_user(field, f'Your profile says "{fact.value}", but it is not among the options. Please choose.')
     return fill(field, fact.value, [fact.id])
 
 
@@ -372,11 +448,16 @@ def _education_field(field: FormField, kind: str, edu: Education, ctx: Context) 
     if kind == "field_of_study":
         if not edu.field_of_study:
             return ask_user(field, f'HonestApply could not read the field of study in "{edu.degree}".')
-        proposal = _from_menu(field, edu.field_of_study, ids, ctx, chooser=choose_subject_option)
+        # an entry with a comma is never proposed here: the panel would split it into several entries
+        usable = field.model_copy(update={"options": [o for o in field.options if split_commas(o) == [o]]})
+        # Sure only if the menu has the whole name. Otherwise the first of its subjects that the menu has is proposed
+        # to review ("Data Science" before "Management"); if it has none, the closest entry, also to review.
+        proposal = _from_menu(usable, edu.field_of_study, ids, ctx, near=choose_subject_option,
+                              main=subjects(edu.field_of_study)[0])
         one_subject = [s for s in subjects(edu.field_of_study) if simplify(s) == simplify(proposal.value)]
-        if proposal.state == "fill" and not proposal.needs_review and one_subject and len(subjects(edu.field_of_study)) > 1:
-            proposal.note = (f'{proposal.note} Your degree is in "{edu.field_of_study}"; this list has no entry for all '
-                             f'of it, so its first subject found in the list is proposed.').strip()
+        if proposal.state == "fill" and one_subject and len(subjects(edu.field_of_study)) > 1:
+            proposal.note = (f'Your degree is in "{edu.field_of_study}"; this list has no entry for all of it, so its '
+                             "first subject found in the list is proposed. Please check.")
         return proposal
     if kind == "grade":
         return fill(field, edu.grade, ids) if edu.grade else ask_user(field, "Your CV gives no grade for this degree.")

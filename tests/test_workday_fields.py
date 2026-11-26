@@ -265,14 +265,60 @@ def test_a_long_menu_with_look_alike_names(value, options, expected):
 
 
 def test_the_model_only_sees_short_menus(context, calls):
-    """When the rules find no option, the model may pick from a short menu; a long one goes to the user."""
+    """When the rules find no option, the model may pick from a short menu. From a long one it only ever sees
+    the few entries closest in meaning, found by search; here the stand-in search finds none, so the user is asked."""
     def school(options):
         return FormField(field_id="education-1--schoolName", label="Education 1: School or University", type="dropdown", options=options)
     long_menu = [f"University {n}" for n in range(MAX_PICK_OPTIONS + 1)]
     result = map_form_fields("my_experience", [school(long_menu)], context)[0]
-    assert result.state == "ask_user" and calls == []
+    assert result.state == "ask_user" and calls == [("closest", "LUISS Guido Carli")]   # searched, never shown whole
+    calls.clear()
     map_form_fields("my_experience", [school(long_menu[:MAX_PICK_OPTIONS])], context)
     assert calls == [("pick", "Education 1: School or University")]
+
+
+# what a real list of 323 fields of study has near Giulia's degrees (26 Nov): no "Data Science"
+FIELDS = sorted(["Accounting", "African Languages, Literatures, and Linguistics", "Business Administration/Management",
+                 "Computer Systems Analysis", "Data Processing", "Economics", "Managerial Economics", "Statistics", "Zoology"]
+                + [f"Another field {n}" for n in range(40)])
+
+
+def field_of_study(n=1):
+    return FormField(field_id=f"education-{n}--fieldOfStudy", label=f"Education {n}: Field of Study", type="dropdown", options=FIELDS)
+
+
+def test_a_long_menu_without_the_cvs_wording_gets_the_closest_entry_to_review(context, calls):
+    seen = {}
+    context.closest = lambda text, options, k: seen.setdefault("searched", options) and ["Statistics", "Data Processing", "Computer Systems Analysis", "Economics"]
+    context.pick_closest = lambda label, cv_fact, options, trace: seen.setdefault("shown", options) and "Statistics"
+    p = map_form_fields("my_experience", [field_of_study(1)], context)[0]
+    assert (p.state, p.value, p.evidence_ids, p.needs_review) == ("fill", "Statistics", ["EDU1"], True)   # never ticked
+    assert 'no entry for "Data Science and Management"' in p.note and "It is a suggestion" in p.note
+    assert len(seen["shown"]) <= MAX_PICK_OPTIONS                              # the model saw the shortlist, not 49 options
+    assert not any("," in option for option in seen["searched"])               # an entry with a comma is never proposed
+
+
+def test_the_search_in_a_long_menu_starts_from_the_first_subject(context):
+    """Filippo's rule: for "Data Science and Management" what matters most is Data Science, not Management."""
+    seen = {}
+    context.closest = lambda text, options, k: seen.setdefault("searched", text) and ["Computer Science", "Statistics"]
+    context.pick_closest = lambda label, cv_fact, options, trace: seen.setdefault("asked", cv_fact) and "Statistics"
+    map_form_fields("my_experience", [field_of_study(1)], context)
+    assert seen == {"searched": "Data Science", "asked": "Data Science and Management (main subject: Data Science)"}
+
+
+def test_a_long_menu_where_the_model_finds_nothing_close_goes_to_the_user(context):
+    context.closest = lambda text, options, k: ["Statistics", "Data Processing"]
+    context.pick_closest = lambda label, cv_fact, options, trace: None
+    p = map_form_fields("my_experience", [field_of_study(1)], context)[0]
+    assert p.state == "ask_user" and "The closest are: Statistics, Data Processing." in p.note   # still a help
+    context.pick_closest = lambda label, cv_fact, options, trace: "Astrophysics"                  # not in the shortlist
+    assert map_form_fields("my_experience", [field_of_study(1)], context)[0].state == "ask_user"
+
+
+def test_a_long_menu_that_has_the_subject_needs_no_search(context, calls):
+    p = map_form_fields("my_experience", [field_of_study(2)], context)[0]      # BSc Economics and Management
+    assert (p.state, p.value, p.needs_review) == ("fill", "Economics", True) and calls == []   # a part of the name: to review
 
 
 # ---------------------------------------------------------------- Skills: choosing among the entries the list showed
@@ -348,8 +394,8 @@ def test_field_of_study_takes_the_first_subject_by_rule(context, calls):
     field = FormField(field_id="education-1--fieldOfStudy", label="Education 1: Field of Study", type="dropdown",
                       options=["Data Science", "Data Analytics", "Management", "Statistics"])
     p = map_form_fields("my_experience", [field], context)[0]
-    assert (p.state, p.value, p.evidence_ids, p.needs_review) == ("fill", "Data Science", ["EDU1"], False)
-    assert "first subject" in p.note and calls == []                           # explained, and no model call
+    assert (p.state, p.value, p.evidence_ids, p.needs_review) == ("fill", "Data Science", ["EDU1"], True)
+    assert "first subject" in p.note and calls == []                           # explained, to review, and no model call
 
 
 def test_an_option_chosen_by_the_model_is_shown_unticked(context):
@@ -362,3 +408,50 @@ def test_an_option_chosen_by_the_model_is_shown_unticked(context):
     exact = FormField(field_id="education-1--fieldOfStudy", label="Education 1: Field of Study", type="dropdown",
                       options=["Data Science and Management", "Statistics"])
     assert not map_form_fields("my_experience", [exact], context)[0].needs_review   # found by the rules: ticked
+
+
+# ---------------------------------------------------------------- a look-alike is not the same thing (26 Nov)
+
+# from the real list of 323 fields of study that produced the mistake
+REAL_FIELDS = sorted(["Range Science and Management", "Agricultural Business and Management", "Business Administration/Management",
+                      "Computer and Information Science", "Data Processing", "Economics", "Managerial Economics", "Statistics",
+                      "Land Use Planning and Management", "Webmaster and Web Management", "Music Management", "Zoology"]
+                     + [f"Another field {n}" for n in range(20)])
+
+
+def test_a_look_alike_name_is_never_taken_for_the_cvs_field_of_study(context, calls):
+    """On a real site the backend chose "Range Science and Management" for "Data Science and Management", ticked,
+    because the two names share 87% of their letters; it was written into the form. Now a name must BE the CV's."""
+    field = FormField(field_id="education-1--fieldOfStudy", label="Education 1: Field of Study", type="dropdown", options=REAL_FIELDS)
+    p = map_form_fields("my_experience", [field], context)[0]
+    assert p.state == "ask_user" and p.value == ""            # the stand-in search and model find nothing: the user decides
+    assert ("closest", "Data Science") in calls               # the search ran: no rule answered before it
+    context.closest = lambda text, options, k: ["Statistics", "Data Processing", "Computer and Information Science"]
+    context.pick_closest = lambda label, cv_fact, options, trace: "Statistics"
+    p = map_form_fields("my_experience", [field], context)[0]
+    assert (p.value, p.needs_review) == ("Statistics", True)  # a suggestion, unticked
+
+
+@pytest.mark.parametrize("label, options, field_id", [
+    ("Country", ["Australia", "Belgium"], "country--country"),                 # the profile says Italy
+    ("Province", ["Romania", "Rovigo", "Como"], "address--countryRegion"),     # the profile says Roma
+    ("City", ["Rome City", "Romagnano"], "address--city"),                     # the profile says Roma
+])
+def test_a_look_alike_is_never_taken_for_a_profile_fact(label, options, field_id, context, calls):
+    field = FormField(field_id=field_id, label=label, type="dropdown", options=options)
+    p = map_form_fields("my_information", [field], context)[0]
+    assert (p.state, p.value) == ("ask_user", "") and calls == []
+
+
+def test_an_option_that_contains_the_profiles_wording_is_proposed_to_review(context):
+    field = FormField(field_id="phoneNumber--phoneType", label="Phone Device Type", type="dropdown", options=["Mobile phone", "Landline"])
+    p = map_form_fields("my_information", [field], context)[0]
+    assert (p.state, p.value, p.evidence_ids, p.needs_review) == ("fill", "Mobile phone", ["PRF6"], True)
+    assert 'closest option by name is "Mobile phone"' in p.note
+
+
+def test_a_university_that_only_looks_like_the_cvs_goes_to_the_model_and_then_to_the_user(context, calls):
+    field = FormField(field_id="education-2--schoolName", label="Education 2: School or University", type="dropdown",
+                      options=["Università di Bolzano", "Università di Bergamo", "Other"])   # the CV says Università di Bologna
+    p = map_form_fields("my_experience", [field], context)[0]
+    assert p.state == "ask_user" and calls == [("pick", "Education 2: School or University")]   # the stand-in model says none

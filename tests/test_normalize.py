@@ -74,10 +74,23 @@ def test_university_names():
 
 
 def test_options():
+    """An option is the value only if its name is the same (case, accents, punctuation and spaces aside)."""
+    from honestapply.normalize import near_option
     assert choose_option("italy", ["France", "Italy"]) == "Italy"
     assert choose_option("Mobile", ["Landline", "Mobile"]) == "Mobile"
     assert choose_option("Italy (+39)", ["France (+33)", "Italy (+39)"]) == "Italy (+39)"
+    assert choose_option("Forli-Cesena", ["Forlì-Cesena", "Ferrara"]) == "Forlì-Cesena"
+    assert choose_option("Power BI", ["PowerBI", "Tableau"]) == "PowerBI"
     assert choose_option("Portugal", ["France", "Italy"]) is None
+    # look-alikes: until 26 Nov these were taken as the same thing
+    assert choose_option("Data Science and Management", ["Range Science and Management", "Statistics"]) is None
+    assert choose_option("Austria", ["Australia", "Belgium"]) is None
+    assert choose_option("Università di Pisa", ["Università di Pavia", "Other"]) is None
+    assert choose_option("Mobile", ["Mobile phone", "Landline"]) is None
+    # close by name: found, but only to be proposed for a check
+    assert near_option("Mobile", ["Mobile phone", "Landline"]) == "Mobile phone"
+    assert near_option("Python", ["Python IDLE", "C Python"]) is None        # two contain it: no choice
+    assert near_option("Austria", ["Australia", "Belgium"]) is None
 
 
 def test_field_of_study_takes_the_first_subject_the_menu_has():

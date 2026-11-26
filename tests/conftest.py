@@ -49,5 +49,13 @@ def context(cv_lines, calls):
         calls.append(("pick", label))
         return None
 
+    def closest(text, options, k):
+        calls.append(("closest", text))
+        return []   # the stand-in search finds nothing; a test that needs a shortlist sets context.closest itself
+
+    def pick_closest(label, cv_fact, options, trace):
+        calls.append(("pick_closest", label))
+        return None
+
     return Context(cv_lines, parse_cv_entries(cv_lines), load_profile(PROFILE), lambda: [], "", Trace("test"),
-                   tailor=tailor, pick=pick)
+                   tailor=tailor, pick=pick, closest=closest, pick_closest=pick_closest)
