@@ -61,6 +61,9 @@ A `fill` can carry `needs_review: true`: the backend has a value but is not sure
 C1?", because the CV does not list German). `showProposals` then leaves the box unticked and adds the mark "check this". It is one
 line: `checkbox.checked = !toCheck`. The value is written only if the user ticks it, so nothing unsure is approved by default.
 
+**Round buttons (a Yes / No question).** `readFields` sends them as type `radio` with the labels as options. `pickInFields` finds the
+label with the approved name and clicks the button it points to, through `clickInField` like every other click.
+
 ## Voluntary Disclosures
 `readFields` returns no field on a step that is not one of the three. On Voluntary Disclosures the panel shows one grey line and no
 button to write. *Why?* Those answers are personal and voluntary: a tool that fills them would be deciding for the user.
@@ -68,6 +71,8 @@ button to write. *Why?* Those answers are personal and voluntary: a tool that fi
 ## Questions you may get
 - **What if I open the panel on the form, without "Check my fit"?** `openOnForm` sees that the tab is on a form step and opens part 2,
   with a line saying no posting was checked. Values still come from the CV; the job descriptions are just not adapted to the job.
+- **How does it remember "How did you hear about us?"** After writing, if the user typed an answer in the panel, `saveAnswers` reads the
+  form again and keeps question and answer in `chrome.storage.local`. Next time the same question arrives with the box already filled.
 - **Where does the human approve?** Values are shown with their source before anything touches the form; one click fills the ticked
   ones; nothing is saved until the user clicks Save and Continue, and HonestApply cannot click it (`clickInField` refuses it).
 - **Can text from a posting attack the panel?** It is always written with `textContent`, so it stays text. The backend also lists

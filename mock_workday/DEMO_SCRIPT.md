@@ -23,7 +23,7 @@ Left column: what to do. Right column: what to say. Sentences in **bold** are th
 | Click **Yes** to "Apply?". The form opens. | "Nothing happens before this answer. With No, it stops." |
 | **Propose values** on My Information. | "It reads the fields of this step, opens each dropdown to see its real options, and asks for proposals." |
 | Point at a proposal and its source. Type `linkedin` under "How Did You Hear About Us?". | "Each value shows where it comes from. This one is not in the CV, so it asks me." |
-| Click **Write approved values**. | "One click approves what is ticked. Ten fields filled, one answered by me." |
+| Click **Write approved values**. | "One click approves what is ticked. Ten fields filled, one answered by me. 'Have you already worked here?' is proposed as No but not ticked: the CV lists no job there, and I am the one who confirms." |
 | Click the page's **Save and Continue** yourself. | "**It cannot click this button. The code refuses it.**" |
 | Propose and write on My Experience. Point at Skills. | "Dates, descriptions, the degree, the CV file. In Skills it found Python and SQL. **It did not pick Excel: Workday's list says Microsoft Excel, and choosing the closest entry would be inventing.**" |
 | Stay on Skills one more second. | "**On the real Workday site this search cannot be driven by an extension, so Skills is left to the user there. Our mock is kinder on this point.**" |

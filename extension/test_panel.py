@@ -86,7 +86,7 @@ with sync_playwright() as p:
         if TYPE_ANSWERS:
             panel.evaluate("""() => document.querySelectorAll('#proposals li > input, #proposals li > textarea').forEach((box) => {
                 const question = box.closest('li').querySelector('label').innerText;
-                if (box.value === '' && question.includes('?')) box.value = box.tagName === 'TEXTAREA' ? 'A test answer.' : 'yes'; })""")
+                if (box.value === '' && question.includes('?')) box.value = box.tagName === 'TEXTAREA' ? 'A test answer.' : question.includes('How Did You Hear') ? 'linkedin' : 'yes'; })""")
             panel.evaluate("() => document.querySelectorAll('#proposals li.review input[type=checkbox]').forEach((box) => { box.checked = true; })")
         lines = panel.evaluate("""() => { const items = [...document.querySelectorAll('#proposals li')];
             const boxes = [...document.querySelectorAll('#proposals li > input, #proposals li > textarea')];
@@ -140,6 +140,9 @@ with sync_playwright() as p:
     panel.click("#propose")
     panel.wait_for_function("() => document.querySelectorAll('#proposals li').length > 0", timeout=200000)
     out["proposals without a posting"] = panel.inner_text("#stepName") + ": " + str(panel.evaluate("() => document.querySelectorAll('#proposals li').length")) + " lines"
+    if TYPE_ANSWERS:                       # an answer typed in the panel earlier must come back by itself in the same question
+        out["answer remembered without a click"] = panel.evaluate("""() => { const line = [...document.querySelectorAll('#proposals li')].find((li) => li.innerText.includes('How Did You Hear'));
+            return line.querySelector('input:not([type=checkbox])').value + ' | ' + line.querySelector('.source').innerText; }""")
 
     print(json.dumps(out, indent=1, ensure_ascii=False))
     print("\n| Step | Fields | Filled by HonestApply | Proposed, for the user to check | Answered by the user in the panel | Left to the user in the form | Blocked |")

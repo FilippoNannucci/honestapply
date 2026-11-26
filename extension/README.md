@@ -119,6 +119,10 @@ On Workday these fields cannot be written: a value is chosen by clicking.
 panel may be a part of the name, if only one option contains it (`linkedin` for "Job Board - Linkedin", `yes` for "Yes").
 
 ## The one place where HonestApply clicks
+Since 26 Nov it also clicks one of a field's own round buttons: a Yes / No question such as "Have you already worked for this
+company?" is read as a field of type `radio`, with the buttons' labels as its options, and is set by clicking the button whose
+label has exactly the approved name.
+
 `clickInField`, inside `pickInFields` in `page.js`, holds the only `.click(` of the extension (search the folder to check).
 It clicks an element only if it is one of these, and visible:
 - the field's own dropdown button (to open or close its list);
@@ -135,7 +139,10 @@ done for every dropdown of the step, also for one the backend will then mark as 
 Some Application Questions are left to the user by the backend ("you decide"). They come back from one application to the
 next, so the panel can remember them. This is the panel's own memory. The backend's agent has a second one, a file of saved
 answers that it matches by meaning and cites as `ANS1`, `ANS2`, …: those arrive as normal proposals, ticked or to check.
-- **Save my answers on this page** (`saveAnswers`): reads the step again and keeps, for each field that was left to the user
+- **By itself:** when the user typed an answer in one of the panel's boxes, "Write approved values" ends by calling `saveAnswers`,
+  so the answer is remembered without another click. What is kept is what the form holds after writing: "linkedin" typed in the
+  panel is remembered as the entry that was chosen ("Job Board - Linkedin"). An answer that found no entry is not kept.
+- **Save my answers on this page** (`saveAnswers`), for answers given in the form by hand: reads the step again and keeps, for each field that was left to the user
   ("you decide"), the question and the answer that is in the form now, with today's date. It does not matter whether the answer was
   typed in the panel or given in the form. They are kept in `chrome.storage.local`, in this browser.
 - Next time, when a "you decide" question has **the same text** (capital letters and spaces aside, see `questionKey`), its answer

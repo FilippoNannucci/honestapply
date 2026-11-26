@@ -386,7 +386,9 @@ async function loadAnswers() {
   savedAnswers = stored.answers || {};
 }
 
-// "Save my answers on this page": read the answers that are in the form now and keep them in this browser, by question.
+// Read the answers that are in the form now and keep them in this browser, by question. It runs by itself after "Write approved
+// values" when the user typed an answer in the panel, and with the button "Save my answers on this page" (for answers given in the form).
+// What is kept is what the form holds, so "linkedin" typed in the panel is remembered as the entry that was chosen.
 // Only for the fields HonestApply left to the user ("you decide"). Blocked fields are never saved, and nothing goes to the backend.
 async function saveAnswers() {
   try {
@@ -528,6 +530,8 @@ async function writeApproved() {
       + (notFound.length > 0 ? " No option with the same name for " + notFound.join("; ") + ". Choose them yourself." : "")
       + " Check everything, then click Save and Continue yourself.";
     await showWhatIsLeft();
+    // The user typed an answer in the panel: remember it now, without another click, for the next form with the same question.
+    if (answers.some((answer) => answer.input.value.trim() !== "")) await saveAnswers();
   } catch (error) {
     showStatus("HonestApply cannot write on this page.");
   }

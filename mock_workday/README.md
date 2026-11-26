@@ -86,6 +86,8 @@ Written by hand for Giulia Rossi and E1, in the shape of contract v1.1. `match.j
 - Contact details cite one profile fact each (`PRF1` first name … `PRF11` country), with the values of Giulia's fictional profile
   (`data/cvs/cv_01_giulia_rossi.profile.yaml`).
 - A checkbox value is `"true"` or `"false"`.
+- "Have you already worked for …?" (round buttons, copied from a real site) is answered "No" with `needs_review`, citing the CV's jobs,
+  as the real backend does.
 - The phone number is proposed without the country prefix, because the form has a separate Country Phone Code.
 - Skills and Field of Study are proposed in the CV's words, with a note to pick the closest entry in Workday's list.
 - `fill_application_questions.json` is not written by hand: it is the answer of the real backend (the agent, `qwen3:8b`) to this

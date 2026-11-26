@@ -28,6 +28,7 @@ a { color: #0875e1; }
 }
 .field.checkbox { display: flex; align-items: center; gap: 8px; }
 .field.checkbox label { margin: 0; font-weight: 400; }
+.field label.choice { display: inline; font-weight: 400; margin-right: 14px; }
 .date-parts input[type="text"] { width: 70px; }          /* the small month and year boxes */
 .panel { border: 1px solid #ddd; border-radius: 6px; padding: 4px 16px 12px; margin: 16px 0; }
 #reviewList p { margin: 4px 0; font-size: 14px; }

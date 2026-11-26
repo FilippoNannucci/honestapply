@@ -80,8 +80,11 @@ function readFields() {
     const dateParts = box.querySelectorAll('input[data-automation-id^="dateSection"]');  // month and year boxes
     const dropdownButton = box.querySelector('button[aria-haspopup]');                   // a dropdown: a button that opens a list
     const searchList = box.querySelector('[data-automation-id="multiSelectContainer"]'); // a list you search (Skills)
+    const radios = Array.from(box.querySelectorAll('input[type="radio"]'));              // a Yes / No question with round buttons
     const checkbox = box.querySelector('input[type="checkbox"]');
     const textBox = box.querySelector('textarea, input[type="text"]');
+    // The name of a round button is the text of the label that points to it.
+    const radioName = (radio) => { const itsLabel = box.querySelector('label[for="' + radio.id + '"]'); return itsLabel ? itsLabel.innerText.trim() : radio.value; };
 
     let type = "text";
     let options = [];
@@ -101,6 +104,12 @@ function readFields() {
       currentValue = Array.from(chosen).map((item) => item.innerText.trim()).join(", ");
       canWrite = false;
       picks[fieldId] = { boxName: boxName, many: true };       // not written: searched and chosen, see pickInFields
+    } else if (radios.length > 0) {
+      type = "radio";
+      options = radios.map(radioName);                         // its choices are in the page already
+      currentValue = radios.filter((radio) => radio.checked).map(radioName).join("");
+      canWrite = false;
+      picks[fieldId] = { boxName: boxName, many: false };      // not written: one of them is clicked, see pickInFields
     } else if (checkbox) {
       type = "checkbox";
       currentValue = checkbox.checked ? "true" : "false";
@@ -197,7 +206,8 @@ async function pickInFields(picks) {
   // THE ONLY PLACE WHERE HONESTAPPLY CLICKS. It clicks inside one field to set its value, and nothing else:
   //   - the field's own dropdown button, to open or close its list;
   //   - an option of the list that this button opened;
-  //   - a row of the results of the field's own search list.
+  //   - a row of the results of the field's own search list;
+  //   - one of the field's own round buttons (a Yes / No question).
   // Never the bar with Back / Save and Continue / Submit, never a button that sends a form.
   function clickInField(element, box, openedList) {
     const button = box.querySelector('button[aria-haspopup]');
@@ -205,8 +215,9 @@ async function pickInFields(picks) {
     const isOwnOption = openedList !== null && openedList.contains(element) && element.matches('[role="option"]');
     const isOwnResultRow = element.matches('[data-automation-id="promptLeafNode"]')
       && (box.contains(element) || element.closest('[role="listbox"]') !== null);
+    const isOwnRadio = element.type === "radio" && box.contains(element);
     const forbidden = element.closest('[data-automation-id="pageFooter"]') !== null || element.type === "submit";
-    if (forbidden || !element.checkVisibility() || !(isOwnButton || isOwnOption || isOwnResultRow)) return false;
+    if (forbidden || !element.checkVisibility() || !(isOwnButton || isOwnOption || isOwnResultRow || isOwnRadio)) return false;
     element.click();
     return true;
   }
@@ -224,9 +235,22 @@ async function pickInFields(picks) {
     let seenOptions = [];                                      // the names of a dropdown's options, once it has been opened
     const button = box ? box.querySelector('button[aria-haspopup]') : null;
     const search = box ? box.querySelector('[data-automation-id="multiSelectContainer"] input') : null;
+    const radios = box ? Array.from(box.querySelectorAll('input[type="radio"]')) : [];
 
-    if (!box || !box.checkVisibility() || (!button && !search)) {
+    if (!box || !box.checkVisibility() || (!button && !search && radios.length === 0)) {
       notFound.push(...pick.items);                            // not a field of the open step, or not a field to choose in
+
+    } else if (radios.length > 0) {                            // ---- round buttons (a Yes / No question) ----
+      const labels = radios.map((radio) => box.querySelector('label[for="' + radio.id + '"]')).filter((label) => label !== null);
+      seenOptions = labels.map(nameOf);
+      const item = pick.items[0];                              // undefined = only read the choices
+      const label = item === undefined ? null : findByName(labels, item, pick.partial);
+      const radio = label ? document.getElementById(label.htmlFor) : null;
+      if (radio && (radio.checked || clickInField(radio, box, null))) {
+        picked.push(nameOf(label));
+      } else if (item !== undefined) {
+        notFound.push(item + " (not among its " + labels.length + " options)");
+      }
 
     } else if (button) {                                       // ---- a dropdown ----
       const item = pick.items[0];                              // undefined = only read the options

@@ -1,6 +1,7 @@
 {
   "proposals": [
     {"field_id": "source--source", "value": "", "evidence_ids": [], "state": "ask_user", "note": "Not in the CV or the profile: choose it yourself."},
+    {"field_id": "previousWorker--candidateIsPreviousWorker", "value": "No", "evidence_ids": ["EXP1", "EXP5"], "state": "fill", "needs_review": true, "note": "Your CV lists no job at this company, so HonestApply proposes \"No\". Check it."},
     {"field_id": "country--country", "value": "Italy", "evidence_ids": ["PRF11"], "state": "fill", "note": ""},
     {"field_id": "name--legalName--firstName", "value": "Giulia", "evidence_ids": ["PRF1"], "state": "fill", "note": ""},
     {"field_id": "name--legalName--lastName", "value": "Rossi", "evidence_ids": ["PRF2"], "state": "fill", "note": ""},
@@ -24,6 +25,8 @@
     "PRF10": "Your profile · region: Roma",
     "PRF6": "Your profile · phone device type: Mobile",
     "PRF4": "Your profile · phone country code: Italy (+39)",
-    "PRF5": "Your profile · phone: 3330000000"
+    "PRF5": "Your profile · phone: 3330000000",
+    "EXP1": "Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024.",
+    "EXP5": "Teaching Assistant (Statistics I), Università di Bologna. Feb–Jun 2024."
   }
 }

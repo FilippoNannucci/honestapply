@@ -38,6 +38,10 @@ function valueOf(field) {
   }
   const menu = field.querySelector('button[aria-haspopup="listbox"]');                // a dropdown: the text on its button
   if (menu) return menu.textContent === "Select One" ? "" : menu.textContent;
+  if (field.querySelector('input[type="radio"]')) {                                   // round buttons: the label of the chosen one
+    const chosen = field.querySelector('input[type="radio"]:checked');
+    return chosen ? field.querySelector('label[for="' + chosen.id + '"]').textContent : "";
+  }
   const input = field.querySelector("input, textarea");
   if (input.type === "checkbox") return input.checked ? "Yes" : "No";
   if (input.type === "file") return input.files.length > 0 ? input.files[0].name : "";
