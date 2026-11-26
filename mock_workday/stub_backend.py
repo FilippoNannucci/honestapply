@@ -56,8 +56,11 @@ class StubHandler(BaseHTTPRequestHandler):
         # The side panel asks this first, to know that the backend is there and which CV it uses.
         if self.path == "/health":
             self.send_json(200, {"status": "ok", "model": "stub (fixed answers, no model)", "cv": "cv_01_giulia_rossi.md"})
+        elif self.path == "/entries":
+            # How many jobs, degrees and languages the CV has: the extension opens that many entries on My Experience.
+            self.send_json(200, json.loads((RESPONSES / "entries.json").read_text(encoding="utf-8")))
         else:
-            self.send_json(404, {"detail": "The stub only knows GET /health, POST /match and POST /fill"})
+            self.send_json(404, {"detail": "The stub only knows GET /health, GET /entries, POST /match and POST /fill"})
 
     def do_OPTIONS(self):
         # A web page (not the extension) asks permission before a POST to another address. Say yes, and say that it happened.

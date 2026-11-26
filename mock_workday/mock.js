@@ -79,7 +79,8 @@ const LISTS = {
                  "Management", "Mathematics", "Statistics"],
 };
 
-document.querySelectorAll('[data-automation-id="multiSelectContainer"]').forEach((container) => {
+// Make one list work: typing, results, chosen entries.
+function setUpList(container) {
   const names = LISTS[container.dataset.list];
   const chips = container.querySelector(".chips");
   const search = container.querySelector("input");
@@ -122,10 +123,12 @@ document.querySelectorAll('[data-automation-id="multiSelectContainer"]').forEach
     if (event.key === "Enter") setTimeout(showResults, 300);   // real Workday answers after a moment, so the mock waits too
     if (event.key === "Escape") results.hidden = true;
   });
-});
+}
+document.querySelectorAll('[data-automation-id="multiSelectContainer"]').forEach(setUpList);
 
 // ---------- dropdowns, like on Workday: a button that opens a list of options ----------
 let openMenu = null;                                           // { button, list } while a dropdown is open
+let menuCount = 0;                                             // to give every list its own id
 
 function closeMenu() {
   if (!openMenu) return;
@@ -135,7 +138,10 @@ function closeMenu() {
   openMenu = null;
 }
 
-document.querySelectorAll('button[aria-haspopup="listbox"]').forEach((button, number) => {
+// Make one dropdown work.
+function setUpDropdown(button) {
+  menuCount = menuCount + 1;
+  const number = menuCount;
   button.addEventListener("click", (event) => {
     event.stopPropagation();                                   // so the "click anywhere else" below does not close it at once
     const wasOpen = openMenu !== null && openMenu.button === button;
@@ -165,8 +171,28 @@ document.querySelectorAll('button[aria-haspopup="listbox"]').forEach((button, nu
     button.setAttribute("aria-controls", list.id);
     openMenu = { button: button, list: list };
   });
-});
+}
+document.querySelectorAll('button[aria-haspopup="listbox"]').forEach(setUpDropdown);
 document.addEventListener("click", closeMenu);                 // a click anywhere else closes the open dropdown
+
+// ---------- sections that start empty, like on Workday: "Add" opens one more entry ----------
+let nextNumber = 107;                                          // Workday gives every entry a number of its own; so does the mock
+
+document.querySelectorAll('[data-automation-id="add-button"]').forEach((button) => {
+  button.addEventListener("click", () => {
+    const section = button.closest('[role="group"]');
+    const panels = section.querySelector(".panels");
+    const position = panels.children.length + 1;               // 1 for the first entry of this section, 2 for the second…
+    const html = document.getElementById("template-" + section.dataset.template).innerHTML
+      .replaceAll("{N}", nextNumber).replaceAll("{P}", position);
+    nextNumber = nextNumber + 1;
+    panels.insertAdjacentHTML("beforeend", html);
+    const panel = panels.lastElementChild;                     // the new entry: make its lists and dropdowns work
+    panel.querySelectorAll('[data-automation-id="multiSelectContainer"]').forEach(setUpList);
+    panel.querySelectorAll('button[aria-haspopup="listbox"]').forEach(setUpDropdown);
+    button.textContent = "Add Another";
+  });
+});
 
 nextButton.addEventListener("click", () => {
   if (current < steps.length - 1) showStep(current + 1);

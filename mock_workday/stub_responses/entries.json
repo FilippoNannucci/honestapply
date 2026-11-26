@@ -1,0 +1,12 @@
+{
+  "work_experience": 2,
+  "education": 2,
+  "languages": 3,
+  "evidence": {
+    "EXP1": "Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024.",
+    "EXP5": "Teaching Assistant (Statistics I), Università di Bologna. Feb–Jun 2024.",
+    "EDU1": "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30.",
+    "EDU2": "BSc Economics and Management, Università di Bologna. 2021–2024. Final grade 105/110.",
+    "LNG1": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)"
+  }
+}

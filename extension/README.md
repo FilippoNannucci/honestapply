@@ -5,13 +5,13 @@ A Chrome extension with no libraries and no build step: Chrome loads these files
 **Status (21 Nov 2026).** On the mock site with the stub backend the panel does the whole path: it reads the posting, calls
 `POST /match`, asks "Apply?", opens the application form, then on each step reads the fields, calls `POST /fill`, shows the proposals
 and, with one click, fills what is left ticked:
-- text, dates and tick boxes are written;
+- text and dates are written; a tick box is clicked when it has to change (real Workday accepts only a click on it);
 - dropdowns are opened and the option with the same name is clicked;
 - in lists you search (Skills, Field of Study) each entry is searched and the one with the same name is clicked;
 - the CV file saved in the panel is attached.
 
 For a field it cannot propose ("you decide") the user types the answer in the panel. After filling, the panel lists what is still empty.
-On the mock: 11 of 13 fields of My Information with one typed answer, and 20 of the 22 things to fill in My Experience.
+On the mock (numbers in `TEST_REPORT.md`): 43 of 57 fields filled after one click per step, 4 more proposed for the user to check.
 
 On a real Workday form (one step tried, 21 Nov): reading the fields, writing text and choosing in a dropdown work. Searching a list
 does not: see "Known limits".
@@ -70,7 +70,7 @@ has loaded. So the user sees whose CV the proposals will come from before anythi
    `applyFlowMyExpPage`: the same name in every language; the English name in the progress bar is only a fallback), then every visible box marked
    `formField-…`. For each it returns the name (`field_id`), the question, the kind of field, whether it is required and what is in
    it now. It also says how each field can be filled:
-   - `targets`: fields that are **written** (text, dates, tick boxes);
+   - `targets`: fields that are **written** (text, dates);
    - `picks`: fields where a value is **chosen** by clicking inside the field (dropdowns, lists you search).
 2. For each dropdown, `pickInFields` is asked to open it, read its options and close it again, without choosing anything. The
    options go into the field's `options`, so the backend can propose a value that really is one of them. This takes about half a
@@ -93,7 +93,7 @@ A list you search (Skills, Field of Study) cannot show its options, so its `opti
 1. `writeValues` (in the page) sets the values that are written, and tells the page they changed:
    - text: the value;
    - date: `06/2024` goes into the month box and the year box, `2025` into a year box;
-   - tick box: ticked for `"true"`, unticked for `"false"`.
+   - tick box: not written. `pickInFields` clicks it when `"true"` / `"false"` is not what it shows already.
 2. `attachFile` attaches the CV file, if the step asks for one.
 3. `pickInFields` chooses the values of dropdowns and lists (next section).
 4. The panel says how many values were written, how many were chosen, and which ones had no option with the same name, with what
@@ -118,7 +118,24 @@ On Workday these fields cannot be written: a value is chosen by clicking.
 "Pers Mobile": nothing is chosen, the panel says so, and the user chooses. There is one exception: an answer the **user** typed in the
 panel may be a part of the name, if only one option contains it (`linkedin` for "Job Board - Linkedin", `yes` for "Yes").
 
-## The one place where HonestApply clicks
+## Opening the entries of the CV: `addEntries`
+On a real Workday site My Experience starts empty: Work Experience, Education and Languages show only an "Add" button, so there is
+no field to fill until an entry is open. When "Propose values" is clicked on that step:
+1. `openEntries` (panel) asks the backend `GET /entries`: how many jobs, degrees and languages the CV has. Rules only, no model.
+2. `addEntries` (page) finds the three sections by their title, in English or in Italian ("Work Experience" / "Esperienza
+   lavorativa", "Education" / "Istruzione", "Languages" / "Lingue"), counts the entries already open in each, and presses that
+   section's "Add" until there are as many as the CV has. After each press it checks that the new entry is of the right kind
+   (its fields start with `workExperience-`, `education-`, `language-`); if not, it stops.
+3. The panel says what was pressed ("2 in Work Experience, 2 in Education, 3 in Languages"), reads the fields again and calls `/fill`.
+
+It never deletes an entry, never presses "Add" in another section (Certifications, Websites) and never more than the CV has.
+On a site in another language the sections are not recognised: nothing is pressed and the panel asks the user to press Add.
+
+## The two places where HonestApply clicks
+There are two, each with its own guard: `clickInField` (inside one field, below) and `clickAdd` (a section's "Add" button, above).
+On real Workday "Add" is a button of type submit, like "Save and Continue"; `clickAdd` accepts only a button marked `add-button`
+inside one of the three sections, and refuses anything in the page's footer.
+
 Since 26 Nov it also clicks one of a field's own round buttons: a Yes / No question such as "Have you already worked for this
 company?" is read as a field of type `radio`, with the buttons' labels as its options, and is set by clicking the button whose
 label has exactly the approved name.
@@ -202,8 +219,9 @@ during the wait on purpose: a second press would ask the model the same thing ag
 is Voluntary Disclosures the panel says so in a grey line ("HonestApply does not work on this step…") and shows no button to write.
 
 ## Rules kept in the code
-- The extension clicks in one place only, and only inside a field to set its value (see above). It never clicks a button of the
-  page: not Save and Continue, not Submit, not Back, not Add.
+- The extension clicks in two places only: inside a field to set its value, and on the "Add" button of Work Experience, Education
+  and Languages to open the entries of the CV (see above). It never clicks Save and Continue, Submit or Back, and it never
+  deletes an entry.
 - Only a `fill` proposal gets a tick box. For `ask_user` the only thing that can be filled is what the user typed.
   `gap` and `blocked` get neither, so nothing can reach them. A tick box of the form is never answered from the panel.
 - A proposal is chosen in a dropdown or a list only if an option has exactly its name. It never picks "the closest one".
@@ -225,7 +243,9 @@ is Voluntary Disclosures the panel says so in a grey line ("HonestApply does not
   On that step the panel filled 15 of 16 fields: the lists City, Country Phone Code and "How did you hear about us?", three
   dropdowns, the Yes / No question and seven text boxes. Only the optional phone extension was left.
   A name is still chosen only when it is exactly the proposed one, so Skills can still miss entries that Workday names differently.
-- **Not tried on real Workday yet:** the lists of My Experience (Skills, Field of Study), dates read back, the "Add" buttons.
+- **Not tried on real Workday yet:** the "Add" buttons pressed by the extension (built on the mock, from the structure read on a
+  real page). Dates: the fix was checked by hand on a real page, not yet through the panel. Skills on a real site: 2 of 6 entered,
+  because Workday's list names the others differently ("Microsoft Excel", "Structured Query Language (SQL)").
 - **The real backend** (tried on 24 Nov with the same requests, sent from the shell): it accepts the field names and, now that the
   dropdown options are sent, proposes Country, Province, Country Phone Code and Degree with an exact option. Still to fix on its side:
   it proposes the phone number for "Phone Extension", it does not recognise "Phone Device Type", and it leaves Skills and Field of

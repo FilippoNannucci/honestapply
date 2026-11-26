@@ -8,9 +8,9 @@ browser. No answer was typed for the user, so the table shows what HonestApply d
 | Step | Fields | Filled by HonestApply | Proposed, for the user to check | Answered by the user in the panel | Left to the user in the form | Blocked |
 |---|---|---|---|---|---|---|
 | My Information | 14 | 10 | 1 | 2 | 1 | 0 |
-| My Experience | 22 | 19 | 0 | 1 | 2 | 0 |
+| My Experience | 37 | 32 | 0 | 1 | 4 | 0 |
 | Application Questions | 6 | 1 | 3 | 1 | 0 | 1 |
-| **Total** | **42** | **30** | **4** | **4** | **3** | **1** |
+| **Total** | **57** | **43** | **4** | **4** | **5** | **1** |
 
 The stub answers for My Information and My Experience are written by hand. Those for Application Questions are a recording of the
 real backend (the agent, `qwen3:8b`, 25 Nov, 58 s for the six questions), replayed by the stub.
@@ -24,9 +24,14 @@ How to read the columns:
   worked for this company?", answered "No" because the CV lists no job there.
 - **Answered by the user in the panel:** fields the backend leaves to the user ("you decide"); the panel gives a box to type the
   answer in, and remembers it for the next application with the same question.
-- **Left to the user in the form:** HonestApply could not finish them. Here: the "I have a preferred name" tick box; Field of Study,
-  where Workday's list has no entry with the CV's wording; Skills, where 2 of the 4 proposed entries were found (Python, SQL) and
-  2 were not (Excel, Power BI).
+- **Left to the user in the form:** HonestApply could not finish them. Here: the "I have a preferred name" tick box; Field of Study
+  of the two degrees, where Workday's list has no entry with the CV's wording; Skills, where 2 of the 4 proposed entries were found
+  (Python, SQL) and 2 were not (Excel, Power BI); and "I am fluent in this language" for English, which the backend leaves to the
+  user (the CV says C1).
+
+My Experience starts empty, as on a real site. Before proposing, HonestApply asked the backend how many entries the CV has
+(`GET /entries`: 2 jobs, 2 degrees, 3 languages) and pressed "Add" seven times: 2 in Work Experience, 2 in Education, 3 in Languages.
+It pressed nothing in Certifications and Websites, and a second "Propose values" added nothing more.
 - **Blocked:** never touched (a voluntary-disclosure question placed among the Application Questions).
 
 The Voluntary Disclosures step is not in the table: HonestApply refuses the whole step and reads nothing there.

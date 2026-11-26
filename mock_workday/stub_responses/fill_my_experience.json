@@ -20,6 +20,21 @@
     {"field_id": "education-1--gradeAverage", "value": "28.5", "evidence_ids": ["EDU1"], "state": "fill", "note": "Out of 30."},
     {"field_id": "education-1--firstYearAttended", "value": "2025", "evidence_ids": ["EDU1"], "state": "fill", "note": ""},
     {"field_id": "education-1--lastYearAttended", "value": "2027", "evidence_ids": ["EDU1"], "state": "fill", "note": "Expected."},
+    {"field_id": "education-2--schoolName", "value": "Università di Bologna", "evidence_ids": ["EDU2"], "state": "fill", "note": ""},
+    {"field_id": "education-2--degree", "value": "Bachelor's Degree", "evidence_ids": ["EDU2"], "state": "fill", "note": ""},
+    {"field_id": "education-2--fieldOfStudy", "value": "Economics and Management", "evidence_ids": ["EDU2"], "state": "fill", "note": ""},
+    {"field_id": "education-2--gradeAverage", "value": "105/110", "evidence_ids": ["EDU2"], "state": "fill", "note": ""},
+    {"field_id": "education-2--firstYearAttended", "value": "2021", "evidence_ids": ["EDU2"], "state": "fill", "note": ""},
+    {"field_id": "education-2--lastYearAttended", "value": "2024", "evidence_ids": ["EDU2"], "state": "fill", "note": ""},
+    {"field_id": "language-1--language", "value": "Italian", "evidence_ids": ["LNG1"], "state": "fill", "note": ""},
+    {"field_id": "language-1--native", "value": "true", "evidence_ids": ["LNG1"], "state": "fill", "note": ""},
+    {"field_id": "language-1--4c1e9aa3e8b20001", "value": "5 - Fluent", "evidence_ids": ["LNG1"], "state": "fill", "note": "Your CV says \"native\"; the form has no such level, so this is the closest one that is not higher."},
+    {"field_id": "language-2--language", "value": "English", "evidence_ids": ["LNG1"], "state": "fill", "note": ""},
+    {"field_id": "language-2--native", "value": "", "evidence_ids": [], "state": "ask_user", "note": "Your CV says English: \"C1\". You decide if that is \"fluent\"."},
+    {"field_id": "language-2--4c1e9aa3e8b20001", "value": "4 - Advanced", "evidence_ids": ["LNG1"], "state": "fill", "note": ""},
+    {"field_id": "language-3--language", "value": "Spanish", "evidence_ids": ["LNG1"], "state": "fill", "note": ""},
+    {"field_id": "language-3--native", "value": "false", "evidence_ids": ["LNG1"], "state": "fill", "note": "Already correct in the form."},
+    {"field_id": "language-3--4c1e9aa3e8b20001", "value": "3 - Intermediate", "evidence_ids": ["LNG1"], "state": "fill", "note": ""},
     {"field_id": "skills--skills", "value": "Python, SQL, Excel, Power BI", "evidence_ids": ["SKL1"], "state": "fill", "note": "Workday has its own list: search each skill and pick the closest entry."}
   ],
   "evidence": {
@@ -30,6 +45,8 @@
     "EXP5": "Teaching Assistant (Statistics I), Università di Bologna. Feb–Jun 2024.",
     "EXP6": "Ran weekly exercise sessions for about 60 students.",
     "EDU1": "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30.",
-    "SKL1": "Python (pandas, scikit-learn, matplotlib), SQL (PostgreSQL), Excel, Power BI"
+    "SKL1": "Python (pandas, scikit-learn, matplotlib), SQL (PostgreSQL), Excel, Power BI",
+    "EDU2": "BSc Economics and Management, Università di Bologna. 2021–2024. Final grade 105/110.",
+    "LNG1": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)"
   }
 }

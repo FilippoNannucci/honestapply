@@ -25,7 +25,8 @@ Left column: what to do. Right column: what to say. Sentences in **bold** are th
 | Point at a proposal and its source. Type `linkedin` under "How Did You Hear About Us?". | "Each value shows where it comes from. This one is not in the CV, so it asks me." |
 | Click **Write approved values**. | "One click approves what is ticked. Ten fields filled, one answered by me. 'Have you already worked here?' is proposed as No but not ticked: the CV lists no job there, and I am the one who confirms." |
 | Click the page's **Save and Continue** yourself. | "**It cannot click this button. The code refuses it.**" |
-| Propose and write on My Experience. Point at Skills. | "Dates, descriptions, the degree, the CV file. In Skills it found Python and SQL. **It did not pick Excel: Workday's list says Microsoft Excel, and choosing the closest entry would be inventing.**" |
+| Save and Continue. Show My Experience: only "Add" buttons. Click **Propose values**. | "A real Workday form starts empty here. HonestApply asks our backend how many jobs, degrees and languages my CV has, and presses Add that many times: two, two and three. **These are the only buttons of the page it presses. It never deletes an entry and never presses Save.**" |
+| Click **Write approved values**. Point at Skills. | "Dates, descriptions, the degrees, the languages, the CV file. In Skills it found Python and SQL. **It did not pick Excel: Workday's list says Microsoft Excel, and choosing the closest entry would be inventing.**" |
 | Stay on Skills one more second. | "**We tried one real Workday site: the lists you search work there too, on the first step. Skills on a real site is not measured yet.**" |
 | Save and Continue. Propose on Application Questions. | "These are not CV questions. Here an agent answers from two places: the CV and the answers I saved in earlier applications. These answers were recorded from our real backend: live it takes about a minute." |
 | Point at the work permit: "Yes", ticked. | "Same question as one I already answered, for a job in the same country: it reuses my answer and shows it." |
@@ -42,6 +43,6 @@ Left column: what to do. Right column: what to say. Sentences in **bold** are th
 - Anything else: switch to the recording.
 
 ## Limits to say if asked
-- **Add buttons:** it never adds a Work Experience or Education panel; the user does.
+- **Add buttons:** it presses Add only in Work Experience, Education and Languages, up to the number of entries in the CV, and only where the section's title is in English or Italian. Certifications and Websites are left to the user.
 - **Real Workday:** one real site, the My Information step, fictional data, nothing saved: 15 of 16 fields filled after one click. The other steps are not measured yet.
 - **The numbers** come from one fictional CV on our mock: an example, not a statistic.

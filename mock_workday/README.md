@@ -68,7 +68,10 @@ One thing is assumed, not seen: that the box around a field inside a repeated pa
   one: "Microsoft Excel" but no "Excel", "Microsoft Power BI" but no "Power BI", no "Data Science and Management".
   **One difference that matters:** the mock starts the search on a simulated Enter key; real Workday ignores it. So the extension can
   search these lists here and cannot on real Workday.
-- Two Work Experience panels and one Education panel are already there. On real Workday the user adds them with "Add".
+- My Experience starts empty, as on real Workday: Work Experience, Education, Certifications, Languages and Websites are sections
+  (`role="group"`, `aria-labelledby="…-section"`) with only an "Add" button (`add-button`, type submit as on the real page).
+  `mock.js` opens one more entry at each click, from the section's `<template>`, with a number of its own (107, 108, …).
+  The Languages entry is simplified: language, "I am fluent", and one level ("Overall") instead of five.
   Certifications and Websites are left out.
 - All steps are in the page and three are hidden. Real Workday keeps only the open step in the page.
 - Save and Continue does not check required fields. Submit sends nothing.

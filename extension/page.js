@@ -92,7 +92,9 @@ function readFields() {
     let canWrite = true;                                       // false = the value can only be chosen with clicks
     if (dateParts.length > 0) {
       type = "date";
-      currentValue = Array.from(dateParts).map((part) => part.value).filter((value) => value !== "").join("/");
+      // Workday shows June as "6": the month is given back with two digits, "06/2024", the format of the contract.
+      const twoDigits = (part) => part.getAttribute("data-automation-id").includes("Month") ? part.value.padStart(2, "0") : part.value;
+      currentValue = Array.from(dateParts).filter((part) => part.value !== "").map(twoDigits).join("/");
     } else if (dropdownButton) {
       type = "dropdown";                                       // its options are not in the page until it is opened: the panel adds them later
       // An empty dropdown has no value behind its button. Its text ("Select One", "Selezionare un valore") changes with the language.
@@ -114,6 +116,8 @@ function readFields() {
     } else if (checkbox) {
       type = "checkbox";
       currentValue = checkbox.checked ? "true" : "false";
+      canWrite = false;                                        // real Workday takes a tick box only from a click on it
+      picks[fieldId] = { boxName: boxName, many: false };      // not written: clicked when it must change, see pickInFields
     } else if (textBox) {
       type = textBox.tagName === "TEXTAREA" ? "textarea" : "text";
       currentValue = textBox.value;
@@ -127,8 +131,78 @@ function readFields() {
   return { step: step, fields: fields, targets: targets, picks: picks, fileUpload: fileUpload };
 }
 
+// Opens the entries of the CV on My Experience. On Workday each section (Work Experience, Education, Languages) starts empty,
+// with only an "Add" button, so there is nothing to fill until an entry is open. `wanted` says how many entries the CV has:
+// { work_experience: 2, education: 2, languages: 3 }. A section's Add is pressed until the section has that many entries.
+// It never deletes an entry. Returns one line per section: { section, had, added, problem }.
+async function addEntries(wanted) {
+  const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+  // The three sections HonestApply opens entries in: their names in English and in Italian, and how the names of the fields
+  // of their entries start. A site in another language is not recognised: nothing is pressed there.
+  const kinds = [
+    { key: "work_experience", names: ["work experience", "esperienza lavorativa"], prefix: "workExperience-" },
+    { key: "education", names: ["education", "istruzione"], prefix: "education-" },
+    { key: "languages", names: ["languages", "lingue"], prefix: "language-" },
+  ];
+  const page = document.querySelector('[data-automation-id="applyFlowMyExpPage"]');
+  if (!page || !page.checkVisibility()) return [];             // only on the My Experience step
+
+  // THE SECOND PLACE WHERE HONESTAPPLY CLICKS (the other one is clickInField, in pickInFields).
+  // It clicks the "Add" button of one of the three sections above, and nothing else: never the bar with
+  // Back / Save and Continue / Submit, never a button outside that section.
+  function clickAdd(button, section) {
+    const isOwnAdd = button.matches('button[data-automation-id="add-button"]') && section.contains(button) && page.contains(section);
+    const forbidden = button.closest('[data-automation-id="pageFooter"]') !== null;
+    if (!isOwnAdd || forbidden || !button.checkVisibility()) return false;
+    button.click();
+    return true;
+  }
+
+  const sections = Array.from(page.querySelectorAll('[role="group"][aria-labelledby$="-section"]'));
+  const report = [];
+  for (const kind of kinds) {
+    const line = { section: kind.key, had: 0, added: 0, problem: "" };
+    report.push(line);
+    const section = sections.find((candidate) => {             // the section whose title is one of this kind's names
+      const title = document.getElementById(candidate.getAttribute("aria-labelledby"));
+      return title !== null && kind.names.includes(title.innerText.trim().toLowerCase());
+    });
+    if (!section) {
+      line.problem = "section not found";
+      continue;
+    }
+    const entries = () => section.querySelectorAll('[aria-labelledby$="-panel"]');
+    line.had = entries().length;
+    const target = Math.min(wanted[kind.key] || 0, 10);        // as many as the CV has, and never more than 10
+
+    while (entries().length < target) {
+      const count = entries().length;
+      const button = section.querySelector('button[data-automation-id="add-button"]');
+      if (!button || !clickAdd(button, section)) {
+        line.problem = "no Add button";
+        break;
+      }
+      for (let tries = 0; tries < 15 && entries().length === count; tries++) await sleep(200);   // wait for the new entry
+      if (entries().length === count) {
+        line.problem = "Add opened no entry";
+        break;
+      }
+      // Check the new entry is of the kind we wanted: the names of its fields start with this section's own word.
+      const newest = entries()[entries().length - 1];
+      const field = newest.querySelector("[data-fkit-id]");
+      if (!field || !field.getAttribute("data-fkit-id").startsWith(kind.prefix)) {
+        line.problem = "Add opened another kind of entry";
+        break;
+      }
+      line.added = line.added + 1;
+    }
+  }
+  return report;
+}
+
 // Writes approved values into the form. `writes` is a list of { boxName, value }. Returns how many were written.
-// It sets values; it never clicks. So it fills text, dates and tick boxes. Dropdowns and lists are for pickInFields.
+// It sets values; it never clicks. So it fills text and dates. Dropdowns, lists, round buttons and tick boxes are for pickInFields.
 function writeValues(writes) {
   const boxes = Array.from(document.querySelectorAll('[data-automation-id^="formField-"][data-fkit-id]'));
   let written = 0;
@@ -142,14 +216,20 @@ function writeValues(writes) {
     const checkbox = box.querySelector('input[type="checkbox"]');
     const textBox = box.querySelector('textarea, input[type="text"]');
     const changed = [];                                        // the controls we set, to tell the page afterwards
+    // Tell the page a value changed, as the user's typing would.
+    const announce = (control) => {
+      control.dispatchEvent(new Event("input", { bubbles: true }));
+      control.dispatchEvent(new Event("change", { bubbles: true }));
+    };
 
     if (dateParts.length > 0) {
       const parts = write.value.split("/");                    // "06/2024" -> month and year; "2025" -> year only
       if (parts.length !== dateParts.length) continue;
-      dateParts.forEach((part, i) => { part.value = parts[i]; changed.push(part); });
+      // One box at a time: set it and announce it before the next. Real Workday redraws the date when the month changes,
+      // and a year set before that redraw was lost.
+      dateParts.forEach((part, i) => { part.value = parts[i]; announce(part); });
     } else if (checkbox) {
-      checkbox.checked = write.value === "true";
-      changed.push(checkbox);
+      continue;                                                // a tick box is not written: pickInFields clicks it
     } else if (textBox) {
       textBox.value = write.value;
       changed.push(textBox);
@@ -157,10 +237,7 @@ function writeValues(writes) {
       continue;
     }
 
-    for (const control of changed) {                           // tell the page the value changed, as the user's typing would
-      control.dispatchEvent(new Event("input", { bubbles: true }));
-      control.dispatchEvent(new Event("change", { bubbles: true }));
-    }
+    changed.forEach(announce);
     written = written + 1;
   }
   return written;
@@ -208,7 +285,8 @@ async function pickInFields(picks) {
   //   - the field's own dropdown button, to open or close its list;
   //   - an option of the list that this button opened;
   //   - a row of the results of the field's own search list;
-  //   - one of the field's own round buttons (a Yes / No question).
+  //   - one of the field's own round buttons (a Yes / No question);
+  //   - the field's own tick box.
   // Never the bar with Back / Save and Continue / Submit, never a button that sends a form.
   function clickInField(element, box, openedList) {
     const button = box.querySelector('button[aria-haspopup]');
@@ -216,7 +294,7 @@ async function pickInFields(picks) {
     const isOwnOption = openedList !== null && openedList.contains(element) && element.matches('[role="option"]');
     const isOwnResultRow = element.matches('[data-automation-id="promptLeafNode"]')
       && (box.contains(element) || element.closest('[role="listbox"]') !== null);
-    const isOwnRadio = element.type === "radio" && box.contains(element);
+    const isOwnRadio = (element.type === "radio" || element.type === "checkbox") && box.contains(element);   // round button or tick box
     const forbidden = element.closest('[data-automation-id="pageFooter"]') !== null || element.type === "submit";
     if (forbidden || !element.checkVisibility() || !(isOwnButton || isOwnOption || isOwnResultRow || isOwnRadio)) return false;
     element.click();
@@ -249,9 +327,18 @@ async function pickInFields(picks) {
     const button = box ? box.querySelector('button[aria-haspopup]') : null;
     const search = box ? box.querySelector('[data-automation-id="multiSelectContainer"] input') : null;
     const radios = box ? Array.from(box.querySelectorAll('input[type="radio"]')) : [];
+    const tickBox = box && !button && !search ? box.querySelector('input[type="checkbox"]') : null;
 
-    if (!box || !box.checkVisibility() || (!button && !search && radios.length === 0)) {
+    if (!box || !box.checkVisibility() || (!button && !search && radios.length === 0 && !tickBox)) {
       notFound.push(...pick.items);                            // not a field of the open step, or not a field to choose in
+
+    } else if (tickBox) {                                      // ---- a tick box: "true" = ticked, "false" = not ticked ----
+      const item = pick.items[0];                              // undefined = nothing to do
+      if (item !== undefined) {
+        // Setting it from code is not enough on real Workday: the page only believes a click. Click it only if it must change.
+        if (tickBox.checked === (item === "true") || clickInField(tickBox, box, null)) picked.push(item);
+        else notFound.push(item);
+      }
 
     } else if (radios.length > 0) {                            // ---- round buttons (a Yes / No question) ----
       const labels = radios.map((radio) => box.querySelector('label[for="' + radio.id + '"]')).filter((label) => label !== null);

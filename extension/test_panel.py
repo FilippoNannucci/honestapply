@@ -117,6 +117,14 @@ with sync_playwright() as p:
     for key, title in STEPS:
         fill_step(title)
         if key == "my_experience":
+            out["Add pressed by HonestApply"] = panel.inner_text("#entriesNote")
+            out["'I am fluent' tick boxes on the page (Italian, English, Spanish)"] = page.evaluate(
+                "() => [...document.querySelectorAll('[data-fkit-id$=\"--native\"] input')].map((box) => box.checked).join(', ')")
+            count_entries = "() => [...document.querySelectorAll('[role=\"group\"][aria-labelledby$=\"-section\"]')].map((s) => document.getElementById(s.getAttribute('aria-labelledby')).innerText + ' ' + s.querySelectorAll('[aria-labelledby$=\"-panel\"]').length).join(', ')"
+            out["entries on the page"] = page.evaluate(count_entries)
+            panel.click("#propose")            # a second "Propose values" must not add anything more
+            panel.wait_for_function("() => document.querySelectorAll('#proposals li').length > 0 && !document.getElementById('propose').disabled", timeout=200000)
+            out["entries after a second Propose values"] = page.evaluate(count_entries) + " | note: '" + panel.inner_text("#entriesNote") + "'"
             out["skills"] = page.evaluate("() => [...document.querySelectorAll('[data-fkit-id=\"skills--skills\"] [data-automation-id=\"selectedItem\"]')].map((c) => c.innerText.trim())")
         next_step()
 

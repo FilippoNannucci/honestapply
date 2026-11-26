@@ -424,11 +424,36 @@ async function showWhatIsLeft() {
   leftTitle.hidden = left.length === 0;
 }
 
+// My Experience only. Ask the backend how many jobs, degrees and languages the CV has (GET /entries, no model), then let the
+// page press "Add" until each section has that many entries. Returns the sentence the panel shows about it.
+async function openEntries() {
+  let counts;
+  try {
+    const response = await fetch(BACKEND + "/entries", { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error("no answer");
+    counts = await response.json();
+  } catch (error) {
+    return "HonestApply could not ask how many entries your CV has. Press Add yourself for each job, degree and language, then click Propose values again.";
+  }
+  showStatus("Opening the entries of your CV…");
+  const report = (await runInPage(addEntries, [counts])).result;
+  const names = { work_experience: "Work Experience", education: "Education", languages: "Languages" };
+  const added = report.filter((line) => line.added > 0).map((line) => line.added + " in " + names[line.section]);
+  const problems = report.filter((line) => line.problem !== "").map((line) => names[line.section] + " (" + line.problem + ")");
+  let sentence = "";
+  if (added.length > 0) sentence = "HonestApply pressed Add for the entries of your CV: " + added.join(", ") + ".";
+  if (problems.length > 0) {
+    sentence = sentence + " It could not open the entries of: " + problems.join("; ") + ". Press Add there yourself, then click Propose values again.";
+  }
+  return sentence.trim();
+}
+
 // "Propose values": read the fields of the open step, send them to /fill, show the proposals.
 async function proposeValues() {
   proposeButton.disabled = true;
   proposalsList.textContent = "";
   document.getElementById("stepName").textContent = "";
+  document.getElementById("entriesNote").textContent = "";
   writeButton.hidden = true;
   writeResult.textContent = "";
   leftTitle.hidden = true;
@@ -441,7 +466,12 @@ async function proposeValues() {
     } catch (error) {
       throw new Error("HonestApply cannot read this page. Open a Workday application form.");
     }
-    const form = page.result;
+    let form = page.result;
+    if (form.step === "my_experience") {
+      // Each section of this step starts empty: open as many entries as the CV has, then read the fields again.
+      document.getElementById("entriesNote").textContent = await openEntries();
+      form = (await runInPage(readFields)).result;
+    }
     if (form.step === "" && form.stepName.includes("Voluntary Disclosures")) {
       // The clearest "no" of HonestApply: on this step nothing is read, proposed or written.
       document.getElementById("stepName").textContent = "Voluntary Disclosures";
@@ -484,8 +514,8 @@ function asPick(pick, value, label, partial) {
 // "Write approved values": write the proposals still ticked and the answers the user typed, attach the CV file if ticked,
 // and choose the ticked values in dropdowns and lists. The only clicks are inside those fields (see pickInFields in page.js).
 async function writeApproved() {
-  const writes = [];                                         // values to write: text, dates, tick boxes
-  const picks = [];                                          // values to choose: dropdowns and lists
+  const writes = [];                                         // values to write: text and dates
+  const picks = [];                                          // values to choose with a click: dropdowns, lists, tick boxes
   for (const approval of approvals) {
     if (approval.checkbox.checked) writes.push({ boxName: approval.boxName, value: approval.value });
   }
@@ -525,7 +555,7 @@ async function writeApproved() {
     }
 
     showStatus("");
-    writeResult.textContent = written + " value(s) written, " + chosen + " chosen in dropdowns and lists." + fileNote
+    writeResult.textContent = written + " value(s) written, " + chosen + " chosen (dropdowns, lists, tick boxes)." + fileNote
       + (missed > 0 ? " " + missed + " could not be written." : "")
       + (notFound.length > 0 ? " No option with the same name for " + notFound.join("; ") + ". Choose them yourself." : "")
       + " Check everything, then click Save and Continue yourself.";
