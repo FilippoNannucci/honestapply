@@ -47,6 +47,10 @@ T5:
     similarity: 0.901
     CB_text: Enrolled in a Master's in Data Science, Statistics, Economics or similar
     LE_text: Master's degree in Data Science, Statistics, Economics or similar
+  - CB: 11   # paired by hand (bge-m3 similarity 0.71, below the 0.75 threshold)
+    LE: 17
+    CB_text: Good knowledge of SQL
+    LE_text: SQL
   - CB: 12
     LE: 11
     similarity: 0.927
@@ -77,12 +81,8 @@ T5:
     similarity: 1.0
     CB_text: Italian language
     LE_text: Italian language
-  only_CB:
-  - row: 11
-    text: Good knowledge of SQL
-  only_LE:
-  - row: 17
-    text: SQL
+  only_CB: []
+  only_LE: []
 E1:
   labellers:
   - CB

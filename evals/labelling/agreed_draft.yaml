@@ -9,21 +9,20 @@ T2:
     - {text: "Strong academic performance", kind: must_have, status: covered, evidence: "Current GPA 28.5/30"}   # evidence of CB; LE wrote "Current GPA 28.5/30; Final grade 105/110"
     - {text: "Spanish or Portuguese (native/fluent)", kind: must_have, status: partial, evidence: "Spanish (B1)"}
     - {text: "English (native/fluent)", kind: must_have, status: covered, evidence: "English (C1, IELTS 7.5)"}
-    - {text: "Evidence of leadership, teamwork, extracurriculars or other achievements", kind: nice_to_have, status: covered, evidence: "Teaching Assistant (Statistics I)... Ran weekly exercise sessions for about 60 students"}   # TODO: agree. LE: {text: "Leadership, extracurricular involvement or other achievements", kind: nice_to_have, status: partial, evidence: "Teaching Assistant (Statistics I)"}
+    - {text: "Evidence of leadership, teamwork, extracurriculars or other achievements", kind: nice_to_have, status: partial, evidence: "Teaching Assistant (Statistics I)... Ran weekly exercise sessions for about 60 students"}   # evidence of CB; LE wrote "Teaching Assistant (Statistics I)"
     - {text: "Internship of 8-24 weeks starting in February or September 2027", kind: must_have, status: missing, evidence: null}   # TODO: agree. Only LE listed it
 
 T5:
   labelled_by: [CB, LE]
   requirements:
     - {text: "Enrolled in a Master's in Data Science, Statistics, Economics or similar", kind: must_have, status: covered, evidence: "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected)"}
+    - {text: "Good knowledge of SQL", kind: must_have, status: covered, evidence: "SQL (PostgreSQL)"}
     - {text: "Hands-on experience building dashboards in Tableau", kind: must_have, status: partial, evidence: "Built weekly sales dashboards in Power BI for 40 stores"}   # evidence of CB; LE wrote "Power BI"
     - {text: "Good knowledge of Excel (pivot tables, lookups)", kind: must_have, status: covered, evidence: "Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL)"}   # TODO: agree. LE: {text: "Excel (pivot tables, lookups)", kind: must_have, status: partial, evidence: "Excel"}
     - {text: "Fluent English", kind: must_have, status: covered, evidence: "English (C1, IELTS 7.5)"}
     - {text: "Tableau Desktop Specialist certification", kind: nice_to_have, status: missing, evidence: null}
     - {text: "Python for data analysis", kind: nice_to_have, status: covered, evidence: "Python (pandas, scikit-learn, matplotlib)"}   # evidence of CB; LE wrote "Logistic regression and random forest in Python (pandas, scikit-learn) on a 50k-row telecom dataset; AUC 0.84."
     - {text: "Italian language", kind: nice_to_have, status: covered, evidence: "Italian (native)"}
-    - {text: "Good knowledge of SQL", kind: must_have, status: covered, evidence: "SQL (PostgreSQL)"}   # TODO: agree. Only CB listed it
-    - {text: "SQL", kind: must_have, status: covered, evidence: "SQL (PostgreSQL)"}   # TODO: agree. Only LE listed it
 
 E1:
   labelled_by: [CB, LE]

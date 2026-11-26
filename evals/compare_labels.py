@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_FOLDER = ROOT / "evals/labelling"
 DEFAULT_CASES = ROOT / "evals/cases.yaml"
 CHECK_CASES = {"E1", "A1", "A2"}
-NOT_CASES = {"Guide", "CV"}
+NOT_CASES = {"Guide", "CV"}   # template sheets, skipped without a note
 STATUSES = ["covered", "partial", "missing"]
 
 # header in row 8 → field; a header matches when it starts with the key ("Requirement (short, English)")
@@ -131,9 +131,21 @@ def draft_counts(cases_file: Path) -> dict[str, int]:
             if c["id"] in CHECK_CASES and isinstance(c["expected"].get("requirements"), list)}
 
 
-def read_folder(folder: Path, drafts: dict[str, int]) -> dict[str, dict[str, Sheet]]:
-    """case → labeller → sheet, for every *_labels.xlsx in the folder."""
+def case_ids(cases_file: Path) -> set[str] | None:
+    """The case ids in cases.yaml; None when there is no cases file (then every sheet but Guide and CV is read)."""
+    if not cases_file.exists():
+        return None
+    return {c["id"] for c in yaml.safe_load(cases_file.read_text(encoding="utf-8"))["cases"]}
+
+
+def read_folder(folder: Path, drafts: dict[str, int],
+                cases: set[str] | None = None) -> tuple[dict[str, dict[str, Sheet]], list[str]]:
+    """case → labeller → sheet, for every *_labels.xlsx in the folder, and a note per sheet skipped.
+
+    Only sheets named like a case in cases.yaml are read: a sheet a labeller added for themselves
+    ("Confronto CB-LE") is skipped with a note."""
     by_case: dict[str, dict[str, Sheet]] = {}
+    skipped: list[str] = []
     for path in sorted(folder.glob("*_labels.xlsx")):
         if path.name.startswith("~$"):   # Excel lock file
             continue
@@ -143,11 +155,14 @@ def read_folder(folder: Path, drafts: dict[str, int]) -> dict[str, dict[str, She
             for ws in wb.worksheets:
                 if ws.title in NOT_CASES:
                     continue
+                if cases is not None and ws.title not in cases:
+                    skipped.append(f"skipped sheet '{ws.title}' in {path.name}: not a case id in cases.yaml")
+                    continue
                 sheet = read_sheet(ws, labeller, ws.title, path.name, drafts.get(ws.title, 0))
                 by_case.setdefault(ws.title, {})[labeller] = sheet
         finally:
             wb.close()
-    return by_case
+    return by_case, skipped
 
 
 # ------------------------------------------------------------------ aligning
@@ -350,7 +365,9 @@ def _default_embed(texts: list[str]) -> np.ndarray:
 def run(folder: Path, cases_file: Path, only_case: str | None, threshold: float, dry_run: bool,
         embed=None) -> tuple[str, list[str]]:
     embed = embed or _default_embed
-    by_case = read_folder(folder, draft_counts(cases_file))
+    by_case, skipped = read_folder(folder, draft_counts(cases_file), case_ids(cases_file))
+    for note in skipped:
+        print(note, file=sys.stderr)
     if only_case and only_case not in by_case:
         raise SystemExit(f"no sheet called {only_case} in {folder}")
     alignment_file = folder / "alignment.yaml"
