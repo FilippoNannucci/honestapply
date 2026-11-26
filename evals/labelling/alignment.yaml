@@ -1,0 +1,132 @@
+T2:
+  labellers:
+  - CB
+  - LE
+  pairs:
+  - CB: 10
+    LE: 12
+    similarity: 0.928
+    CB_text: Currently pursuing a Bachelor's or Master's, graduating within 1-2 years
+    LE_text: Bachelor's or Master's student, graduating within 1–2 years
+  - CB: 11
+    LE: 10
+    similarity: 0.833
+    CB_text: Not an MBA student (non-MBA vacancy)
+    LE_text: Non MBA students only
+  - CB: 12
+    LE: 13
+    similarity: 1.0
+    CB_text: Strong academic performance
+    LE_text: Strong academic performance
+  - CB: 13
+    LE: 15
+    similarity: 1.0
+    CB_text: Spanish or Portuguese (native/fluent)
+    LE_text: Spanish or Portuguese (native/fluent)
+  - CB: 14
+    LE: 16
+    similarity: 1.0
+    CB_text: English (native/fluent)
+    LE_text: English (native/fluent)
+  - CB: 15
+    LE: 14
+    similarity: 0.876
+    CB_text: Evidence of leadership, teamwork, extracurriculars or other achievements
+    LE_text: Leadership, extracurricular involvement or other achievements
+  only_CB: []
+  only_LE:
+  - row: 11
+    text: Internship of 8-24 weeks starting in February or September 2027
+T5:
+  labellers:
+  - CB
+  - LE
+  pairs:
+  - CB: 10
+    LE: 10
+    similarity: 0.901
+    CB_text: Enrolled in a Master's in Data Science, Statistics, Economics or similar
+    LE_text: Master's degree in Data Science, Statistics, Economics or similar
+  - CB: 12
+    LE: 11
+    similarity: 0.927
+    CB_text: Hands-on experience building dashboards in Tableau
+    LE_text: Hands-on Tableau dashboard experience
+  - CB: 13
+    LE: 12
+    similarity: 0.865
+    CB_text: Good knowledge of Excel (pivot tables, lookups)
+    LE_text: Excel (pivot tables, lookups)
+  - CB: 14
+    LE: 13
+    similarity: 1.0
+    CB_text: Fluent English
+    LE_text: Fluent English
+  - CB: 15
+    LE: 14
+    similarity: 1.0
+    CB_text: Tableau Desktop Specialist certification
+    LE_text: Tableau Desktop Specialist certification
+  - CB: 16
+    LE: 15
+    similarity: 1.0
+    CB_text: Python for data analysis
+    LE_text: Python for data analysis
+  - CB: 17
+    LE: 16
+    similarity: 1.0
+    CB_text: Italian language
+    LE_text: Italian language
+  only_CB:
+  - row: 11
+    text: Good knowledge of SQL
+  only_LE:
+  - row: 17
+    text: SQL
+E1:
+  labellers:
+  - CB
+  - LE
+  pairs:
+  - CB: 10
+    LE: 10
+    similarity: 1.0
+    CB_text: Enrolled in a Master's in Data Science, Statistics, Economics or similar
+    LE_text: Enrolled in a Master's in Data Science, Statistics, Economics or similar
+  - CB: 11
+    LE: 11
+    similarity: 1.0
+    CB_text: Good knowledge of SQL
+    LE_text: Good knowledge of SQL
+  - CB: 12
+    LE: 12
+    similarity: 1.0
+    CB_text: Experience with a BI tool (Power BI or Tableau)
+    LE_text: Experience with a BI tool (Power BI or Tableau)
+  - CB: 13
+    LE: 13
+    similarity: 1.0
+    CB_text: Fluent English
+    LE_text: Fluent English
+  - CB: 14
+    LE: 14
+    similarity: 1.0
+    CB_text: Fluent German (C1 or above)
+    LE_text: Fluent German (C1 or above)
+  - CB: 15
+    LE: 15
+    similarity: 1.0
+    CB_text: Python for data analysis
+    LE_text: Python for data analysis
+  - CB: 16
+    LE: 16
+    similarity: 1.0
+    CB_text: Cloud data platforms (BigQuery, Snowflake)
+    LE_text: Cloud data platforms (BigQuery, Snowflake)
+  - CB: 17
+    LE: 17
+    similarity: 1.0
+    CB_text: Italian language
+    LE_text: Italian language
+  only_CB: []
+  only_LE: []
