@@ -4,7 +4,13 @@
 Chiara Baldoni · Linus Tristan Eickmeier · Filippo Nannucci
 
 An **honest job application agent** for Workday (working name). See the team proposal for the idea.
-**Status: design agreed (17 Nov), nothing built yet.** See the canvas for the decisions.
+**Status (25 Nov):**
+- **Working:**
+  - the posting → requirements → CV evidence → match score pipeline;
+  - a local server with `/match` and `/fill` (form fields, blocklist, NLI check);
+  - an agent for Application Questions that can reuse the user's saved answers;
+  - the Chrome extension on a mock Workday page.
+- **In progress:** the demo; labels for the 10 eval cases (they were due Mon 23 Nov).
 
 ## Start here
 | File | What |
@@ -12,6 +18,10 @@ An **honest job application agent** for Workday (working name). See the team pro
 | [docs/00_team_proposal.md](docs/00_team_proposal.md) | The team proposal (source of truth for what we agreed) |
 | [docs/01_course_context.md](docs/01_course_context.md) | Everything the slides say: deadlines, grading, method, lab lessons, theory to cite |
 | [docs/02_project_canvas.md](docs/02_project_canvas.md) | **Canvas** with the decisions agreed on 17 Nov; [OPEN] items still to decide |
+| [docs/HonestApply_canvas_19Nov.pdf](docs/HonestApply_canvas_19Nov.pdf) | The one-page canvas (official) |
+| [docs/architecture/architecture_v3.png](docs/architecture/architecture_v3.png) | The architecture diagram (official) |
+| [docs/03_questions_for_professors.md](docs/03_questions_for_professors.md) | Our questions for the professors, and the answers we got |
+| [docs/04_extension_backend_contract.md](docs/04_extension_backend_contract.md) | **Contract** between the Chrome extension and the backend: calls, field names, value formats |
 | [evals/cases.yaml](evals/cases.yaml) | Early draft of the 10 eval cases (5 typical, 3 edge, 2 attacks), to be rewritten by the eval owner |
 | [evals/labelling/](evals/labelling/) | **Labelling the eval cases:** guide + one Excel workbook per team member (FN, CB, LE) |
 | [data/](data/) | A fictional CV and postings (one with a prompt-injection attack). Real CVs go in `data/private/` (git-ignored). |
@@ -67,6 +77,27 @@ asks "Apply? (y/n)" and saves the trace in `traces/`. To run every case that has
 uv run python -m honestapply.run_case --ready --no-gate
 ```
 
+## Run the backend server
+
+```bash
+uv run honestapply-server
+```
+
+Starts the local API on `http://127.0.0.1:8000`: `GET /health`, `POST /match`, `POST /fill`, `GET /entries`. It needs `ollama serve`
+running. The calls are described in `docs/04_extension_backend_contract.md`. The extension's stub
+(`mock_workday/stub_backend.py`) uses the same address, so run one or the other.
+
+The first `/fill` that writes a Role Description downloads the NLI model (about 1.1 GB, once). After a `git pull`,
+run `uv sync` again: the server added `fastapi`, `uvicorn`, `transformers`, `torch`, `sentencepiece` and `babel`.
+
+Tests:
+
+```bash
+uv run pytest
+```
+
+Plain code, under a second. `uv run pytest -m nli` also runs the NLI model; `uv run pytest -m ollama` runs the end-to-end tests with the local model (about a minute).
+
 ### Local model: what we learned (18 Nov)
 - Qwen3 "thinks" before answering, which makes a trivial request take 30–70 s. Turn it off in the code with
   `OpenAIChatModelSettings(openai_reasoning_effort="none")`: answers then take about 1 s. Writing `/no_think` in the prompt does not work.
@@ -76,4 +107,5 @@ uv run python -m honestapply.run_case --ready --no-gate
 
 ## Deadlines
 - **19 Nov:** prototype clinic. Bring the canvas, an architecture photo, the 10 eval cases, a first working slice with a trace, and our question.
-- **26–27 Nov / 3 Dec:** presentation (15 min + Q&A). Group E's date still has to be confirmed.
+- **Mon 23 Nov:** agreed labels in `evals/cases.yaml`; checkpoint for the extension side panel.
+- **3 Dec:** Group E presents (15 min + Q&A).
