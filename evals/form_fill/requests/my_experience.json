@@ -1,0 +1,340 @@
+{
+  "_comment": "My Experience of mock_workday/apply.html after the extension pressed Add up to GET /entries (2 jobs, 2 degrees, 3 languages), as page.js:readFields reads it. Field of Study and Skills are searchable lists: dropdown with no options in the first round. The resume upload is not sent; Certifications and Websites stay empty. Built by hand from apply.html on 26 Nov; no model run.",
+  "step": "my_experience",
+  "fields": [
+    {
+      "field_id": "workExperience-1--jobTitle",
+      "label": "Work Experience 1: Job Title",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-1--companyName",
+      "label": "Work Experience 1: Company",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-1--location",
+      "label": "Work Experience 1: Location",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-1--currentlyWorkHere",
+      "label": "Work Experience 1: I currently work here",
+      "type": "checkbox",
+      "options": [],
+      "required": false,
+      "current_value": "false"
+    },
+    {
+      "field_id": "workExperience-1--startDate",
+      "label": "Work Experience 1: From",
+      "type": "date",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-1--endDate",
+      "label": "Work Experience 1: To",
+      "type": "date",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-1--roleDescription",
+      "label": "Work Experience 1: Role Description",
+      "type": "textarea",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-2--jobTitle",
+      "label": "Work Experience 2: Job Title",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-2--companyName",
+      "label": "Work Experience 2: Company",
+      "type": "text",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-2--location",
+      "label": "Work Experience 2: Location",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-2--currentlyWorkHere",
+      "label": "Work Experience 2: I currently work here",
+      "type": "checkbox",
+      "options": [],
+      "required": false,
+      "current_value": "false"
+    },
+    {
+      "field_id": "workExperience-2--startDate",
+      "label": "Work Experience 2: From",
+      "type": "date",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-2--endDate",
+      "label": "Work Experience 2: To",
+      "type": "date",
+      "options": [],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "workExperience-2--roleDescription",
+      "label": "Work Experience 2: Role Description",
+      "type": "textarea",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-1--schoolName",
+      "label": "Education 1: School or University",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-1--degree",
+      "label": "Education 1: Degree",
+      "type": "dropdown",
+      "options": [
+        "High School Diploma",
+        "Bachelor's Degree",
+        "Master's Degree",
+        "Doctorate"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-1--fieldOfStudy",
+      "label": "Education 1: Field of Study",
+      "type": "dropdown",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-1--gradeAverage",
+      "label": "Education 1: Overall Result (GPA)",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-1--firstYearAttended",
+      "label": "Education 1: From",
+      "type": "date",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-1--lastYearAttended",
+      "label": "Education 1: To (Actual or Expected)",
+      "type": "date",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-2--schoolName",
+      "label": "Education 2: School or University",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-2--degree",
+      "label": "Education 2: Degree",
+      "type": "dropdown",
+      "options": [
+        "High School Diploma",
+        "Bachelor's Degree",
+        "Master's Degree",
+        "Doctorate"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-2--fieldOfStudy",
+      "label": "Education 2: Field of Study",
+      "type": "dropdown",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-2--gradeAverage",
+      "label": "Education 2: Overall Result (GPA)",
+      "type": "text",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-2--firstYearAttended",
+      "label": "Education 2: From",
+      "type": "date",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "education-2--lastYearAttended",
+      "label": "Education 2: To (Actual or Expected)",
+      "type": "date",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-1--language",
+      "label": "Languages 1: Language",
+      "type": "dropdown",
+      "options": [
+        "English",
+        "French",
+        "German",
+        "Italian",
+        "Spanish"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-1--native",
+      "label": "Languages 1: I am fluent in this language",
+      "type": "checkbox",
+      "options": [],
+      "required": false,
+      "current_value": "false"
+    },
+    {
+      "field_id": "language-1--4c1e9aa3e8b20001",
+      "label": "Languages 1: Overall",
+      "type": "dropdown",
+      "options": [
+        "1 - Beginner",
+        "2 - Elementary",
+        "3 - Intermediate",
+        "4 - Advanced",
+        "5 - Fluent"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-2--language",
+      "label": "Languages 2: Language",
+      "type": "dropdown",
+      "options": [
+        "English",
+        "French",
+        "German",
+        "Italian",
+        "Spanish"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-2--native",
+      "label": "Languages 2: I am fluent in this language",
+      "type": "checkbox",
+      "options": [],
+      "required": false,
+      "current_value": "false"
+    },
+    {
+      "field_id": "language-2--4c1e9aa3e8b20001",
+      "label": "Languages 2: Overall",
+      "type": "dropdown",
+      "options": [
+        "1 - Beginner",
+        "2 - Elementary",
+        "3 - Intermediate",
+        "4 - Advanced",
+        "5 - Fluent"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-3--language",
+      "label": "Languages 3: Language",
+      "type": "dropdown",
+      "options": [
+        "English",
+        "French",
+        "German",
+        "Italian",
+        "Spanish"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "language-3--native",
+      "label": "Languages 3: I am fluent in this language",
+      "type": "checkbox",
+      "options": [],
+      "required": false,
+      "current_value": "false"
+    },
+    {
+      "field_id": "language-3--4c1e9aa3e8b20001",
+      "label": "Languages 3: Overall",
+      "type": "dropdown",
+      "options": [
+        "1 - Beginner",
+        "2 - Elementary",
+        "3 - Intermediate",
+        "4 - Advanced",
+        "5 - Fluent"
+      ],
+      "required": true,
+      "current_value": ""
+    },
+    {
+      "field_id": "skills--skills",
+      "label": "Type to Add Skills",
+      "type": "dropdown",
+      "options": [],
+      "required": false,
+      "current_value": ""
+    }
+  ]
+}
