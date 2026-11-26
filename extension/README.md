@@ -131,8 +131,9 @@ The same helper is used to read a dropdown's options before asking the backend: 
 done for every dropdown of the step, also for one the backend will then mark as blocked: its options are read, its value is never set.
 
 ## Saved answers
-The Application Questions are not about the CV, so the backend leaves them to the user. They come back from one application to the
-next, so the panel can remember them.
+Some Application Questions are left to the user by the backend ("you decide"). They come back from one application to the
+next, so the panel can remember them. This is the panel's own memory. The backend's agent has a second one, a file of saved
+answers that it matches by meaning and cites as `ANS1`, `ANS2`, …: those arrive as normal proposals, ticked or to check.
 - **Save my answers on this page** (`saveAnswers`): reads the step again and keeps, for each field that was left to the user
   ("you decide"), the question and the answer that is in the form now, with today's date. It does not matter whether the answer was
   typed in the panel or given in the form. They are kept in `chrome.storage.local`, in this browser.

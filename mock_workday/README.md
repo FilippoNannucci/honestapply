@@ -88,5 +88,7 @@ Written by hand for Giulia Rossi and E1, in the shape of contract v1.1. `match.j
 - A checkbox value is `"true"` or `"false"`.
 - The phone number is proposed without the country prefix, because the form has a separate Country Phone Code.
 - Skills and Field of Study are proposed in the CV's words, with a note to pick the closest entry in Workday's list.
-- Every Application Question is `ask_user`, and the voluntary-disclosure one is `blocked`: this is what the real backend does until the
-  agent exists. So no stub answer shows the `gap` state at the moment; the panel still knows how to show it.
+- `fill_application_questions.json` is not written by hand: it is the answer of the real backend (the agent, `qwen3:8b`) to this
+  step, recorded on 25 Nov with Giulia's fictional CV and saved answers. One answer is ticked (a saved answer), three carry
+  `needs_review` (shown unticked, each with its reason), the motivation question is `ask_user`, the voluntary-disclosure one is `blocked`.
+- No stub answer shows the `gap` state at the moment; the panel still knows how to show it.

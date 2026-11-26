@@ -1,11 +1,16 @@
 {
   "proposals": [
-    {"field_id": "primaryQuestionnaire--4c1e9a70b2d30001", "value": "", "evidence_ids": [], "state": "ask_user", "note": "Only you can answer this."},
-    {"field_id": "primaryQuestionnaire--4c1e9a70b2d30004", "value": "", "evidence_ids": [], "state": "ask_user", "note": "Only you can answer this."},
-    {"field_id": "primaryQuestionnaire--4c1e9a70b2d30007", "value": "", "evidence_ids": [], "state": "ask_user", "note": "Only you can answer this."},
-    {"field_id": "primaryQuestionnaire--4c1e9a81c5f00001", "value": "", "evidence_ids": [], "state": "ask_user", "note": "Open questions are yours to write."},
-    {"field_id": "primaryQuestionnaire--4c1e9a81c5f00004", "value": "", "evidence_ids": [], "state": "ask_user", "note": "Only you can answer this."},
-    {"field_id": "primaryQuestionnaire--4c1e9a92d7a10001", "value": "", "evidence_ids": [], "state": "blocked", "note": "Voluntary disclosure: HonestApply never touches this field."}
+    {"field_id": "primaryQuestionnaire--4c1e9a70b2d30001", "value": "Yes", "evidence_ids": ["ANS1"], "state": "fill", "needs_review": false, "note": "Your saved answer."},
+    {"field_id": "primaryQuestionnaire--4c1e9a70b2d30004", "value": "No", "evidence_ids": ["ANS2"], "state": "fill", "needs_review": true, "note": "Check it: you saved it for a question asked differently (\"Are you bound by a non-compete agreement with a current or former employer?\")."},
+    {"field_id": "primaryQuestionnaire--4c1e9a70b2d30007", "value": "No", "evidence_ids": ["ANS3"], "state": "fill", "needs_review": true, "note": "Check it: you saved it for a question asked differently (\"Does a close relative of yours work for this company?\"); you gave it for Fictional Retail S.p.A.; this application is for Example Consulting S.r.l."},
+    {"field_id": "primaryQuestionnaire--4c1e9a81c5f00001", "value": "", "evidence_ids": [], "state": "ask_user", "needs_review": false, "note": "Neither your CV nor your saved answers say this: only you can answer."},
+    {"field_id": "primaryQuestionnaire--4c1e9a81c5f00004", "value": "No", "evidence_ids": ["LNG1"], "state": "fill", "needs_review": true, "note": "Your CV does not list this, so HonestApply proposes \"No\". Check it."},
+    {"field_id": "primaryQuestionnaire--4c1e9a92d7a10001", "value": "", "evidence_ids": [], "state": "blocked", "needs_review": false, "note": "Never filled by HonestApply (voluntary disclosure)."}
   ],
-  "evidence": {}
+  "evidence": {
+    "ANS1": "Your saved answer · \"Do you possess a valid work permit in the country where the position is based?\": Yes (10 Nov 2026, for a job in Italy)",
+    "ANS2": "Your saved answer · \"Are you bound by a non-compete agreement with a current or former employer?\": No (10 Nov 2026)",
+    "ANS3": "Your saved answer · \"Does a close relative of yours work for this company?\": No (10 Nov 2026, at Fictional Retail S.p.A.)",
+    "LNG1": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)"
+  }
 }

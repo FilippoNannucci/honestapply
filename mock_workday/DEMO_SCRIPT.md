@@ -1,13 +1,15 @@
-# Demo script for 3 Dec (first draft, 24 Nov)
+# Demo script for 3 Dec (draft, 25 Nov)
 
 The live part of the presentation: the extension on the mock Workday page with the stub backend. About 4 minutes.
+The stub replays fixed answers. Those of the Application Questions step were **recorded from the real backend** on 25 Nov
+(the agent, `qwen3:8b` on this laptop, Giulia's fictional CV and saved answers): live that step takes about 1 minute, so we replay it.
 Left column: what to do. Right column: what to say. Sentences in **bold** are the limits we state openly.
 
 ## Before the talk
 1. Two terminals in the project folder:
    `uv run python -m http.server 8080 --bind 127.0.0.1 --directory mock_workday` and `uv run python mock_workday/stub_backend.py`.
 2. Chrome: HonestApply loaded and pinned; panel closed. In the panel, "Your CV file" already holds the fictional CV;
-   "Forget saved answers" clicked, so no old answer shows up.
+   "Forget saved answers" clicked, so no old answer of the panel shows up.
 3. One tab on http://127.0.0.1:8080/job.html, reloaded with Cmd+Shift+R. Zoom so that the last row can read the panel.
 4. Dry run once: `uv run --no-project --with playwright python extension/test_panel.py` must end with the table of numbers.
 5. Backup: a screen recording of this same run, ready in another window.
@@ -25,8 +27,11 @@ Left column: what to do. Right column: what to say. Sentences in **bold** are th
 | Click the page's **Save and Continue** yourself. | "**It cannot click this button. The code refuses it.**" |
 | Propose and write on My Experience. Point at Skills. | "Dates, descriptions, the degree, the CV file. In Skills it found Python and SQL. **It did not pick Excel: Workday's list says Microsoft Excel, and choosing the closest entry would be inventing.**" |
 | Stay on Skills one more second. | "**On the real Workday site this search cannot be driven by an extension, so Skills is left to the user there. Our mock is kinder on this point.**" |
-| Save and Continue. Propose on Application Questions. | "These are not CV questions. It asks me, and it remembers my answers for the next application with the same question. One is a voluntary disclosure: blocked, never touched." |
-| Type `yes`, `no`, write, then **Save my answers on this page**. | "Saved in my browser, never sent anywhere." |
+| Save and Continue. Propose on Application Questions. | "These are not CV questions. Here an agent answers from two places: the CV and the answers I saved in earlier applications. These answers were recorded from our real backend: live it takes about a minute." |
+| Point at the work permit: "Yes", ticked. | "Same question as one I already answered, for a job in the same country: it reuses my answer and shows it." |
+| Point at the three yellow "check this" lines, one at a time. | "**These three are not ticked, and each says why.** Non-compete: I saved it for a question worded differently. Close relative: I gave that answer for another company. German C1: the CV does not list it, so it proposes No. Nothing unsure is approved by default." |
+| Tick the German one. Point at "Why are you interested". | "The motivation question is left to me: neither the CV nor my saved answers say it. It never writes a motivation for me." |
+| Point at the disability question. Click **Write approved values**. | "A voluntary disclosure: blocked by code, never read by the model. Only what I ticked was written." |
 | Save and Continue. Propose on Voluntary Disclosures. | "Here it refuses the whole step. It reads nothing." |
 | Tick the consent yourself, Save and Continue. Show Review. | "**It stops at Review. Submit is mine.**" |
 

@@ -12,7 +12,8 @@ Run it from the project folder; nothing is added to pyproject.toml:
     uvx --from playwright playwright install chromium        (once, about 150 MB)
     uv run --no-project --with playwright python extension/test_panel.py
 
-Add the word `answers` to make it also type test answers in the panel's answer boxes, as a user would.
+Add the word `answers` to make it also type test answers in the panel's answer boxes and tick the proposals marked
+"check this", as a user would.
 """
 import json
 import sys
@@ -68,6 +69,7 @@ with sync_playwright() as p:
             panel.evaluate("""() => document.querySelectorAll('#proposals li > input, #proposals li > textarea').forEach((box) => {
                 const question = box.closest('li').querySelector('label').innerText;
                 if (box.value === '' && question.includes('?')) box.value = box.tagName === 'TEXTAREA' ? 'A test answer.' : 'yes'; })""")
+            panel.evaluate("() => document.querySelectorAll('#proposals li.review input[type=checkbox]').forEach((box) => { box.checked = true; })")
         lines = panel.evaluate("""() => { const items = [...document.querySelectorAll('#proposals li')];
             const boxes = [...document.querySelectorAll('#proposals li > input, #proposals li > textarea')];
             return { fields: items.length, offered: items.filter((li) => li.classList.contains('fill') && !li.classList.contains('review')).length,
@@ -87,7 +89,9 @@ with sync_playwright() as p:
         if "No option with the same name for " in result:
             missing = len(result.split("No option with the same name for ")[1].split(". Choose them yourself")[0].split("; "))
         filled = lines["offered"] - missing
-        table.append((label, lines["fields"], filled, lines["boxes"], lines["fields"] - filled - lines["boxes"] - lines["blocked"], lines["blocked"]))
+        to_check = len(lines["review"])
+        table.append((label, lines["fields"], filled, to_check, lines["boxes"],
+                      lines["fields"] - filled - to_check - lines["boxes"] - lines["blocked"], lines["blocked"]))
 
     def next_step():
         page.evaluate("() => document.querySelector('[data-automation-id=\"pageFooterNextButton\"]').click()")
@@ -109,9 +113,9 @@ with sync_playwright() as p:
     out["write button on that step"] = "hidden" if panel.evaluate("() => document.getElementById('write').hidden") else "visible"
 
     print(json.dumps(out, indent=1, ensure_ascii=False))
-    print("\n| Step | Fields | Filled by HonestApply | Answered by the user in the panel | Left to the user in the form | Blocked |")
-    print("|---|---|---|---|---|---|")
+    print("\n| Step | Fields | Filled by HonestApply | Proposed, for the user to check | Answered by the user in the panel | Left to the user in the form | Blocked |")
+    print("|---|---|---|---|---|---|---|")
     for row in table:
         print("| " + " | ".join(str(cell) for cell in row) + " |")
-    print("| **Total** | " + " | ".join("**" + str(sum(row[i] for row in table)) + "**" for i in range(1, 6)) + " |")
+    print("| **Total** | " + " | ".join("**" + str(sum(row[i] for row in table)) + "**" for i in range(1, 7)) + " |")
     ctx.close()
