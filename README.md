@@ -14,7 +14,7 @@ An **honest job application agent** for Workday. See the team proposal for the i
   - form-fill on mock Workday: 43/59 right and ticked, 0 wrong (3 runs);
   - NLI faithfulness check: 0 misses on 19 supported claims, 8/21 false blocks (held-out v2);
   - Application Questions: agent 13/17 correct vs single call 8/17;
-  - label agreement (CB, LE): 5/24 disagreements, Cohen's kappa 0.79.
+  - label agreement (CB, LE): 3/23 disagreements, Cohen's kappa 0.79.
 - **In progress:** the presentation (3 Dec); labels for 7 of 10 eval cases (waiting for FN).
 
 ## Start here
