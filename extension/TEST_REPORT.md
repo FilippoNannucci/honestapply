@@ -37,5 +37,11 @@ recognise Phone Device Type, and proposed the phone number for Phone Extension, 
 To be measured again when those are fixed.
 
 ## Limits of these numbers
-One fictional CV, one posting, one mock form whose dropdowns and lists are kinder than real Workday's: on real Workday the lists you
-search (Skills, Field of Study) cannot be driven by the extension. An example, not a statistic.
+One fictional CV, one posting, one mock form. An example, not a statistic.
+
+## On a real Workday site (26 Nov 2026, by hand, not by `test_panel.py`)
+One real site in Italian, the My Information step, the real backend, Giulia's fictional data; nothing was saved or sent.
+After "Propose values" and one click on "Write approved values" the panel reported "7 value(s) written, 7 chosen in dropdowns and
+lists", and the page, read back, had 15 of its 16 fields filled: seven text boxes, three dropdowns, three lists you search (City,
+Country Phone Code, "How did you hear about us?", this one typed by the user in the panel), and the Yes / No question after the
+user ticked it. Left empty: the optional phone extension. The other steps of that site are not measured yet.

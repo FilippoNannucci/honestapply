@@ -79,7 +79,8 @@ button to write. *Why?* Those answers are personal and voluntary: a tool that fi
   instructions it found in the posting, and the panel shows them as a warning.
 - **Why exact names only in dropdowns and lists?** "Excel" is not "Microsoft Excel". Choosing "the closest one" would be inventing.
   Only the user's own typed answer may be a part of the name.
-- **Does it work on real Workday?** Tried on one step: reading, text and dropdowns work. Lists you search do not, because Workday
-  ignores a simulated Enter key; those are left to the user. The mock is kinder there, and we say so.
+- **Does it work on real Workday?** Tried on one real site, on the My Information step, with fictional data and nothing saved:
+  15 of 16 fields filled, lists you search included. Those needed three fixes found on the real page (Enter as key down and up,
+  closing the results, an entry Workday chooses by itself). The other steps of a real site are not measured yet.
 - **Where does personal data go?** The CV file and the saved answers stay in the browser. Only the posting text and the form's
   questions go to the backend, which runs on the same laptop with a local model.

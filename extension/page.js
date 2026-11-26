@@ -95,7 +95,8 @@ function readFields() {
       currentValue = Array.from(dateParts).map((part) => part.value).filter((value) => value !== "").join("/");
     } else if (dropdownButton) {
       type = "dropdown";                                       // its options are not in the page until it is opened: the panel adds them later
-      currentValue = dropdownButton.innerText.trim() === "Select One" ? "" : dropdownButton.innerText.trim();
+      // An empty dropdown has no value behind its button. Its text ("Select One", "Selezionare un valore") changes with the language.
+      currentValue = dropdownButton.value === "" ? "" : dropdownButton.innerText.trim();
       canWrite = false;
       picks[fieldId] = { boxName: boxName, many: false };      // not written: opened and chosen, see pickInFields
     } else if (searchList) {
@@ -226,6 +227,18 @@ async function pickInFields(picks) {
   const resultRows = () => Array.from(document.querySelectorAll('[data-automation-id="promptLeafNode"]')).filter((row) => row.checkVisibility());
   const resultsText = () => resultRows().map(nameOf).join("|");
 
+  // Close the results of a search and leave the field tidy: empty the search box, press Escape (enough for the mock), then
+  // press the mouse down on the page's empty background, which is how real Workday closes a list. That is not a click and it
+  // is on no button. Without it the list stays open and the next search would read its rows.
+  async function closeResults(search) {
+    search.value = "";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    search.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    const background = document.querySelector('[data-automation-id="applyFlowPage"]');
+    if (background) background.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    for (let tries = 0; tries < 5 && resultRows().length > 0; tries++) await sleep(200);
+  }
+
   const boxes = Array.from(document.querySelectorAll('[data-automation-id^="formField-"][data-fkit-id]'));
   const report = [];
   for (const pick of picks) {
@@ -287,27 +300,33 @@ async function pickInFields(picks) {
         search.focus();
         search.value = item;
         search.dispatchEvent(new Event("input", { bubbles: true }));
-        search.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        // Enter starts the search. Real Workday reacts when the key goes up, the mock when it goes down: send both.
+        for (const kind of ["keydown", "keyup"]) {
+          search.dispatchEvent(new KeyboardEvent(kind, { key: "Enter", keyCode: 13, which: 13, bubbles: true }));
+        }
 
         let row = null;                                        // wait up to 3 seconds for the results of this search
+        let chip = null;
         for (let tries = 0; tries < 15; tries++) {
           await sleep(200);
+          // When only one entry fits, Workday can choose it by itself, with no list of results: then it is among the chosen ones.
+          chip = findByName(Array.from(box.querySelectorAll('[data-automation-id="selectedItem"]')), item, pick.partial);
+          if (chip) break;
           row = findByName(resultRows(), item, pick.partial);
           if (row) break;                                      // an entry with this name
           const now = resultsText();
           if (now !== "" && now !== before) break;             // new results came, and none fits
         }
-        const name = row ? nameOf(row) : "";
-        if (row && clickInField(row, box, null)) {
+        const name = chip ? nameOf(chip) : row ? nameOf(row) : "";
+        if (chip || (row && clickInField(row, box, null))) {
           picked.push(name);
         } else {                                               // say what the list showed, so the user knows why
-          const shown = resultRows().length;
-          notFound.push(item + (shown === 0 ? " (the list showed nothing)" : " (the list showed " + shown + " other entries)"));
+          const shown = resultRows().map(nameOf);
+          const names = shown.slice(0, 5).join(", ") + (shown.length > 5 ? ", …" : "");
+          notFound.push(item + (shown.length === 0 ? " (the list showed nothing)" : " (the list showed: " + names + ")"));
         }
+        await closeResults(search);                            // before the next search, so that it starts from an empty list
       }
-      search.value = "";                                       // leave the field tidy: empty search box, results closed
-      search.dispatchEvent(new Event("input", { bubbles: true }));
-      search.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     }
     report.push({ boxName: pick.boxName, picked: picked, notFound: notFound, options: seenOptions });
   }

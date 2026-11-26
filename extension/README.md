@@ -97,7 +97,7 @@ A list you search (Skills, Field of Study) cannot show its options, so its `opti
 2. `attachFile` attaches the CV file, if the step asks for one.
 3. `pickInFields` chooses the values of dropdowns and lists (next section).
 4. The panel says how many values were written, how many were chosen, and which ones had no option with the same name, with what
-   the field showed instead ("not among its 7 options", "the list showed 2 other entries", "the list showed nothing").
+   the field showed instead ("not among its 7 options", "the list showed: Excel Macros, Microsoft Excel", "the list showed nothing").
    `showWhatIsLeft` then reads the step again and lists the fields still empty (`*` marks the required ones; blocked fields are not
    listed). The user fills those, checks the rest and clicks Save and Continue.
 
@@ -122,6 +122,10 @@ panel may be a part of the name, if only one option contains it (`linkedin` for 
 Since 26 Nov it also clicks one of a field's own round buttons: a Yes / No question such as "Have you already worked for this
 company?" is read as a field of type `radio`, with the buttons' labels as its options, and is set by clicking the button whose
 label has exactly the approved name.
+
+One thing is not a click but is said here for honesty: after a search in a list, `closeResults` presses the mouse down
+(a `mousedown` event, no click) on the page's empty background, because that is how real Workday closes the list of results.
+It is on no button and no field. Without it the list stays open and the next search reads the old rows.
 
 `clickInField`, inside `pickInFields` in `page.js`, holds the only `.click(` of the extension (search the folder to check).
 It clicks an element only if it is one of these, and visible:
@@ -215,10 +219,13 @@ is Voluntary Disclosures the panel says so in a grey line ("HonestApply does not
 - **Real Workday, what was tried** (21 Nov, My Information, with the same functions run in the page, not through the panel):
   `readFields` read the 13 fields correctly; a text value was registered by Workday; a dropdown was opened, an option that does not
   exist was refused and the list closed, an option that exists was chosen. The form was put back as it was.
-- **Lists you search on real Workday do not work.** Workday ignores a simulated Enter key, so the search never starts. On real
-  Workday Skills, Field of Study, "How Did You Hear About Us?" and Country Phone Code are left to the user, and the panel says so.
-  The mock accepts the simulated Enter, so there the lists are filled: the mock is kinder than Workday on this point.
-- **Not tried on real Workday:** dates, tick boxes, role descriptions, the CV file, and the whole path through the panel.
+- **Lists you search on real Workday** (26 Nov, one real site in Italian, the My Information step, fictional data, nothing saved):
+  they work. Three things were needed: Enter sent as key down and key up (Workday starts the search on key up); the results closed
+  with a mouse-down on the page background; and an entry that Workday chooses by itself, when only one fits, counted as chosen.
+  On that step the panel filled 15 of 16 fields: the lists City, Country Phone Code and "How did you hear about us?", three
+  dropdowns, the Yes / No question and seven text boxes. Only the optional phone extension was left.
+  A name is still chosen only when it is exactly the proposed one, so Skills can still miss entries that Workday names differently.
+- **Not tried on real Workday yet:** the lists of My Experience (Skills, Field of Study), dates read back, the "Add" buttons.
 - **The real backend** (tried on 24 Nov with the same requests, sent from the shell): it accepts the field names and, now that the
   dropdown options are sent, proposes Country, Province, Country Phone Code and Degree with an exact option. Still to fix on its side:
   it proposes the phone number for "Phone Extension", it does not recognise "Phone Device Type", and it leaves Skills and Field of

@@ -26,7 +26,7 @@ Left column: what to do. Right column: what to say. Sentences in **bold** are th
 | Click **Write approved values**. | "One click approves what is ticked. Ten fields filled, one answered by me. 'Have you already worked here?' is proposed as No but not ticked: the CV lists no job there, and I am the one who confirms." |
 | Click the page's **Save and Continue** yourself. | "**It cannot click this button. The code refuses it.**" |
 | Propose and write on My Experience. Point at Skills. | "Dates, descriptions, the degree, the CV file. In Skills it found Python and SQL. **It did not pick Excel: Workday's list says Microsoft Excel, and choosing the closest entry would be inventing.**" |
-| Stay on Skills one more second. | "**On the real Workday site this search cannot be driven by an extension, so Skills is left to the user there. Our mock is kinder on this point.**" |
+| Stay on Skills one more second. | "**We tried one real Workday site: the lists you search work there too, on the first step. Skills on a real site is not measured yet.**" |
 | Save and Continue. Propose on Application Questions. | "These are not CV questions. Here an agent answers from two places: the CV and the answers I saved in earlier applications. These answers were recorded from our real backend: live it takes about a minute." |
 | Point at the work permit: "Yes", ticked. | "Same question as one I already answered, for a job in the same country: it reuses my answer and shows it." |
 | Point at the three yellow "check this" lines, one at a time. | "**These three are not ticked, and each says why.** Non-compete: I saved it for a question worded differently. Close relative: I gave that answer for another company. German C1: the CV does not list it, so it proposes No. Nothing unsure is approved by default." |
@@ -43,5 +43,5 @@ Left column: what to do. Right column: what to say. Sentences in **bold** are th
 
 ## Limits to say if asked
 - **Add buttons:** it never adds a Work Experience or Education panel; the user does.
-- **Real Workday:** reading the form, writing text and choosing in dropdowns were tried on one real step. Lists you search were not possible.
+- **Real Workday:** one real site, the My Information step, fictional data, nothing saved: 15 of 16 fields filled after one click. The other steps are not measured yet.
 - **The numbers** come from one fictional CV on our mock: an example, not a statistic.
