@@ -15,6 +15,7 @@ An **honest job application agent** for Workday (working name). See the team pro
 ## Start here
 | File | What |
 |---|---|
+| [docs/05_handover.md](docs/05_handover.md) | **Start here (26 Nov):** where things stand, what is left before 3 Dec, how to run the demo |
 | [docs/00_team_proposal.md](docs/00_team_proposal.md) | The team proposal (source of truth for what we agreed) |
 | [docs/01_course_context.md](docs/01_course_context.md) | Everything the slides say: deadlines, grading, method, lab lessons, theory to cite |
 | [docs/02_project_canvas.md](docs/02_project_canvas.md) | **Canvas** with the decisions agreed on 17 Nov; [OPEN] items still to decide |
@@ -54,6 +55,12 @@ Leave `ollama serve` running in its own terminal, then in another one:
 ```bash
 ollama pull qwen3:8b
 ```
+
+```bash
+ollama pull bge-m3
+```
+
+`bge-m3` makes the embeddings that search the CV.
 
 If your laptop has less than 16 GB of RAM, use a free online tier instead (Groq or Gemini, see `.env.example`),
 **with fictional CVs only**.

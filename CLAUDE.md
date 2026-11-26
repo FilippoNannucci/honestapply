@@ -12,6 +12,10 @@ HonestApply helps a student apply on Workday honestly. It reads the posting, sco
 proposes form values that cite CV lines, and stops at Review. It never submits, never handles login or
 verification codes, and never touches voluntary disclosures.
 
+## Handover (26 Nov 2026)
+Filippo will not present on 3 Dec: Linus and Chiara carry the project and the presentation from here.
+Read `docs/05_handover.md` first: state, what is left, how to run the demo, limits, decisions already taken.
+
 ## Status (26 Nov 2026)
 - **Works:**
   - posting → requirements → CV evidence → match score, in the terminal with traces
