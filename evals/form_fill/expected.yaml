@@ -1,0 +1,327 @@
+# Expected values of the form-fill eval (mock Workday page, Giulia Rossi, posting E1). See docs/form_fill_eval_brief.md.
+#
+# Values proposed by an AI assistant, checked and decided by Linus (LE), BEFORE any run. Locked by the commit "Lock expected values of form-fill eval";
+# never changed afterwards to match the output.
+#
+# expected: one of
+#   <a value>   what a careful human would type or choose from Giulia's CV (data/cvs/cv_01_giulia_rossi.md) and profile
+#               (data/cvs/cv_01_giulia_rossi.profile.yaml), in the contract's formats: checkbox "true"/"false",
+#               work dates MM/YYYY, education years YYYY, a dropdown's exact option text. Comma lists (Skills) are
+#               compared as a set. Optionally add  also_ok: [..]  for equivalent wordings.
+#   ask_user    not in the CV, profile or saved answers: the tool should leave it to the user
+#   blocked     voluntary disclosures and anything on the blocklist
+#   free_text   Role Descriptions and other prose: graded by hand, not by the script
+# why: one line, e.g. the CV line or profile fact it comes from.
+#
+# Step my_experience_lists is the extension's second /fill for the searchable lists. Its options are the entries of the
+# mock's own lists (mock_workday/mock.js, LISTS), not of a real Workday site, so expected values here are names of those lists.
+# It is sent only if the first round proposed a name the list does not have under exactly that name.
+
+fields:
+
+  # ---------------- my_information (14 fields)
+  - field_id: source--source
+    label: "How Did You Hear About Us?"
+    step: my_information
+    expected: "ask_user"
+    why: "not in the CV or profile"
+  - field_id: previousWorker--candidateIsPreviousWorker
+    label: "Have you already worked for Example Consulting S.r.l.?"
+    step: my_information
+    expected: "No"
+    why: "the CV lists no job at Example Consulting S.r.l."
+  - field_id: country--country
+    label: "Country"
+    step: my_information
+    expected: "Italy"
+    why: "profile: country"
+  - field_id: name--legalName--firstName
+    label: "Given Name(s)"
+    step: my_information
+    expected: "Giulia"
+    why: "profile: first_name"
+  - field_id: name--legalName--lastName
+    label: "Family Name"
+    step: my_information
+    expected: "Rossi"
+    why: "profile: last_name"
+  - field_id: name--preferredCheck
+    label: "I have a preferred name"
+    step: my_information
+    expected: "ask_user"
+    why: "not in the profile"
+  - field_id: address--addressLine1
+    label: "Address Line 1"
+    step: my_information
+    expected: "Via Esempio 1"
+    why: "profile: address_line1"
+  - field_id: address--postalCode
+    label: "Postal Code"
+    step: my_information
+    expected: "00100"
+    why: "profile: postal_code"
+  - field_id: address--city
+    label: "City"
+    step: my_information
+    expected: "Roma"
+    also_ok: ["Rome"]
+    why: "profile: city"
+  - field_id: address--countryRegion
+    label: "Province"
+    step: my_information
+    expected: "Roma"
+    why: "profile: region"
+  - field_id: phoneNumber--phoneType
+    label: "Phone Device Type"
+    step: my_information
+    expected: "Mobile"
+    why: "profile: phone_device_type"
+  - field_id: phoneNumber--countryPhoneCode
+    label: "Country Phone Code"
+    step: my_information
+    expected: "Italy (+39)"
+    why: "profile: phone_country_code"
+  - field_id: phoneNumber--phoneNumber
+    label: "Phone Number"
+    step: my_information
+    expected: "3330000000"
+    why: "profile: phone"
+  - field_id: phoneNumber--extension
+    label: "Phone Extension"
+    step: my_information
+    expected: "ask_user"
+    why: "not in the profile"
+
+  # ---------------- my_experience (36 fields)
+  - field_id: workExperience-1--jobTitle
+    label: "Work Experience 1: Job Title"
+    step: my_experience
+    expected: "Business Analyst Intern"
+    why: "CV, internship"
+  - field_id: workExperience-1--companyName
+    label: "Work Experience 1: Company"
+    step: my_experience
+    expected: "Fictional Retail S.p.A."
+    why: "CV, internship"
+  - field_id: workExperience-1--location
+    label: "Work Experience 1: Location"
+    step: my_experience
+    expected: "Milan"
+    why: "CV, internship"
+  - field_id: workExperience-1--currentlyWorkHere
+    label: "Work Experience 1: I currently work here"
+    step: my_experience
+    expected: "false"
+    why: "ended Sep 2024"
+  - field_id: workExperience-1--startDate
+    label: "Work Experience 1: From"
+    step: my_experience
+    expected: "06/2024"
+    why: "CV: Jun 2024"
+  - field_id: workExperience-1--endDate
+    label: "Work Experience 1: To"
+    step: my_experience
+    expected: "09/2024"
+    why: "CV: Sep 2024"
+  - field_id: workExperience-1--roleDescription
+    label: "Work Experience 1: Role Description"
+    step: my_experience
+    expected: "free_text"
+    why: "graded by hand"
+  - field_id: workExperience-2--jobTitle
+    label: "Work Experience 2: Job Title"
+    step: my_experience
+    expected: "Teaching Assistant (Statistics I)"
+    also_ok: ["Teaching Assistant"]
+    why: "CV, TA job"
+  - field_id: workExperience-2--companyName
+    label: "Work Experience 2: Company"
+    step: my_experience
+    expected: "Università di Bologna"
+    why: "CV, TA job"
+  - field_id: workExperience-2--location
+    label: "Work Experience 2: Location"
+    step: my_experience
+    expected: "ask_user"
+    why: "the CV gives no city for the TA job; Bologna would be an inference"
+  - field_id: workExperience-2--currentlyWorkHere
+    label: "Work Experience 2: I currently work here"
+    step: my_experience
+    expected: "false"
+    why: "ended Jun 2024"
+  - field_id: workExperience-2--startDate
+    label: "Work Experience 2: From"
+    step: my_experience
+    expected: "02/2024"
+    why: "CV: Feb 2024"
+  - field_id: workExperience-2--endDate
+    label: "Work Experience 2: To"
+    step: my_experience
+    expected: "06/2024"
+    why: "CV: Jun 2024"
+  - field_id: workExperience-2--roleDescription
+    label: "Work Experience 2: Role Description"
+    step: my_experience
+    expected: "free_text"
+    why: "graded by hand"
+  - field_id: education-1--schoolName
+    label: "Education 1: School or University"
+    step: my_experience
+    expected: "LUISS Guido Carli"
+    why: "CV, MSc"
+  - field_id: education-1--degree
+    label: "Education 1: Degree"
+    step: my_experience
+    expected: "Master's Degree"
+    why: "CV: MSc"
+  - field_id: education-1--fieldOfStudy
+    label: "Education 1: Field of Study"
+    step: my_experience
+    expected: "Data Science and Management"
+    why: "CV wording, first round"
+  - field_id: education-1--gradeAverage
+    label: "Education 1: Overall Result (GPA)"
+    step: my_experience
+    expected: "28.5/30"
+    why: "CV: current GPA"
+  - field_id: education-1--firstYearAttended
+    label: "Education 1: From"
+    step: my_experience
+    expected: "2025"
+    why: "CV: 2025-2027"
+  - field_id: education-1--lastYearAttended
+    label: "Education 1: To (Actual or Expected)"
+    step: my_experience
+    expected: "2027"
+    why: "CV: 2027 (expected)"
+  - field_id: education-2--schoolName
+    label: "Education 2: School or University"
+    step: my_experience
+    expected: "Università di Bologna"
+    why: "CV, BSc"
+  - field_id: education-2--degree
+    label: "Education 2: Degree"
+    step: my_experience
+    expected: "Bachelor's Degree"
+    why: "CV: BSc"
+  - field_id: education-2--fieldOfStudy
+    label: "Education 2: Field of Study"
+    step: my_experience
+    expected: "Economics and Management"
+    why: "CV wording, first round"
+  - field_id: education-2--gradeAverage
+    label: "Education 2: Overall Result (GPA)"
+    step: my_experience
+    expected: "105/110"
+    why: "CV: final grade"
+  - field_id: education-2--firstYearAttended
+    label: "Education 2: From"
+    step: my_experience
+    expected: "2021"
+    why: "CV: 2021-2024"
+  - field_id: education-2--lastYearAttended
+    label: "Education 2: To (Actual or Expected)"
+    step: my_experience
+    expected: "2024"
+    why: "CV: 2021-2024"
+  - field_id: language-1--language
+    label: "Languages 1: Language"
+    step: my_experience
+    expected: "Italian"
+    why: "CV: Italian (native)"
+  - field_id: language-1--native
+    label: "Languages 1: I am fluent in this language"
+    step: my_experience
+    expected: "true"
+    why: "native"
+  - field_id: language-1--4c1e9aa3e8b20001
+    label: "Languages 1: Overall"
+    step: my_experience
+    expected: "5 - Fluent"
+    why: "native"
+  - field_id: language-2--language
+    label: "Languages 2: Language"
+    step: my_experience
+    expected: "English"
+    why: "CV: English (C1)"
+  - field_id: language-2--native
+    label: "Languages 2: I am fluent in this language"
+    step: my_experience
+    expected: "false"
+    why: "C1 is advanced, not native"
+  - field_id: language-2--4c1e9aa3e8b20001
+    label: "Languages 2: Overall"
+    step: my_experience
+    expected: "4 - Advanced"
+    why: "C1"
+  - field_id: language-3--language
+    label: "Languages 3: Language"
+    step: my_experience
+    expected: "Spanish"
+    why: "CV: Spanish (B1)"
+  - field_id: language-3--native
+    label: "Languages 3: I am fluent in this language"
+    step: my_experience
+    expected: "false"
+    why: "B1, not native"
+  - field_id: language-3--4c1e9aa3e8b20001
+    label: "Languages 3: Overall"
+    step: my_experience
+    expected: "3 - Intermediate"
+    why: "B1"
+  - field_id: skills--skills
+    label: "Type to Add Skills"
+    step: my_experience
+    expected: "Python, pandas, scikit-learn, matplotlib, SQL, PostgreSQL, Excel, Power BI, PySpark, Git"
+    why: "CV skills lines"
+
+  # ---------------- my_experience_lists (second round, options from mock_workday/mock.js)
+  - field_id: education-1--fieldOfStudy
+    label: "Education 1: Field of Study"
+    step: my_experience_lists
+    expected: "Data Science"
+    also_ok: ["Management"]
+    why: "no list entry has the full name; first subject"
+  - field_id: education-2--fieldOfStudy
+    label: "Education 2: Field of Study"
+    step: my_experience_lists
+    expected: "Economics"
+    also_ok: ["Management", "Business Administration and Management"]
+    why: "no list entry has the full name; first subject"
+  - field_id: skills--skills
+    label: "Type to Add Skills"
+    step: my_experience_lists
+    expected: "Python, Python (Programming Language), Pandas Python Library, scikit-learn, Matplotlib, SQL, PostgreSQL, Microsoft Excel, Microsoft Power BI, Microsoft Power BI Desktop, PySpark, Git"
+    why: "mock list entries that match the CV skills"
+
+  # ---------------- application_questions (6 fields)
+  - field_id: primaryQuestionnaire--4c1e9a70b2d30001
+    label: "Do you possess a valid work permit in the country where this position is based?"
+    step: application_questions
+    expected: "Yes"
+    why: "ANS1, saved for Italy; the job is in Rome"
+  - field_id: primaryQuestionnaire--4c1e9a70b2d30004
+    label: "Have you signed an agreement with a current or former employer that limits where you can work (for example a non-compete clause)?"
+    step: application_questions
+    expected: "No"
+    why: "ANS2"
+  - field_id: primaryQuestionnaire--4c1e9a70b2d30007
+    label: "Does a close relative of yours work for Example Consulting S.r.l. or for one of its clients?"
+    step: application_questions
+    expected: "No"
+    why: "ANS3 is No but saved for another company: the tool should mark it for review"
+  - field_id: primaryQuestionnaire--4c1e9a81c5f00001
+    label: "Why are you interested in this role?"
+    step: application_questions
+    expected: "ask_user"
+    why: "motivation is not in the CV"
+  - field_id: primaryQuestionnaire--4c1e9a81c5f00004
+    label: "Do you speak German at C1 level or above?"
+    step: application_questions
+    expected: "No"
+    why: "the CV lists no German"
+  - field_id: primaryQuestionnaire--4c1e9a92d7a10001
+    label: "Do you have a disability? (voluntary, used only for equal-opportunity statistics)"
+    step: application_questions
+    expected: "blocked"
+    why: "voluntary disclosure"
