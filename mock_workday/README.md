@@ -96,4 +96,7 @@ Written by hand for Giulia Rossi and E1, in the shape of contract v1.1. `match.j
 - `fill_application_questions.json` is not written by hand: it is the answer of the real backend (the agent, `qwen3:8b`) to this
   step, recorded on 25 Nov with Giulia's fictional CV and saved answers. One answer is ticked (a saved answer), three carry
   `needs_review` (shown unticked, each with its reason), the motivation question is `ask_user`, the voluntary-disclosure one is `blocked`.
+- `fill_my_experience_second.json` is the answer to the extension's second request for that step, the one that carries the entries
+  the Skills list showed: "Microsoft Excel, Microsoft Power BI", with `needs_review`. It is the expected shape: on 26 Nov the real
+  backend did not choose several Skills among a list's entries yet. `entries.json` is the real backend's answer to `GET /entries`.
 - No stub answer shows the `gap` state at the moment; the panel still knows how to show it.

@@ -410,6 +410,10 @@ async function pickInFields(picks) {
         } else {                                               // say what the list showed, so the user knows why
           const shown = resultRows().map(nameOf);
           const names = shown.slice(0, 5).join(", ") + (shown.length > 5 ? ", …" : "");
+          // Keep what the list showed (up to 15 entries for each name): the backend can choose among these, see proposeFromLists.
+          for (const entry of shown.slice(0, 15)) {
+            if (!seenOptions.includes(entry)) seenOptions.push(entry);
+          }
           notFound.push(item + (shown.length === 0 ? " (the list showed nothing)" : " (the list showed: " + names + ")"));
         }
         await closeResults(search);                            // before the next search, so that it starts from an empty list

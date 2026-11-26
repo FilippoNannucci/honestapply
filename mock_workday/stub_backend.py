@@ -32,6 +32,13 @@ class StubHandler(BaseHTTPRequestHandler):
             answer_file = RESPONSES / "match.json"
         elif self.path == "/fill" and request.get("step") in STEPS:
             answer_file = RESPONSES / f"fill_{request['step']}.json"
+            # A second request for the same step, where every field comes with the entries its list showed: the extension asks to
+            # choose among them. The stub has a fixed answer for that too.
+            second = RESPONSES / f"fill_{request['step']}_second.json"
+            fields = request.get("fields", [])
+            if second.exists() and fields and all(field.get("options") for field in fields):
+                print("/fill   second request: choose among the entries the lists showed")
+                answer_file = second
             self.print_fields(request, answer_file)
         else:
             self.send_json(422, {"detail": f"The stub does not know {self.path} with step {request.get('step')!r}"})

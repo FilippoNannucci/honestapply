@@ -1,0 +1,8 @@
+{
+  "proposals": [
+    {"field_id": "skills--skills", "value": "Microsoft Excel, Microsoft Power BI", "evidence_ids": ["SKL1"], "state": "fill", "needs_review": true, "note": "Chosen among the entries Workday's list showed for \"Excel\" and \"Power BI\". Check them."}
+  ],
+  "evidence": {
+    "SKL1": "Python (pandas, scikit-learn, matplotlib), SQL (PostgreSQL), Excel, Power BI"
+  }
+}

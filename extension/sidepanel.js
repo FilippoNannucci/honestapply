@@ -16,6 +16,7 @@ let fileTick = null;                       // the tick box of the "Resume/CV fil
 let savedCv = null;                        // the CV file the user saved in the panel: { name, type, base64 }
 let savedAnswers = {};                     // the user's own answers, kept by question: { "the question": { answer, date } }
 let askedIds = [];                         // the fields of this step that were left to the user ("you decide")
+let secondRound = false;                   // true once the backend was asked to choose among a list's own entries, for this step
 
 const checkFitButton = document.getElementById("checkFit");
 const statusLine = document.getElementById("status");
@@ -328,7 +329,7 @@ function showProposals(form, proposals, evidence) {
         item.className = "fill review";
         addText(title, "span", "tag review", "check this");
       }
-      if (pick) choices.push({ checkbox: checkbox, pick: pick, value: proposal.value, label: field.label });
+      if (pick) choices.push({ checkbox: checkbox, pick: pick, value: proposal.value, label: field.label, fieldId: field.field_id });
       else approvals.push({ checkbox: checkbox, boxName: boxName, value: proposal.value });
       const shown = field.type !== "checkbox" ? proposal.value : proposal.value === "true" ? "Ticked" : "Not ticked";
       addText(item, "span", "value", shown);
@@ -454,6 +455,7 @@ async function proposeValues() {
   proposalsList.textContent = "";
   document.getElementById("stepName").textContent = "";
   document.getElementById("entriesNote").textContent = "";
+  secondRound = false;
   writeButton.hidden = true;
   writeResult.textContent = "";
   leftTitle.hidden = true;
@@ -511,6 +513,44 @@ function asPick(pick, value, label, partial) {
   return { boxName: pick.boxName, items: items, partial: partial, label: label };
 }
 
+// Workday's lists have their own names ("Microsoft Excel", not "Excel"). When an approved name was not in a list, send the
+// backend the entries that list showed and let it choose among them (POST /fill again, with those entries as `options`).
+// Its answer is shown as new proposals: the user approves them with one more click on "Write approved values".
+// Done once for a step, never in a loop.
+async function proposeFromLists(again) {
+  const form = (await runInPage(readFields)).result;         // the fields as they are now, after writing
+  const fields = [];
+  for (const list of again) {
+    const field = form.fields.find((candidate) => candidate.field_id === list.fieldId);
+    if (!field) continue;
+    field.options = list.options;
+    fields.push(field);
+  }
+  if (fields.length === 0) return;
+
+  let answer;
+  writeButton.disabled = true;
+  try {
+    answer = await callBackend("/fill", { step: form.step, posting_text: postingText, fields: fields }, writeButton);
+  } catch (error) {
+    return;                                                  // no second answer: the result of the first write stays as it is
+  } finally {
+    writeButton.disabled = false;
+  }
+  const proposals = answer.proposals.filter((proposal) =>
+    proposal.state === "fill" && proposal.value !== "" && fields.some((field) => field.field_id === proposal.field_id));
+  if (proposals.length === 0) return;
+
+  const stepBlocked = blockedIds;                            // showProposals starts these lists again from the few new proposals:
+  const stepAsked = askedIds;                                // keep the ones of the whole step
+  showProposals({ step: form.step, fields: fields, targets: {}, picks: form.picks, fileUpload: "none" }, proposals, answer.evidence);
+  blockedIds = stepBlocked;
+  askedIds = stepAsked;
+  secondRound = true;
+  document.getElementById("entriesNote").textContent = "Workday's lists use other names than your CV. HonestApply chose among the "
+    + "entries the lists showed: check them, then click Write approved values again.";
+}
+
 // "Write approved values": write the proposals still ticked and the answers the user typed, attach the CV file if ticked,
 // and choose the ticked values in dropdowns and lists. The only clicks are inside those fields (see pickInFields in page.js).
 async function writeApproved() {
@@ -519,8 +559,11 @@ async function writeApproved() {
   for (const approval of approvals) {
     if (approval.checkbox.checked) writes.push({ boxName: approval.boxName, value: approval.value });
   }
+  const pickChoices = [];                                    // for each entry of `picks`, the proposal it comes from
   for (const choice of choices) {
-    if (choice.checkbox.checked) picks.push(asPick(choice.pick, choice.value, choice.label, false));
+    if (!choice.checkbox.checked) continue;
+    picks.push(asPick(choice.pick, choice.value, choice.label, false));
+    pickChoices.push(choice);
   }
   for (const answer of answers) {
     const typed = answer.input.value.trim();
@@ -545,12 +588,17 @@ async function writeApproved() {
 
     let chosen = 0;
     const notFound = [];                                     // "Skills: Excel, Power BI"
+    const again = [];                                        // lists where a proposed name was missing, with the entries the list showed
     if (picks.length > 0) {
       showStatus("Choosing in dropdowns and lists…");
       const report = (await runInPage(pickInFields, [picks])).result;
       report.forEach((field, i) => {
         chosen = chosen + field.picked.length;
         if (field.notFound.length > 0) notFound.push(picks[i].label + ": " + field.notFound.join(", "));
+        const choice = pickChoices[i];                       // undefined for an answer the user typed: that one is not asked again
+        if (choice && choice.pick.many && field.notFound.length > 0 && field.options.length > 0) {
+          again.push({ fieldId: choice.fieldId, options: field.options });
+        }
       });
     }
 
@@ -562,6 +610,7 @@ async function writeApproved() {
     await showWhatIsLeft();
     // The user typed an answer in the panel: remember it now, without another click, for the next form with the same question.
     if (answers.some((answer) => answer.input.value.trim() !== "")) await saveAnswers();
+    if (again.length > 0 && !secondRound) await proposeFromLists(again);
   } catch (error) {
     showStatus("HonestApply cannot write on this page.");
   }

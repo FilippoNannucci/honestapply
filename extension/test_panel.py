@@ -117,7 +117,15 @@ with sync_playwright() as p:
     for key, title in STEPS:
         fill_step(title)
         if key == "my_experience":
-            out["Add pressed by HonestApply"] = panel.inner_text("#entriesNote")
+            # The lists named two skills differently: the panel must have asked the backend to choose among the entries shown.
+            panel.wait_for_function("() => document.getElementById('entriesNote').textContent.includes('other names')", timeout=20000)
+            out["second proposals (entries chosen by the backend)"] = panel.inner_text("#proposals").replace("\n", " | ")
+            panel.evaluate("() => document.querySelectorAll('#proposals input[type=checkbox]').forEach((box) => { box.checked = true; })")
+            panel.evaluate("() => { document.getElementById('writeResult').textContent = ''; }")
+            panel.click("#write")
+            panel.wait_for_function("() => document.getElementById('writeResult').textContent !== ''", timeout=60000)
+            out["after approving them"] = panel.inner_text("#writeResult")
+            out["skills after the second write"] = page.evaluate("() => [...document.querySelectorAll('[data-fkit-id=\"skills--skills\"] [data-automation-id=\"selectedItem\"]')].map((c) => c.innerText.trim()).join(', ')")
             out["'I am fluent' tick boxes on the page (Italian, English, Spanish)"] = page.evaluate(
                 "() => [...document.querySelectorAll('[data-fkit-id$=\"--native\"] input')].map((box) => box.checked).join(', ')")
             count_entries = "() => [...document.querySelectorAll('[role=\"group\"][aria-labelledby$=\"-section\"]')].map((s) => document.getElementById(s.getAttribute('aria-labelledby')).innerText + ' ' + s.querySelectorAll('[aria-labelledby$=\"-panel\"]').length).join(', ')"

@@ -131,6 +131,20 @@ no field to fill until an entry is open. When "Propose values" is clicked on tha
 It never deletes an entry, never presses "Add" in another section (Certifications, Websites) and never more than the CV has.
 On a site in another language the sections are not recognised: nothing is pressed and the panel asks the user to press Add.
 
+## When a list names things differently: `proposeFromLists`
+Workday's lists have their own names: "Microsoft Excel", not "Excel". A proposal is chosen only when the list has an entry with
+exactly its name, so some stay out. After "Write approved values", for each list where that happened:
+1. `pickInFields` gives back the entries the list showed for the missing names (up to 15 for each);
+2. `proposeFromLists` calls `POST /fill` again with only those fields and those entries as `options`, so the backend can choose
+   among names that really exist in this list;
+3. its answer is shown as new proposals, with the note "Workday's lists use other names than your CV". A proposal with
+   `needs_review` is unticked. The user clicks "Write approved values" once more.
+
+Nothing is written without that second click, and it happens once for a step, never in a loop. An answer the user typed in the
+panel is not sent again. If the second answer is not a `fill`, the first result stays as it is.
+The real backend already answers this way for a field with one value (Field of Study); for Skills, with several values, it is
+being built by the backend chat (26 Nov). The stub's answer for it is in `stub_responses/fill_my_experience_second.json`.
+
 ## The two places where HonestApply clicks
 There are two, each with its own guard: `clickInField` (inside one field, below) and `clickAdd` (a section's "Add" button, above).
 On real Workday "Add" is a button of type submit, like "Save and Continue"; `clickAdd` accepts only a button marked `add-button`

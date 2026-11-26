@@ -52,6 +52,7 @@ With no value to choose it only opens a dropdown, reads its options and closes i
 | `questionKey`, `loadAnswers`, `saveAnswers`, `forgetAnswers` | The saved answers: same question text, same answer offered. |
 | `showWhatIsLeft` | After filling, lists the fields still empty. |
 | `openEntries` | Asks `GET /entries` and runs `addEntries` in the page; returns the sentence shown in the panel. |
+| `proposeFromLists` | After writing: sends the backend the entries a list showed, so it chooses among them; shows the answer as new proposals. |
 | `proposeValues` | The "Propose values" button: `readFields` → read the dropdowns' options → `/fill` → `showProposals`. |
 | `asPick`, `writeApproved` | The "Write approved values" button: `writeValues`, `attachFile`, `pickInFields`, then the summary. |
 

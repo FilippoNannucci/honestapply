@@ -32,6 +32,11 @@ How to read the columns:
 My Experience starts empty, as on a real site. Before proposing, HonestApply asked the backend how many entries the CV has
 (`GET /entries`: 2 jobs, 2 degrees, 3 languages) and pressed "Add" seven times: 2 in Work Experience, 2 in Education, 3 in Languages.
 It pressed nothing in Certifications and Websites, and a second "Propose values" added nothing more.
+
+The table counts what one click on "Write approved values" did. After it, the panel asked the backend to choose among the entries
+the Skills list had shown for "Excel" and "Power BI"; the stub answered "Microsoft Excel, Microsoft Power BI", shown unticked.
+Ticked and written with a second click, Skills ended with four entries: Python, SQL, Microsoft Excel, Microsoft Power BI.
+That second answer is the stub's: the real backend does not choose several Skills among a list's entries yet.
 - **Blocked:** never touched (a voluntary-disclosure question placed among the Application Questions).
 
 The Voluntary Disclosures step is not in the table: HonestApply refuses the whole step and reads nothing there.
