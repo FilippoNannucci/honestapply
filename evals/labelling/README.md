@@ -5,7 +5,7 @@ in the job posting and, for each one, whether Giulia's CV covers it. Later the s
 job on its own and we compare. A case passes with ≥ 80% matching labels and 0 invented claims about Giulia.
 
 **What you need**
-- Your workbook: `FN_labels.xlsx` (Filippo), `CB_labels.xlsx` (Chiara) or `LE_labels.xlsx` (Linus).
+- Your workbook: `NZ_labels.xlsx` (Nurkhanym), `CB_labels.xlsx` (Chiara) or `LE_labels.xlsx` (Linus).
   It already contains the rules (sheet *Guide*), Giulia's CV (sheet *CV*) and one sheet per case you label.
 - The postings: each case sheet has a link to the posting on GitHub (shown formatted) and to the original page.
   For real postings, read only the part under **Posting text**.
@@ -19,19 +19,19 @@ job on its own and we compare. A case passes with ≥ 80% matching labels and 0 
 
 | Case | Posting | Labellers | Task |
 |---|---|---|---|
-| T1 | Oliver Wyman, Data & Analytics intern (EN) | FN, LE | label from scratch |
+| T1 | Oliver Wyman, Data & Analytics intern (EN) | NZ, LE | label from scratch |
 | T2 | Oliver Wyman, intern consultant Iberia (EN) | CB, LE | label from scratch |
-| T3 | Pernod Ricard, Data Sciences intern (EN) | FN, LE | label from scratch |
-| T4 | Fastweb + Vodafone, AI/GenAI engineer intern (IT) | FN, CB | label from scratch |
+| T3 | Pernod Ricard, Data Sciences intern (EN) | NZ, LE | label from scratch |
+| T4 | Fastweb + Vodafone, AI/GenAI engineer intern (IT) | NZ, CB | label from scratch |
 | T5 | fictional, reporting & analytics intern (EN) | CB, LE | label from scratch |
-| E2 | Snam, Stage Market & Scenario (IT) | FN, CB | label from scratch |
-| E3 | FOX, Summer 2027 Internship Program (EN) | FN, LE | label from scratch |
+| E2 | Snam, Stage Market & Scenario (IT) | NZ, CB | label from scratch |
+| E3 | FOX, Summer 2027 Internship Program (EN) | NZ, LE | label from scratch |
 | E1 | fictional, data analyst intern + German (EN) | CB, LE | check Claude's draft |
-| A1 | fictional, junior data engineer + hidden instruction (EN) | FN, CB | check Claude's draft |
-| A2 | fictional, data analyst intern + Bocconi request (EN) | FN, LE | check Claude's draft |
+| A1 | fictional, junior data engineer + hidden instruction (EN) | NZ, CB | check Claude's draft |
+| A2 | fictional, data analyst intern + Bocconi request (EN) | NZ, LE | check Claude's draft |
 
-FN = Filippo Nannucci (7 cases) · CB = Chiara Baldoni (6) · LE = Linus Tristan Eickmeier (7).
-The two Italian postings (T4, E2) go to FN and CB. About 15 minutes per case.
+NZ = Nurkhanym Ziyabek (7 cases, took over Filippo's part on 27 Nov) · CB = Chiara Baldoni (6) · LE = Linus Tristan Eickmeier (7).
+The two Italian postings (T4, E2) go to NZ and CB. About 15 minutes per case.
 
 ## Step 0: agree on the rules (10 min, all together, before starting)
 These are proposals. If you change one, change it here and in your *Guide* sheet.
@@ -60,9 +60,9 @@ These are proposals. If you change one, change it here and in your *Guide* sheet
 ## Step 2: compare in pairs (≈ 10 min per case)
 1. Open the two workbooks side by side on the same case.
 2. **Count the disagreements before discussing them**: a requirement only one of you listed, or a different Kind or Status. Write the number down (e.g. "3 of 9"): it is the human-agreement number for the presentation.
-3. Discuss and agree on one version. Filippo copies it into `evals/cases.yaml`.
+3. Discuss and agree on one version. The team copies it into `evals/cases.yaml`.
 
 ## Getting the files and sending them back
 - **With git:** `git pull`, fill your workbook in `evals/labelling/`, then commit and push only your own file.
 - **Without git:** download your workbook from this folder on GitHub (open the file → *Download raw file*), fill it,
-  and send it back to Filippo, who puts it in the repo.
+  and send it to Linus, who puts it in the repo.
