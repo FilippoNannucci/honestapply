@@ -19,7 +19,7 @@ Everything below is on `main`.
 ### Measured (one run each: single samples, not averages)
 | What | Result | File |
 |---|---|---|
-| Application Questions, 17 fictional questions: single call / pipeline / agent | right 8 / 12 / 13, wrong 3 / 0 / 0; LLM calls 17 / 37 / 69; seconds 119 / 181 / 229 | `evals/questions_comparison.md` |
+| Application Questions, 17 fictional questions: single call / pipeline / agent | right 7 / 12 / 13, wrong 3 / 0 / 0; LLM calls 17 / 37 / 69; seconds 130 / 169 / 203 | `evals/questions_comparison.md` |
 | Single call vs pipeline on `/match`, E1, A1, A2 | same labels; the single call does not flag the injection in A1, and its score disagrees with its own labels in 2 of 3 cases | `evals/baseline_vs_pipeline.md` |
 | NLI check, 40 new pairs (v2) | misses 0/19, false blocks 8/21 (old code: 1/19, 6/21) | `evals/faithfulness_heldout_v2_results.md` |
 | `/fill` on the mock, 3 runs, 59 fields | no wrong value ticked; 43 right and ticked, 7 right but left to check, 6 correctly left to the user or blocked | `evals/form_fill_results.md` |
