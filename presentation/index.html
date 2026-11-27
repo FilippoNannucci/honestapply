@@ -147,10 +147,6 @@
   .arch-notes p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--navy-2); }
   .key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
 
-  /* demo tabs (skeleton) */
-  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); }
-  .tab { padding: 9px 16px; font-size: 15px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; }
-  .tab.on { color: var(--navy); border-bottom-color: var(--navy); }
 
 
   /* ---------- data slides (step 3) ---------- */
@@ -189,6 +185,29 @@
   table.t.compact td { padding: 8px 10px; }
   svg text { font-family: inherit; }
   td.num { font-size: 20px; font-weight: 700; padding: 0 22px; vertical-align: middle; font-variant-numeric: tabular-nums; }
+
+
+  /* demo slide */
+  .body.tight { top: 146px; }
+  .dtabs { display: flex; align-items: flex-end; border-bottom: 1px solid var(--line); }
+  .dtab { padding: 8px 16px 9px; font-size: 15px; font-weight: 600; color: var(--muted); border: 0; background: none;
+          border-bottom: 3px solid transparent; cursor: pointer; font-family: inherit; }
+  .dtab.on { color: var(--navy); border-bottom-color: var(--navy); }
+  .dtab .dots { margin-left: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; }
+  .dcount { margin-left: auto; display: flex; gap: 8px; padding-bottom: 8px; }
+  .dwrap { height: 446px; overflow-y: auto; margin-top: 2px; }
+  table.demo { border-collapse: collapse; width: 100%; font-size: 14px; table-layout: fixed; }
+  table.demo th { position: sticky; top: 0; background: #fff; text-align: left; font-size: 11px; font-weight: 600;
+                  letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 7px 8px; border-bottom: 1px solid var(--navy); }
+  table.demo td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.35; }
+  table.demo td.lbl { color: var(--navy); font-weight: 600; }
+  table.demo td.val { font-weight: 600; }
+  table.demo .ev { color: var(--navy-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  table.demo .ev code { font-weight: 700; color: var(--navy); margin-right: 4px; }
+  table.demo .dnote { display: inline; font-size: 12.5px; color: var(--navy-2); margin-left: 6px; }
+  table.demo .chip { font-size: 12px; padding: 1px 8px; }
+  table.demo .dnote.review { color: var(--amber); }
+  table.demo .empty { color: var(--muted); font-weight: 400; }
 
   /* ---------- controls ---------- */
   #counter {
@@ -372,19 +391,10 @@
 <section class="slide" data-title="Demo">
   <div class="section">03 · Demo</div>
   <h1>What HonestApply proposes, field by field</h1>
-  <div class="body">
-    <div class="tabs">
-      <div class="tab">My Information</div>
-      <div class="tab">My Experience</div>
-      <div class="tab on">Application Questions</div>
-    </div>
-    <div class="placeholder" style="margin-top:18px; height:330px">
-      <span class="tbd">TBD</span><span>Replay of the recorded backend answers: per field the label, the proposed value, the cited evidence and a status chip
-      (<span class="chip ticked" style="margin:0 4px">ticked</span><span class="chip review" style="margin:0 4px">to review</span><span class="chip foryou" style="margin:0 4px">for you</span><span class="chip blocked" style="margin:0 4px">blocked</span>), and a counter per tab. Step 4.</span>
-    </div>
-    <div style="margin-top:14px; font-size:14px" class="muted"><span class="tbd">TBD</span>Link to the backup video of the live run on the mock Workday page.</div>
+  <div class="body tight" data-render="demo">
+    <div class="placeholder fill"><span class="tbd">TBD</span>Replay of the backend answers from <code>mock_workday/stub_responses/</code>: run <code>build_data.py</code>.</div>
   </div>
-  <div class="source">Replayed from the recorded backend answers (fictional CV of Giulia Rossi) · <code>mock_workday/stub_responses/</code></div>
+  <div class="source" id="demo-source">Replayed from the backend answers in <code>mock_workday/stub_responses/</code> (fictional CV of Giulia Rossi)</div>
 </section>
 
 <!-- ================= 7 · EVAL: OVERVIEW ================= -->
@@ -590,7 +600,7 @@
     function st(f, label, hi) { return '<div class="stat' + (hi ? ' hi' : '') + '"><div class="big">' + f[0] + '<small>of ' + f[1] + '</small></div><div class="lbl">' + label + '</div></div>'; }
     return '<div class="stats">' +
       st(s.apps_16plus, 'sent 16 or more applications this season') +
-      st(s.workday_half, 'made at least half of them on Workday') +
+      st(s.workday_half, 'made at least half of their applications on Workday') +
       st(s.autofill_wrong, 'who used an autofill saw it fill fields wrongly') +
       st(s.ai_untrue, 'say AI wrote something untrue or exaggerated about them', true) +
       '</div>' +
@@ -817,6 +827,56 @@
       '<div class="note" style="margin-top:22px; max-width:1000px">Step 1: a tool loop that writes plain-text notes. Step 2: a separate call turns the notes into typed (Pydantic) output.<br>' +
       'Cost: ' + s.seconds[0] + ' s instead of ' + s.seconds[1] + ' s per requirement, ' + s.calls + ' LLM calls.</div>' +
       '<div style="margin-top:20px"><span class="flag">One run, 19 Nov, the ' + n + ' labelled requirements of E1, A1, A2</span></div>';
+  };
+
+
+  /* 7 · demo: replay of the backend answers, one tab per Workday step */
+  R.demo = function () {
+    var d = D.demo;
+    if (!d || !d.tabs || !d.tabs.length) return null;
+    var order = ['ticked', 'review', 'foryou', 'blocked'], chipCls = { ticked: 'ticked', review: 'review', foryou: 'foryou', blocked: 'blocked' };
+    var dotColor = { ticked: C.green, review: C.amber, foryou: C.muted, blocked: C.red };
+    function code(t) { return esc(t).replace(/`([^`]+)`/g, '<code>$1</code>'); }
+    function table(tab) {
+      return '<table class="demo"><colgroup><col style="width:25%"><col style="width:13%"><col style="width:27%"><col style="width:35%"></colgroup>' +
+        '<tr><th>Field</th><th>Proposed value</th><th>Evidence it cites</th><th>Status</th></tr>' +
+        tab.rows.map(function (r) {
+          var ev = r.evidence.length ? r.evidence.map(function (e) { return '<code>' + esc(e.id) + '</code>' + (e.text ? esc(e.text) : ''); }).join(' · ') : '<span class="empty">none</span>';
+          var full = r.evidence.map(function (e) { return e.id + ': ' + (e.text || ''); }).join('\n');
+          var chip = r.chip ? '<span class="chip ' + chipCls[r.chip] + '">' + esc(d.chips[r.chip]) + '</span>' : '<span class="empty">no proposal</span>';
+          return '<tr><td class="lbl">' + esc(r.label) + '</td><td class="val">' + (r.value ? esc(r.value) : '<span class="empty">empty</span>') + '</td>' +
+            '<td><div class="ev" title="' + esc(full) + '">' + ev + '</div></td>' +
+            '<td>' + chip + (r.note ? '<div class="dnote' + (r.chip === 'review' ? ' review' : '') + '">' + esc(r.note) + '</div>' : '') + '</td></tr>';
+        }).join('') + '</table>';
+    }
+    function counts(tab) {
+      return order.map(function (c) { return '<span class="chip ' + chipCls[c] + '">' + tab.counts[c] + ' ' + esc(d.chips[c]) + '</span>'; }).join('');
+    }
+    var start = d.tabs.length - 1;  // Application Questions: it shows all four states (and is the tab printed in the PDF)
+    var html = '<div class="dtabs">' + d.tabs.map(function (t, k) {
+        var dots = order.filter(function (c) { return t.counts[c]; }).map(function (c) { return '<span style="color:' + dotColor[c] + '">' + t.counts[c] + '</span>'; }).join(' · ');
+        return '<button class="dtab' + (k === start ? ' on' : '') + '" data-k="' + k + '">' + esc(t.name) + '<span class="dots">' + dots + '</span></button>';
+      }).join('') + '<div class="dcount" id="demo-count">' + counts(d.tabs[start]) + '</div></div>' +
+      '<div class="dwrap" id="demo-table">' + table(d.tabs[start]) + '</div>';
+    function srcLine(t) {
+      return 'Replayed from <code>mock_workday/stub_responses/</code> · fictional CV of Giulia Rossi' + (t.source ? ' · this tab: ' + code(t.source) : '') +
+             ' · <span class="tbd" style="margin-left:4px">TBD</span>backup video';
+    }
+    setTimeout(function () {
+      var src = document.getElementById('demo-source');
+      if (src) src.innerHTML = srcLine(d.tabs[start]);
+      Array.prototype.forEach.call(document.querySelectorAll('.dtab'), function (btn) {
+        btn.addEventListener('click', function () {
+          var t = d.tabs[+btn.getAttribute('data-k')];
+          Array.prototype.forEach.call(document.querySelectorAll('.dtab'), function (b2) { b2.classList.toggle('on', b2 === btn); });
+          document.getElementById('demo-table').innerHTML = table(t);
+          document.getElementById('demo-count').innerHTML = counts(t);
+          if (src) src.innerHTML = srcLine(t);
+          btn.blur();
+        });
+      });
+    }, 0);
+    return html;
   };
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-render]'), function (el) {

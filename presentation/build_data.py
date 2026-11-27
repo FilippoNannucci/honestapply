@@ -354,6 +354,72 @@ def two_step() -> dict:
     return d
 
 
+# ---------------------------------------------------------------- 03 demo (replay of the stub answers)
+
+CHIP = {"ticked": "ticked", "review": "to review", "foryou": "for you", "blocked": "blocked"}
+
+
+def _chip(p: dict) -> str:
+    if p["state"] == "fill":
+        return "review" if p.get("needs_review") else "ticked"
+    if p["state"] == "blocked":
+        return "blocked"
+    return "foryou"  # ask_user or gap
+
+
+def _show_value(value: str, ftype: str) -> str:
+    if ftype == "checkbox" and value in ("true", "false"):
+        return "☑ ticked" if value == "true" else "☐ not ticked"
+    return value
+
+
+def demo() -> dict:
+    """Per Workday step: the fields as the extension reads them (labels), the stub's proposal for each,
+    and the evidence text. My Experience: the second round (the lists) replaces the first for its fields,
+    as the panel does."""
+    stub = "mock_workday/stub_responses/"
+    tabs_def = [
+        ("my_information", "My Information", "evals/form_fill/requests/my_information.json", ["fill_my_information.json"]),
+        ("my_experience", "My Experience", "evals/form_fill/requests/my_experience.json",
+         ["fill_my_experience.json", "fill_my_experience_second.json"]),
+        ("application_questions", "Application Questions", "tests/fixtures/application_questions_mock.json",
+         ["fill_application_questions.json"]),
+    ]
+    report = read("extension/TEST_REPORT.md")
+    hand = bool(re.search(r"stub answers for My Information and My Experience are written by hand", report))
+    rec = find(r"recording of the\s+real backend \(([^,]+, `[^`]+`, \d+ \w+)", report, "demo: recording note", str)
+    tabs = []
+    for key, name, req_path, stub_files in tabs_def:
+        req = json.loads(read(req_path) or '{"fields": []}')["fields"]
+        props, evidence = {}, {}
+        for f in stub_files:
+            d = json.loads(read(stub + f) or '{"proposals": [], "evidence": {}}')
+            props.update({p["field_id"]: p for p in d["proposals"]})  # later rounds replace earlier ones
+            evidence.update(d.get("evidence", {}))
+        rows = []
+        for field in req:
+            p = props.get(field["field_id"])
+            if not p:
+                rows.append({"label": field["label"], "value": "", "evidence": [], "chip": None, "note": "no proposal"})
+                continue
+            rows.append({
+                "label": field["label"],
+                "value": _show_value(p.get("value", ""), field["type"]),
+                "evidence": [{"id": i, "text": evidence.get(i)} for i in p.get("evidence_ids", [])],
+                "chip": _chip(p),
+                "note": p.get("note", ""),
+            })
+        counts = {c: sum(r["chip"] == c for r in rows) for c in CHIP}
+        source = (f"recorded from the real backend ({rec})" if key == "application_questions" and rec
+                  else "stub answers written by hand, in the shape the backend returns" if hand else None)
+        tabs.append({"key": key, "name": name, "rows": rows, "counts": counts, "source": source,
+                     "files": [stub + f for f in stub_files]})
+        show(f"demo.{key}", {"fields": len(rows), **counts}, req_path + " + " + ", ".join(stub_files))
+        if source:
+            show(f"demo.{key}.source", source, "extension/TEST_REPORT.md")
+    return {"tabs": tabs, "chips": CHIP, "cv": "Giulia Rossi (fictional)"}
+
+
 # ---------------------------------------------------------------- main
 
 def main() -> None:
@@ -372,6 +438,7 @@ def main() -> None:
         "lookalike": lookalike(),
         "latency": latency(),
         "two_step": two_step(),
+        "demo": demo(),
     }
     data["eval_sets"] = eval_sets(q, n, ff, ag, b3)
     OUT.write_text(

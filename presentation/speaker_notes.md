@@ -58,7 +58,8 @@ video at once if anything stalls.
 - Follow `mock_workday/DEMO_SCRIPT.md` on the mock page with the stub backend.
 - Say that the Application Questions answers were recorded from the real backend.
 - Stop at Review: Submit is the user's.
-- If live fails: the backup video; the slide itself replays the recorded answers field by field.
+- If live fails: the backup video. The slide also replays the answers field by field: click a tab to switch step.
+- Say what the slide shows: Application Questions were recorded from the real backend; the other two tabs are the stub's hand-written answers.
 
 ### 8 · Evaluation overview · LE · 0:30
 - What we measured, on which set, how big, and that labels were locked before any run.

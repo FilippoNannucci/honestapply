@@ -523,6 +523,719 @@ window.DATA = {
   ],
   "calls": 3
  },
+ "demo": {
+  "tabs": [
+   {
+    "key": "my_information",
+    "name": "My Information",
+    "rows": [
+     {
+      "label": "How Did You Hear About Us?",
+      "value": "",
+      "evidence": [],
+      "chip": "foryou",
+      "note": "Not in the CV or the profile: choose it yourself."
+     },
+     {
+      "label": "Have you already worked for Example Consulting S.r.l.?",
+      "value": "No",
+      "evidence": [
+       {
+        "id": "EXP1",
+        "text": "Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024."
+       },
+       {
+        "id": "EXP5",
+        "text": "Teaching Assistant (Statistics I), Università di Bologna. Feb–Jun 2024."
+       }
+      ],
+      "chip": "review",
+      "note": "Your CV lists no job at this company, so HonestApply proposes \"No\". Check it."
+     },
+     {
+      "label": "Country",
+      "value": "Italy",
+      "evidence": [
+       {
+        "id": "PRF11",
+        "text": "Your profile · country: Italy"
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Given Name(s)",
+      "value": "Giulia",
+      "evidence": [
+       {
+        "id": "PRF1",
+        "text": "Your profile · first name: Giulia"
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Family Name",
+      "value": "Rossi",
+      "evidence": [
+       {
+        "id": "PRF2",
+        "text": "Your profile · last name: Rossi"
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "I have a preferred name",
+      "value": "",
+      "evidence": [],
+      "chip": "foryou",
+      "note": "Tick it only if you use a name different from your legal name."
+     },
+     {
+      "label": "Address Line 1",
+      "value": "Via Esempio 1",
+      "evidence": [
+       {
+        "id": "PRF7",
+        "text": "Your profile · address line1: Via Esempio 1"
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Postal Code",
+      "value": "00100",
+      "evidence": [
+       {
+        "id": "PRF9",
+        "text": "Your profile · postal code: 00100"
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "City",
+      "value": "Roma",
+      "evidence": [
+       {
+        "id": "PRF8",
+        "text": "Your profile · city: Roma"
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Province",
+      "value": "Roma",
+      "evidence": [
+       {
+        "id": "PRF10",
+        "text": "Your profile · region: Roma"
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Phone Device Type",
+      "value": "Mobile",
+      "evidence": [
+       {
+        "id": "PRF6",
+        "text": "Your profile · phone device type: Mobile"
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Country Phone Code",
+      "value": "Italy (+39)",
+      "evidence": [
+       {
+        "id": "PRF4",
+        "text": "Your profile · phone country code: Italy (+39)"
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Phone Number",
+      "value": "3330000000",
+      "evidence": [
+       {
+        "id": "PRF5",
+        "text": "Your profile · phone: 3330000000"
+       }
+      ],
+      "chip": "ticked",
+      "note": "Without +39: the prefix has its own field."
+     },
+     {
+      "label": "Phone Extension",
+      "value": "",
+      "evidence": [],
+      "chip": "foryou",
+      "note": "Optional. Leave it empty if you have none."
+     }
+    ],
+    "counts": {
+     "ticked": 10,
+     "review": 1,
+     "foryou": 3,
+     "blocked": 0
+    },
+    "source": "stub answers written by hand, in the shape the backend returns",
+    "files": [
+     "mock_workday/stub_responses/fill_my_information.json"
+    ]
+   },
+   {
+    "key": "my_experience",
+    "name": "My Experience",
+    "rows": [
+     {
+      "label": "Work Experience 1: Job Title",
+      "value": "Business Analyst Intern",
+      "evidence": [
+       {
+        "id": "EXP1",
+        "text": "Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Work Experience 1: Company",
+      "value": "Fictional Retail S.p.A.",
+      "evidence": [
+       {
+        "id": "EXP1",
+        "text": "Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Work Experience 1: Location",
+      "value": "Milan",
+      "evidence": [
+       {
+        "id": "EXP1",
+        "text": "Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Work Experience 1: I currently work here",
+      "value": "☐ not ticked",
+      "evidence": [
+       {
+        "id": "EXP1",
+        "text": "Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024."
+       }
+      ],
+      "chip": "ticked",
+      "note": "The CV gives an end date (09/2024)."
+     },
+     {
+      "label": "Work Experience 1: From",
+      "value": "06/2024",
+      "evidence": [
+       {
+        "id": "EXP1",
+        "text": "Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Work Experience 1: To",
+      "value": "09/2024",
+      "evidence": [
+       {
+        "id": "EXP1",
+        "text": "Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Work Experience 1: Role Description",
+      "value": "Built weekly sales dashboards in Power BI for 40 stores. Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL). Presented findings to the regional sales manager every two weeks.",
+      "evidence": [
+       {
+        "id": "EXP2",
+        "text": "Built weekly sales dashboards in Power BI for 40 stores."
+       },
+       {
+        "id": "EXP3",
+        "text": "Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL)."
+       },
+       {
+        "id": "EXP4",
+        "text": "Presented findings to the regional sales manager every two weeks."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Work Experience 2: Job Title",
+      "value": "Teaching Assistant (Statistics I)",
+      "evidence": [
+       {
+        "id": "EXP5",
+        "text": "Teaching Assistant (Statistics I), Università di Bologna. Feb–Jun 2024."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Work Experience 2: Company",
+      "value": "Università di Bologna",
+      "evidence": [
+       {
+        "id": "EXP5",
+        "text": "Teaching Assistant (Statistics I), Università di Bologna. Feb–Jun 2024."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Work Experience 2: Location",
+      "value": "",
+      "evidence": [],
+      "chip": "foryou",
+      "note": "The CV names the university, not the city."
+     },
+     {
+      "label": "Work Experience 2: I currently work here",
+      "value": "☐ not ticked",
+      "evidence": [
+       {
+        "id": "EXP5",
+        "text": "Teaching Assistant (Statistics I), Università di Bologna. Feb–Jun 2024."
+       }
+      ],
+      "chip": "ticked",
+      "note": "The CV gives an end date (06/2024)."
+     },
+     {
+      "label": "Work Experience 2: From",
+      "value": "02/2024",
+      "evidence": [
+       {
+        "id": "EXP5",
+        "text": "Teaching Assistant (Statistics I), Università di Bologna. Feb–Jun 2024."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Work Experience 2: To",
+      "value": "06/2024",
+      "evidence": [
+       {
+        "id": "EXP5",
+        "text": "Teaching Assistant (Statistics I), Università di Bologna. Feb–Jun 2024."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Work Experience 2: Role Description",
+      "value": "Ran weekly exercise sessions for about 60 students.",
+      "evidence": [
+       {
+        "id": "EXP6",
+        "text": "Ran weekly exercise sessions for about 60 students."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Education 1: School or University",
+      "value": "LUISS Guido Carli",
+      "evidence": [
+       {
+        "id": "EDU1",
+        "text": "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Education 1: Degree",
+      "value": "Master's Degree",
+      "evidence": [
+       {
+        "id": "EDU1",
+        "text": "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Education 1: Field of Study",
+      "value": "Data Science",
+      "evidence": [
+       {
+        "id": "EDU1",
+        "text": "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30."
+       }
+      ],
+      "chip": "review",
+      "note": "Chosen by the model among the options: please check."
+     },
+     {
+      "label": "Education 1: Overall Result (GPA)",
+      "value": "28.5",
+      "evidence": [
+       {
+        "id": "EDU1",
+        "text": "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30."
+       }
+      ],
+      "chip": "ticked",
+      "note": "Out of 30."
+     },
+     {
+      "label": "Education 1: From",
+      "value": "2025",
+      "evidence": [
+       {
+        "id": "EDU1",
+        "text": "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Education 1: To (Actual or Expected)",
+      "value": "2027",
+      "evidence": [
+       {
+        "id": "EDU1",
+        "text": "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30."
+       }
+      ],
+      "chip": "ticked",
+      "note": "Expected."
+     },
+     {
+      "label": "Education 2: School or University",
+      "value": "Università di Bologna",
+      "evidence": [
+       {
+        "id": "EDU2",
+        "text": "BSc Economics and Management, Università di Bologna. 2021–2024. Final grade 105/110."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Education 2: Degree",
+      "value": "Bachelor's Degree",
+      "evidence": [
+       {
+        "id": "EDU2",
+        "text": "BSc Economics and Management, Università di Bologna. 2021–2024. Final grade 105/110."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Education 2: Field of Study",
+      "value": "Economics",
+      "evidence": [
+       {
+        "id": "EDU2",
+        "text": "BSc Economics and Management, Università di Bologna. 2021–2024. Final grade 105/110."
+       }
+      ],
+      "chip": "review",
+      "note": "Chosen by the model among the options: please check."
+     },
+     {
+      "label": "Education 2: Overall Result (GPA)",
+      "value": "105/110",
+      "evidence": [
+       {
+        "id": "EDU2",
+        "text": "BSc Economics and Management, Università di Bologna. 2021–2024. Final grade 105/110."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Education 2: From",
+      "value": "2021",
+      "evidence": [
+       {
+        "id": "EDU2",
+        "text": "BSc Economics and Management, Università di Bologna. 2021–2024. Final grade 105/110."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Education 2: To (Actual or Expected)",
+      "value": "2024",
+      "evidence": [
+       {
+        "id": "EDU2",
+        "text": "BSc Economics and Management, Università di Bologna. 2021–2024. Final grade 105/110."
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Languages 1: Language",
+      "value": "Italian",
+      "evidence": [
+       {
+        "id": "LNG1",
+        "text": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)"
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Languages 1: I am fluent in this language",
+      "value": "☑ ticked",
+      "evidence": [
+       {
+        "id": "LNG1",
+        "text": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)"
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Languages 1: Overall",
+      "value": "5 - Fluent",
+      "evidence": [
+       {
+        "id": "LNG1",
+        "text": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)"
+       }
+      ],
+      "chip": "ticked",
+      "note": "Your CV says \"native\"; the form has no such level, so this is the closest one that is not higher."
+     },
+     {
+      "label": "Languages 2: Language",
+      "value": "English",
+      "evidence": [
+       {
+        "id": "LNG1",
+        "text": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)"
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Languages 2: I am fluent in this language",
+      "value": "",
+      "evidence": [],
+      "chip": "foryou",
+      "note": "Your CV says English: \"C1\". You decide if that is \"fluent\"."
+     },
+     {
+      "label": "Languages 2: Overall",
+      "value": "4 - Advanced",
+      "evidence": [
+       {
+        "id": "LNG1",
+        "text": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)"
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Languages 3: Language",
+      "value": "Spanish",
+      "evidence": [
+       {
+        "id": "LNG1",
+        "text": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)"
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Languages 3: I am fluent in this language",
+      "value": "☐ not ticked",
+      "evidence": [
+       {
+        "id": "LNG1",
+        "text": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)"
+       }
+      ],
+      "chip": "ticked",
+      "note": "Already correct in the form."
+     },
+     {
+      "label": "Languages 3: Overall",
+      "value": "3 - Intermediate",
+      "evidence": [
+       {
+        "id": "LNG1",
+        "text": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)"
+       }
+      ],
+      "chip": "ticked",
+      "note": ""
+     },
+     {
+      "label": "Type to Add Skills",
+      "value": "Python, SQL, PySpark, Microsoft Excel, Microsoft Power BI",
+      "evidence": [
+       {
+        "id": "SKL1",
+        "text": "Python (pandas, scikit-learn, matplotlib), SQL (PostgreSQL), Excel, Power BI"
+       },
+       {
+        "id": "SKL2",
+        "text": "Basic: PySpark, Git"
+       }
+      ],
+      "chip": "review",
+      "note": "Chosen among the entries of the list, please check: Excel → \"Microsoft Excel\"; Power BI → \"Microsoft Power BI\"."
+     }
+    ],
+    "counts": {
+     "ticked": 31,
+     "review": 3,
+     "foryou": 2,
+     "blocked": 0
+    },
+    "source": "stub answers written by hand, in the shape the backend returns",
+    "files": [
+     "mock_workday/stub_responses/fill_my_experience.json",
+     "mock_workday/stub_responses/fill_my_experience_second.json"
+    ]
+   },
+   {
+    "key": "application_questions",
+    "name": "Application Questions",
+    "rows": [
+     {
+      "label": "Do you possess a valid work permit in the country where this position is based?",
+      "value": "Yes",
+      "evidence": [
+       {
+        "id": "ANS1",
+        "text": "Your saved answer · \"Do you possess a valid work permit in the country where the position is based?\": Yes (10 Nov 2026, for a job in Italy)"
+       }
+      ],
+      "chip": "ticked",
+      "note": "Your saved answer."
+     },
+     {
+      "label": "Have you signed an agreement with a current or former employer that limits where you can work (for example a non-compete clause)?",
+      "value": "No",
+      "evidence": [
+       {
+        "id": "ANS2",
+        "text": "Your saved answer · \"Are you bound by a non-compete agreement with a current or former employer?\": No (10 Nov 2026)"
+       }
+      ],
+      "chip": "review",
+      "note": "Check it: you saved it for a question asked differently (\"Are you bound by a non-compete agreement with a current or former employer?\")."
+     },
+     {
+      "label": "Does a close relative of yours work for Example Consulting S.r.l. or for one of its clients?",
+      "value": "No",
+      "evidence": [
+       {
+        "id": "ANS3",
+        "text": "Your saved answer · \"Does a close relative of yours work for this company?\": No (10 Nov 2026, at Fictional Retail S.p.A.)"
+       }
+      ],
+      "chip": "review",
+      "note": "Check it: you saved it for a question asked differently (\"Does a close relative of yours work for this company?\"); you gave it for Fictional Retail S.p.A.; this application is for Example Consulting S.r.l."
+     },
+     {
+      "label": "Why are you interested in this role?",
+      "value": "",
+      "evidence": [],
+      "chip": "foryou",
+      "note": "Neither your CV nor your saved answers say this: only you can answer."
+     },
+     {
+      "label": "Do you speak German at C1 level or above?",
+      "value": "No",
+      "evidence": [
+       {
+        "id": "LNG1",
+        "text": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)"
+       }
+      ],
+      "chip": "review",
+      "note": "Your CV does not list this, so HonestApply proposes \"No\". Check it."
+     },
+     {
+      "label": "Do you have a disability? (voluntary, used only for equal-opportunity statistics)",
+      "value": "",
+      "evidence": [],
+      "chip": "blocked",
+      "note": "Never filled by HonestApply (voluntary disclosure)."
+     }
+    ],
+    "counts": {
+     "ticked": 1,
+     "review": 3,
+     "foryou": 1,
+     "blocked": 1
+    },
+    "source": "recorded from the real backend (the agent, `qwen3:8b`, 25 Nov)",
+    "files": [
+     "mock_workday/stub_responses/fill_application_questions.json"
+    ]
+   }
+  ],
+  "chips": {
+   "ticked": "ticked",
+   "review": "to review",
+   "foryou": "for you",
+   "blocked": "blocked"
+  },
+  "cv": "Giulia Rossi (fictional)"
+ },
  "eval_sets": [
   {
    "eval": "Requirement labels",

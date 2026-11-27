@@ -28,6 +28,7 @@ Double-click `index.html`. It works offline: no internet, no server, no fonts or
 - `index.html#7` opens slide 7. Slide numbers are the PDF's page numbers.
 - `index.html?print` shows all slides one under the other, as the PDF prints them.
 - A yellow **TBD** tag marks what is not filled in yet, with a note of what goes there.
+- Demo slide (7): click a tab to switch the Workday step; long tabs scroll inside the slide. It opens on Application Questions, which is also the tab in the PDF.
 
 ## Rebuild the numbers
 ```bash
