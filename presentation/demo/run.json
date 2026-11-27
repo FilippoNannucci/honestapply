@@ -1,0 +1,37 @@
+{
+ "date": "27 Nov 2026",
+ "time": "14:03",
+ "model": "qwen3:8b",
+ "code_commit": "72023ea",
+ "src_changed": false,
+ "seconds": {
+  "match": 52,
+  "my_information": 0,
+  "my_experience": 21,
+  "my_experience_lists": 2,
+  "application_questions": 84,
+  "run": 160
+ },
+ "grades": {
+  "my_information": {
+   "right to leave": 3,
+   "right, to review": 1,
+   "right, ticked": 10
+  },
+  "my_experience": {
+   "right, ticked": 32,
+   "free text": 2,
+   "right to leave": 1,
+   "left to user": 1
+  },
+  "my_experience_lists": {
+   "right, to review": 3
+  },
+  "application_questions": {
+   "right, ticked": 1,
+   "right, to review": 3,
+   "right to leave": 2
+  }
+ },
+ "note": "One run of evals/form_fill_eval.py (run_once) on the mock Workday page, posting E1, fictional CV."
+}

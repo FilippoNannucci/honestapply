@@ -1,0 +1,137 @@
+{
+ "request": {
+  "step": "application_questions",
+  "fields": [
+   {
+    "field_id": "primaryQuestionnaire--4c1e9a70b2d30001",
+    "label": "Do you possess a valid work permit in the country where this position is based?",
+    "type": "dropdown",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "primaryQuestionnaire--4c1e9a70b2d30004",
+    "label": "Have you signed an agreement with a current or former employer that limits where you can work (for example a non-compete clause)?",
+    "type": "dropdown",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "primaryQuestionnaire--4c1e9a70b2d30007",
+    "label": "Does a close relative of yours work for Example Consulting S.r.l. or for one of its clients?",
+    "type": "dropdown",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "primaryQuestionnaire--4c1e9a81c5f00001",
+    "label": "Why are you interested in this role?",
+    "type": "textarea",
+    "options": [],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "primaryQuestionnaire--4c1e9a81c5f00004",
+    "label": "Do you speak German at C1 level or above?",
+    "type": "dropdown",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "primaryQuestionnaire--4c1e9a92d7a10001",
+    "label": "Do you have a disability? (voluntary, used only for equal-opportunity statistics)",
+    "type": "dropdown",
+    "options": [
+     "Yes",
+     "No",
+     "I do not wish to answer"
+    ],
+    "required": false,
+    "current_value": ""
+   }
+  ]
+ },
+ "response": {
+  "proposals": [
+   {
+    "field_id": "primaryQuestionnaire--4c1e9a70b2d30001",
+    "value": "Yes",
+    "evidence_ids": [
+     "ANS1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": "Your saved answer."
+   },
+   {
+    "field_id": "primaryQuestionnaire--4c1e9a70b2d30004",
+    "value": "No",
+    "evidence_ids": [
+     "ANS2"
+    ],
+    "state": "fill",
+    "needs_review": true,
+    "note": "Check it: you saved it for a question asked differently (\"Are you bound by a non-compete agreement with a current or former employer?\")."
+   },
+   {
+    "field_id": "primaryQuestionnaire--4c1e9a70b2d30007",
+    "value": "No",
+    "evidence_ids": [
+     "ANS3"
+    ],
+    "state": "fill",
+    "needs_review": true,
+    "note": "Check it: you saved it for a question asked differently (\"Does a close relative of yours work for this company?\"); you gave it for Fictional Retail S.p.A.; this application is for Example Consulting S.r.l."
+   },
+   {
+    "field_id": "primaryQuestionnaire--4c1e9a81c5f00001",
+    "value": "",
+    "evidence_ids": [],
+    "state": "ask_user",
+    "needs_review": false,
+    "note": "Neither your CV nor your saved answers say this: only you can answer."
+   },
+   {
+    "field_id": "primaryQuestionnaire--4c1e9a81c5f00004",
+    "value": "No",
+    "evidence_ids": [
+     "LNG1"
+    ],
+    "state": "fill",
+    "needs_review": true,
+    "note": "Your CV does not list this, so HonestApply proposes \"No\". Check it."
+   },
+   {
+    "field_id": "primaryQuestionnaire--4c1e9a92d7a10001",
+    "value": "",
+    "evidence_ids": [],
+    "state": "blocked",
+    "needs_review": false,
+    "note": "Never filled by HonestApply (voluntary disclosure)."
+   }
+  ],
+  "evidence": {
+   "ANS1": "Your saved answer · \"Do you possess a valid work permit in the country where the position is based?\": Yes (10 Nov 2026, for a job in Italy)",
+   "ANS2": "Your saved answer · \"Are you bound by a non-compete agreement with a current or former employer?\": No (10 Nov 2026)",
+   "ANS3": "Your saved answer · \"Does a close relative of yours work for this company?\": No (10 Nov 2026, at Fictional Retail S.p.A.)",
+   "LNG1": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)"
+  }
+ }
+}
