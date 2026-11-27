@@ -71,7 +71,7 @@ def test_my_experience(context, calls):
     assert value("language-3--nativeLanguage") == ("fill", "false", ["LNG1"])
     assert p["language-4--language"].state == "gap"      # the autofill wrote German: it is not in the CV
 
-    assert value("skills") == ("fill", "Python, SQL, Excel, Power BI, PySpark, Git", ["SKL1", "SKL2"])
+    assert value("skills") == ("fill", "Python, pandas, scikit-learn, matplotlib, SQL, PostgreSQL, Excel, Power BI, PySpark, Git", ["SKL1", "SKL2"])
     assert p["certification-1--name"].state == "gap"
     assert p["salaryExpectations"].state == "ask_user"   # a field we do not know
     for trap in ("gender", "dateOfBirth", "agreementCheckbox", "workExperience-1--accommodation"):

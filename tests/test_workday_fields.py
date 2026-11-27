@@ -209,7 +209,7 @@ def test_my_experience(context):
     assert value("education-1--lastYearAttended") == ("fill", "2027", ["EDU1"])
     # lists the extension cannot read (no options): the CV wording, clean, is proposed (docs/04)
     assert value("education-1--fieldOfStudy") == ("fill", "Data Science and Management", ["EDU1"])
-    assert value("skills--skills") == ("fill", "Python, SQL, Excel, Power BI, PySpark, Git", ["SKL1", "SKL2"])
+    assert value("skills--skills") == ("fill", "Python, pandas, scikit-learn, matplotlib, SQL, PostgreSQL, Excel, Power BI, PySpark, Git", ["SKL1", "SKL2"])
 
 
 def test_a_degree_for_a_list_without_options_is_in_plain_words(context):
@@ -367,7 +367,7 @@ def test_a_skill_with_no_fitting_entry_is_left_out(context):
     context.pick = lambda label, cv_fact, options, trace: None                  # the model says: none of these
     p = map_form_fields("my_experience", [skills(["Python IDLE", "Excel-DNA", "Git"], current="")], context)[0]
     assert (p.state, p.value, p.needs_review) == ("fill", "Git", False)
-    assert "No fitting entry for: Python, SQL, Excel, Power BI, PySpark." in p.note
+    assert "No fitting entry for: Python, pandas, scikit-learn, matplotlib, SQL, PostgreSQL, Excel, Power BI, PySpark." in p.note
     assert "Your CV adds a level to: Git (basic)." in p.note                   # only for what is being added
     nothing = map_form_fields("my_experience", [skills(["Tableau", "SAP"])], context)[0]
     assert (nothing.state, nothing.value) == ("ask_user", "")

@@ -13,7 +13,7 @@ from pathlib import Path
 import yaml
 
 from .cv import CVLine
-from .normalize import Period, field_of_study, parse_period
+from .normalize import Period, field_of_study, parse_period, simplify
 
 
 @dataclass
@@ -103,10 +103,20 @@ def parse_cv_entries(lines: list[CVLine]) -> CVEntries:
                 entries.languages.append(Language(line, name.strip(), level))
         elif section == "skills":
             qualifier, colon, rest = line.text.partition(":")
-            names = rest if colon else line.text
-            for item in split_commas(names):
-                entries.skills.append(Skill(line, item.split("(")[0].strip(), qualifier.strip() if colon else None))
+            for name in _skill_names(rest if colon else line.text):
+                if simplify(name) not in {simplify(s.name) for s in entries.skills}:  # no duplicates: the first one wins
+                    entries.skills.append(Skill(line, name, qualifier.strip() if colon else None))
     return entries
+
+
+def _skill_names(text: str) -> list[str]:
+    """'Python (pandas, scikit-learn), SQL' → ['Python', 'pandas', 'scikit-learn', 'SQL']: the names in a bracket
+    are skills too, right after the one they belong to."""
+    found = []
+    for item in split_commas(text):
+        name, _, inside = item.partition("(")
+        found += [name.strip()] + (split_commas(inside.strip().rstrip(")")) if inside else [])
+    return [name for name in found if name]
 
 
 # ---------------------------------------------------------------- the profile (contact details)
