@@ -392,9 +392,9 @@
   <div class="section">03 · Demo</div>
   <h1>What HonestApply proposes, field by field</h1>
   <div class="body tight" data-render="demo">
-    <div class="placeholder fill"><span class="tbd">TBD</span>Replay of the backend answers from <code>mock_workday/stub_responses/</code>: run <code>build_data.py</code>.</div>
+    <div class="placeholder fill"><span class="tbd">TBD</span>Replay of the real backend answers from <code>presentation/demo/</code>: run <code>capture_demo.py</code>, then <code>build_data.py</code>.</div>
   </div>
-  <div class="source" id="demo-source">Replayed from the backend answers in <code>mock_workday/stub_responses/</code> (fictional CV of Giulia Rossi)</div>
+  <div class="source" id="demo-source">Replayed from <code>presentation/demo/</code>, one run of the form-fill eval on the mock page · fictional CV of Giulia Rossi</div>
 </section>
 
 <!-- ================= 7 · EVAL: OVERVIEW ================= -->
@@ -859,7 +859,7 @@
       }).join('') + '<div class="dcount" id="demo-count">' + counts(d.tabs[start]) + '</div></div>' +
       '<div class="dwrap" id="demo-table">' + table(d.tabs[start]) + '</div>';
     function srcLine(t) {
-      return 'Replayed from <code>mock_workday/stub_responses/</code> · fictional CV of Giulia Rossi' + (t.source ? ' · this tab: ' + code(t.source) : '') +
+      return 'Replayed from <code>presentation/demo/</code>, one run of the form-fill eval on the mock page · fictional CV of Giulia Rossi' + (t.source ? ' · ' + code(t.source) : '') +
              ' · <span class="tbd" style="margin-left:4px">TBD</span>backup video';
     }
     setTimeout(function () {

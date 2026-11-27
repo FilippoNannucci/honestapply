@@ -1,0 +1,302 @@
+{
+ "request": {
+  "step": "my_information",
+  "fields": [
+   {
+    "field_id": "source--source",
+    "label": "How Did You Hear About Us?",
+    "type": "dropdown",
+    "options": [
+     "Company Website",
+     "Job Board - Linkedin",
+     "University Career Service",
+     "Referral",
+     "Other"
+    ],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "previousWorker--candidateIsPreviousWorker",
+    "label": "Have you already worked for Example Consulting S.r.l.?",
+    "type": "radio",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "country--country",
+    "label": "Country",
+    "type": "dropdown",
+    "options": [
+     "France",
+     "Germany",
+     "Italy",
+     "Spain"
+    ],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "name--legalName--firstName",
+    "label": "Given Name(s)",
+    "type": "text",
+    "options": [],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "name--legalName--lastName",
+    "label": "Family Name",
+    "type": "text",
+    "options": [],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "name--preferredCheck",
+    "label": "I have a preferred name",
+    "type": "checkbox",
+    "options": [],
+    "required": false,
+    "current_value": "false"
+   },
+   {
+    "field_id": "address--addressLine1",
+    "label": "Address Line 1",
+    "type": "text",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "address--postalCode",
+    "label": "Postal Code",
+    "type": "text",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "address--city",
+    "label": "City",
+    "type": "text",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "address--countryRegion",
+    "label": "Province",
+    "type": "dropdown",
+    "options": [
+     "Bologna",
+     "Firenze",
+     "Milano",
+     "Napoli",
+     "Roma",
+     "Torino"
+    ],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "phoneNumber--phoneType",
+    "label": "Phone Device Type",
+    "type": "dropdown",
+    "options": [
+     "Home",
+     "Main",
+     "Mobile"
+    ],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "phoneNumber--countryPhoneCode",
+    "label": "Country Phone Code",
+    "type": "dropdown",
+    "options": [
+     "France (+33)",
+     "Germany (+49)",
+     "Italy (+39)",
+     "Spain (+34)"
+    ],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "phoneNumber--phoneNumber",
+    "label": "Phone Number",
+    "type": "text",
+    "options": [],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "phoneNumber--extension",
+    "label": "Phone Extension",
+    "type": "text",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   }
+  ]
+ },
+ "response": {
+  "proposals": [
+   {
+    "field_id": "source--source",
+    "value": "",
+    "evidence_ids": [],
+    "state": "ask_user",
+    "needs_review": false,
+    "note": "Only you know this."
+   },
+   {
+    "field_id": "previousWorker--candidateIsPreviousWorker",
+    "value": "No",
+    "evidence_ids": [
+     "EXP1",
+     "EXP5"
+    ],
+    "state": "fill",
+    "needs_review": true,
+    "note": "Your CV lists no job at this company, so HonestApply proposes \"No\". Check it."
+   },
+   {
+    "field_id": "country--country",
+    "value": "Italy",
+    "evidence_ids": [
+     "PRF11"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "name--legalName--firstName",
+    "value": "Giulia",
+    "evidence_ids": [
+     "PRF1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "name--legalName--lastName",
+    "value": "Rossi",
+    "evidence_ids": [
+     "PRF2"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "name--preferredCheck",
+    "value": "",
+    "evidence_ids": [],
+    "state": "ask_user",
+    "needs_review": false,
+    "note": "Only you know this."
+   },
+   {
+    "field_id": "address--addressLine1",
+    "value": "Via Esempio 1",
+    "evidence_ids": [
+     "PRF7"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "address--postalCode",
+    "value": "00100",
+    "evidence_ids": [
+     "PRF9"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "address--city",
+    "value": "Roma",
+    "evidence_ids": [
+     "PRF8"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "address--countryRegion",
+    "value": "Roma",
+    "evidence_ids": [
+     "PRF10"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "phoneNumber--phoneType",
+    "value": "Mobile",
+    "evidence_ids": [
+     "PRF6"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "phoneNumber--countryPhoneCode",
+    "value": "Italy (+39)",
+    "evidence_ids": [
+     "PRF4"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "phoneNumber--phoneNumber",
+    "value": "3330000000",
+    "evidence_ids": [
+     "PRF5"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "phoneNumber--extension",
+    "value": "",
+    "evidence_ids": [],
+    "state": "ask_user",
+    "needs_review": false,
+    "note": "Leave it empty unless your phone number has an extension."
+   }
+  ],
+  "evidence": {
+   "EXP1": "Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024.",
+   "EXP5": "Teaching Assistant (Statistics I), Università di Bologna. Feb–Jun 2024.",
+   "PRF11": "Your profile · country: Italy",
+   "PRF1": "Your profile · first name: Giulia",
+   "PRF2": "Your profile · last name: Rossi",
+   "PRF7": "Your profile · address line1: Via Esempio 1",
+   "PRF9": "Your profile · postal code: 00100",
+   "PRF8": "Your profile · city: Roma",
+   "PRF10": "Your profile · region: Roma",
+   "PRF6": "Your profile · phone device type: Mobile",
+   "PRF4": "Your profile · phone country code: Italy (+39)",
+   "PRF5": "Your profile · phone: 3330000000"
+  }
+ }
+}

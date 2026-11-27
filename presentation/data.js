@@ -534,7 +534,7 @@ window.DATA = {
       "value": "",
       "evidence": [],
       "chip": "foryou",
-      "note": "Not in the CV or the profile: choose it yourself."
+      "note": "Only you know this."
      },
      {
       "label": "Have you already worked for Example Consulting S.r.l.?",
@@ -593,7 +593,7 @@ window.DATA = {
       "value": "",
       "evidence": [],
       "chip": "foryou",
-      "note": "Tick it only if you use a name different from your legal name."
+      "note": "Only you know this."
      },
      {
       "label": "Address Line 1",
@@ -677,14 +677,14 @@ window.DATA = {
        }
       ],
       "chip": "ticked",
-      "note": "Without +39: the prefix has its own field."
+      "note": ""
      },
      {
       "label": "Phone Extension",
       "value": "",
       "evidence": [],
       "chip": "foryou",
-      "note": "Optional. Leave it empty if you have none."
+      "note": "Leave it empty unless your phone number has an extension."
      }
     ],
     "counts": {
@@ -693,9 +693,9 @@ window.DATA = {
      "foryou": 3,
      "blocked": 0
     },
-    "source": "stub answers written by hand, in the shape the backend returns",
+    "source": "real backend, qwen3:8b, 27 Nov 2026",
     "files": [
-     "mock_workday/stub_responses/fill_my_information.json"
+     "presentation/demo/my_information.json"
     ]
    },
    {
@@ -748,7 +748,7 @@ window.DATA = {
        }
       ],
       "chip": "ticked",
-      "note": "The CV gives an end date (09/2024)."
+      "note": "Already correct in the form."
      },
      {
       "label": "Work Experience 1: From",
@@ -792,7 +792,7 @@ window.DATA = {
        }
       ],
       "chip": "ticked",
-      "note": ""
+      "note": "Your CV lines already say what this posting asks for, so nothing was reworded."
      },
      {
       "label": "Work Experience 2: Job Title",
@@ -823,7 +823,7 @@ window.DATA = {
       "value": "",
       "evidence": [],
       "chip": "foryou",
-      "note": "The CV names the university, not the city."
+      "note": "Your CV does not say where this job was."
      },
      {
       "label": "Work Experience 2: I currently work here",
@@ -835,7 +835,7 @@ window.DATA = {
        }
       ],
       "chip": "ticked",
-      "note": "The CV gives an end date (06/2024)."
+      "note": "Already correct in the form."
      },
      {
       "label": "Work Experience 2: From",
@@ -863,7 +863,7 @@ window.DATA = {
      },
      {
       "label": "Work Experience 2: Role Description",
-      "value": "Ran weekly exercise sessions for about 60 students.",
+      "value": "Led weekly exercise sessions for approximately 60 students. Facilitated weekly sessions for students.",
       "evidence": [
        {
         "id": "EXP6",
@@ -871,7 +871,7 @@ window.DATA = {
        }
       ],
       "chip": "ticked",
-      "note": ""
+      "note": "Tailored to the posting; every sentence passed the faithfulness check."
      },
      {
       "label": "Education 1: School or University",
@@ -907,11 +907,11 @@ window.DATA = {
        }
       ],
       "chip": "review",
-      "note": "Chosen by the model among the options: please check."
+      "note": "Your degree is in \"Data Science and Management\"; this list has no entry for all of it, so its first subject found in the list is proposed. Please check."
      },
      {
       "label": "Education 1: Overall Result (GPA)",
-      "value": "28.5",
+      "value": "28.5/30",
       "evidence": [
        {
         "id": "EDU1",
@@ -919,7 +919,7 @@ window.DATA = {
        }
       ],
       "chip": "ticked",
-      "note": "Out of 30."
+      "note": ""
      },
      {
       "label": "Education 1: From",
@@ -943,7 +943,7 @@ window.DATA = {
        }
       ],
       "chip": "ticked",
-      "note": "Expected."
+      "note": "Expected: your CV says you have not finished this degree yet."
      },
      {
       "label": "Education 2: School or University",
@@ -979,7 +979,7 @@ window.DATA = {
        }
       ],
       "chip": "review",
-      "note": "Chosen by the model among the options: please check."
+      "note": "Your degree is in \"Economics and Management\"; this list has no entry for all of it, so its first subject found in the list is proposed. Please check."
      },
      {
       "label": "Education 2: Overall Result (GPA)",
@@ -1039,7 +1039,7 @@ window.DATA = {
        }
       ],
       "chip": "ticked",
-      "note": ""
+      "note": "The form had \"false\"."
      },
      {
       "label": "Languages 1: Overall",
@@ -1122,7 +1122,7 @@ window.DATA = {
      },
      {
       "label": "Type to Add Skills",
-      "value": "Python, SQL, PySpark, Microsoft Excel, Microsoft Power BI",
+      "value": "Python, Pandas Python Library, scikit-learn, Matplotlib, SQL, PostgreSQL, Microsoft Excel, Microsoft Power BI, PySpark, Git",
       "evidence": [
        {
         "id": "SKL1",
@@ -1134,7 +1134,7 @@ window.DATA = {
        }
       ],
       "chip": "review",
-      "note": "Chosen among the entries of the list, please check: Excel → \"Microsoft Excel\"; Power BI → \"Microsoft Power BI\"."
+      "note": "Chosen by the model among the entries of the list, please check: pandas → \"Pandas Python Library\"; Excel → \"Microsoft Excel\"; Power BI → \"Microsoft Power BI\". Your CV adds a level to: PySpark (basic), Git (basic)."
      }
     ],
     "counts": {
@@ -1143,10 +1143,10 @@ window.DATA = {
      "foryou": 2,
      "blocked": 0
     },
-    "source": "stub answers written by hand, in the shape the backend returns",
+    "source": "real backend, qwen3:8b, 27 Nov 2026",
     "files": [
-     "mock_workday/stub_responses/fill_my_experience.json",
-     "mock_workday/stub_responses/fill_my_experience_second.json"
+     "presentation/demo/my_experience.json",
+     "presentation/demo/my_experience_lists.json"
     ]
    },
    {
@@ -1222,9 +1222,9 @@ window.DATA = {
      "foryou": 1,
      "blocked": 1
     },
-    "source": "recorded from the real backend (the agent, `qwen3:8b`, 25 Nov)",
+    "source": "real backend, qwen3:8b, 27 Nov 2026",
     "files": [
-     "mock_workday/stub_responses/fill_application_questions.json"
+     "presentation/demo/application_questions.json"
     ]
    }
   ],
@@ -1234,7 +1234,44 @@ window.DATA = {
    "foryou": "for you",
    "blocked": "blocked"
   },
-  "cv": "Giulia Rossi (fictional)"
+  "cv": "Giulia Rossi (fictional)",
+  "run": {
+   "date": "27 Nov 2026",
+   "time": "14:03",
+   "model": "qwen3:8b",
+   "code_commit": "72023ea",
+   "src_changed": false,
+   "seconds": {
+    "match": 52,
+    "my_information": 0,
+    "my_experience": 21,
+    "my_experience_lists": 2,
+    "application_questions": 84,
+    "run": 160
+   },
+   "grades": {
+    "my_information": {
+     "right to leave": 3,
+     "right, to review": 1,
+     "right, ticked": 10
+    },
+    "my_experience": {
+     "right, ticked": 32,
+     "free text": 2,
+     "right to leave": 1,
+     "left to user": 1
+    },
+    "my_experience_lists": {
+     "right, to review": 3
+    },
+    "application_questions": {
+     "right, ticked": 1,
+     "right, to review": 3,
+     "right to leave": 2
+    }
+   },
+   "note": "One run of evals/form_fill_eval.py (run_once) on the mock Workday page, posting E1, fictional CV."
+  }
  },
  "eval_sets": [
   {

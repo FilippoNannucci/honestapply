@@ -374,30 +374,30 @@ def _show_value(value: str, ftype: str) -> str:
 
 
 def demo() -> dict:
-    """Per Workday step: the fields as the extension reads them (labels), the stub's proposal for each,
-    and the evidence text. My Experience: the second round (the lists) replaces the first for its fields,
-    as the panel does."""
-    stub = "mock_workday/stub_responses/"
-    tabs_def = [
-        ("my_information", "My Information", "evals/form_fill/requests/my_information.json", ["fill_my_information.json"]),
-        ("my_experience", "My Experience", "evals/form_fill/requests/my_experience.json",
-         ["fill_my_experience.json", "fill_my_experience_second.json"]),
-        ("application_questions", "Application Questions", "tests/fixtures/application_questions_mock.json",
-         ["fill_application_questions.json"]),
-    ]
-    report = read("extension/TEST_REPORT.md")
-    hand = bool(re.search(r"stub answers for My Information and My Experience are written by hand", report))
-    rec = find(r"recording of the\s+real backend \(([^,]+, `[^`]+`, \d+ \w+)", report, "demo: recording note", str)
+    """Per Workday step: the fields as the extension reads them (the request), the real backend's proposal for each,
+    and the evidence text, from one run of the form-fill eval saved by presentation/capture_demo.py.
+    My Experience: the second round (the lists) replaces the first for its fields, as the panel does."""
+    d = "presentation/demo/"
+    run = json.loads(read(d + "run.json") or "{}")
+    source = f"real backend, {run['model']}, {run['date']}" if run.get("model") and run.get("date") else None
+    if source is None:
+        missing.append("demo: presentation/demo/run.json (run capture_demo.py)")
+    tabs_def = [("my_information", "My Information", ["my_information.json"]),
+                ("my_experience", "My Experience", ["my_experience.json", "my_experience_lists.json"]),
+                ("application_questions", "Application Questions", ["application_questions.json"])]
     tabs = []
-    for key, name, req_path, stub_files in tabs_def:
-        req = json.loads(read(req_path) or '{"fields": []}')["fields"]
+    for key, name, files in tabs_def:
+        loaded = [json.loads(read(d + f) or "null") for f in files if (ROOT / d / f).exists() or f == files[0]]
+        loaded = [x for x in loaded if x]
+        if not loaded:
+            continue
+        fields = loaded[0]["request"]["fields"]
         props, evidence = {}, {}
-        for f in stub_files:
-            d = json.loads(read(stub + f) or '{"proposals": [], "evidence": {}}')
-            props.update({p["field_id"]: p for p in d["proposals"]})  # later rounds replace earlier ones
-            evidence.update(d.get("evidence", {}))
+        for x in loaded:
+            props.update({p["field_id"]: p for p in x["response"]["proposals"]})  # later rounds replace earlier ones
+            evidence.update(x["response"].get("evidence", {}))
         rows = []
-        for field in req:
+        for field in fields:
             p = props.get(field["field_id"])
             if not p:
                 rows.append({"label": field["label"], "value": "", "evidence": [], "chip": None, "note": "no proposal"})
@@ -410,15 +410,10 @@ def demo() -> dict:
                 "note": p.get("note", ""),
             })
         counts = {c: sum(r["chip"] == c for r in rows) for c in CHIP}
-        source = (f"recorded from the real backend ({rec})" if key == "application_questions" and rec
-                  else "stub answers written by hand, in the shape the backend returns" if hand else None)
-        tabs.append({"key": key, "name": name, "rows": rows, "counts": counts, "source": source,
-                     "files": [stub + f for f in stub_files]})
-        show(f"demo.{key}", {"fields": len(rows), **counts}, req_path + " + " + ", ".join(stub_files))
-        if source:
-            show(f"demo.{key}.source", source, "extension/TEST_REPORT.md")
-    return {"tabs": tabs, "chips": CHIP, "cv": "Giulia Rossi (fictional)"}
-
+        tabs.append({"key": key, "name": name, "rows": rows, "counts": counts, "source": source, "files": [d + f for f in files]})
+        show(f"demo.{key}", {"fields": len(rows), **counts}, d + ", ".join(files))
+    show("demo.source", source, d + "run.json")
+    return {"tabs": tabs, "chips": CHIP, "cv": "Giulia Rossi (fictional)", "run": run or None}
 
 # ---------------------------------------------------------------- main
 

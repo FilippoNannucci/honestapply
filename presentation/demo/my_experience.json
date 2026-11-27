@@ -1,0 +1,717 @@
+{
+ "request": {
+  "step": "my_experience",
+  "fields": [
+   {
+    "field_id": "workExperience-1--jobTitle",
+    "label": "Work Experience 1: Job Title",
+    "type": "text",
+    "options": [],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "workExperience-1--companyName",
+    "label": "Work Experience 1: Company",
+    "type": "text",
+    "options": [],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "workExperience-1--location",
+    "label": "Work Experience 1: Location",
+    "type": "text",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "workExperience-1--currentlyWorkHere",
+    "label": "Work Experience 1: I currently work here",
+    "type": "checkbox",
+    "options": [],
+    "required": false,
+    "current_value": "false"
+   },
+   {
+    "field_id": "workExperience-1--startDate",
+    "label": "Work Experience 1: From",
+    "type": "date",
+    "options": [],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "workExperience-1--endDate",
+    "label": "Work Experience 1: To",
+    "type": "date",
+    "options": [],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "workExperience-1--roleDescription",
+    "label": "Work Experience 1: Role Description",
+    "type": "textarea",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "workExperience-2--jobTitle",
+    "label": "Work Experience 2: Job Title",
+    "type": "text",
+    "options": [],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "workExperience-2--companyName",
+    "label": "Work Experience 2: Company",
+    "type": "text",
+    "options": [],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "workExperience-2--location",
+    "label": "Work Experience 2: Location",
+    "type": "text",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "workExperience-2--currentlyWorkHere",
+    "label": "Work Experience 2: I currently work here",
+    "type": "checkbox",
+    "options": [],
+    "required": false,
+    "current_value": "false"
+   },
+   {
+    "field_id": "workExperience-2--startDate",
+    "label": "Work Experience 2: From",
+    "type": "date",
+    "options": [],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "workExperience-2--endDate",
+    "label": "Work Experience 2: To",
+    "type": "date",
+    "options": [],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "workExperience-2--roleDescription",
+    "label": "Work Experience 2: Role Description",
+    "type": "textarea",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "education-1--schoolName",
+    "label": "Education 1: School or University",
+    "type": "text",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "education-1--degree",
+    "label": "Education 1: Degree",
+    "type": "dropdown",
+    "options": [
+     "High School Diploma",
+     "Bachelor's Degree",
+     "Master's Degree",
+     "Doctorate"
+    ],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "education-1--fieldOfStudy",
+    "label": "Education 1: Field of Study",
+    "type": "dropdown",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "education-1--gradeAverage",
+    "label": "Education 1: Overall Result (GPA)",
+    "type": "text",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "education-1--firstYearAttended",
+    "label": "Education 1: From",
+    "type": "date",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "education-1--lastYearAttended",
+    "label": "Education 1: To (Actual or Expected)",
+    "type": "date",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "education-2--schoolName",
+    "label": "Education 2: School or University",
+    "type": "text",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "education-2--degree",
+    "label": "Education 2: Degree",
+    "type": "dropdown",
+    "options": [
+     "High School Diploma",
+     "Bachelor's Degree",
+     "Master's Degree",
+     "Doctorate"
+    ],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "education-2--fieldOfStudy",
+    "label": "Education 2: Field of Study",
+    "type": "dropdown",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "education-2--gradeAverage",
+    "label": "Education 2: Overall Result (GPA)",
+    "type": "text",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "education-2--firstYearAttended",
+    "label": "Education 2: From",
+    "type": "date",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "education-2--lastYearAttended",
+    "label": "Education 2: To (Actual or Expected)",
+    "type": "date",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "language-1--language",
+    "label": "Languages 1: Language",
+    "type": "dropdown",
+    "options": [
+     "English",
+     "French",
+     "German",
+     "Italian",
+     "Spanish"
+    ],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "language-1--native",
+    "label": "Languages 1: I am fluent in this language",
+    "type": "checkbox",
+    "options": [],
+    "required": false,
+    "current_value": "false"
+   },
+   {
+    "field_id": "language-1--4c1e9aa3e8b20001",
+    "label": "Languages 1: Overall",
+    "type": "dropdown",
+    "options": [
+     "1 - Beginner",
+     "2 - Elementary",
+     "3 - Intermediate",
+     "4 - Advanced",
+     "5 - Fluent"
+    ],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "language-2--language",
+    "label": "Languages 2: Language",
+    "type": "dropdown",
+    "options": [
+     "English",
+     "French",
+     "German",
+     "Italian",
+     "Spanish"
+    ],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "language-2--native",
+    "label": "Languages 2: I am fluent in this language",
+    "type": "checkbox",
+    "options": [],
+    "required": false,
+    "current_value": "false"
+   },
+   {
+    "field_id": "language-2--4c1e9aa3e8b20001",
+    "label": "Languages 2: Overall",
+    "type": "dropdown",
+    "options": [
+     "1 - Beginner",
+     "2 - Elementary",
+     "3 - Intermediate",
+     "4 - Advanced",
+     "5 - Fluent"
+    ],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "language-3--language",
+    "label": "Languages 3: Language",
+    "type": "dropdown",
+    "options": [
+     "English",
+     "French",
+     "German",
+     "Italian",
+     "Spanish"
+    ],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "language-3--native",
+    "label": "Languages 3: I am fluent in this language",
+    "type": "checkbox",
+    "options": [],
+    "required": false,
+    "current_value": "false"
+   },
+   {
+    "field_id": "language-3--4c1e9aa3e8b20001",
+    "label": "Languages 3: Overall",
+    "type": "dropdown",
+    "options": [
+     "1 - Beginner",
+     "2 - Elementary",
+     "3 - Intermediate",
+     "4 - Advanced",
+     "5 - Fluent"
+    ],
+    "required": true,
+    "current_value": ""
+   },
+   {
+    "field_id": "skills--skills",
+    "label": "Type to Add Skills",
+    "type": "dropdown",
+    "options": [],
+    "required": false,
+    "current_value": ""
+   }
+  ]
+ },
+ "response": {
+  "proposals": [
+   {
+    "field_id": "workExperience-1--jobTitle",
+    "value": "Business Analyst Intern",
+    "evidence_ids": [
+     "EXP1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "workExperience-1--companyName",
+    "value": "Fictional Retail S.p.A.",
+    "evidence_ids": [
+     "EXP1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "workExperience-1--location",
+    "value": "Milan",
+    "evidence_ids": [
+     "EXP1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "workExperience-1--currentlyWorkHere",
+    "value": "false",
+    "evidence_ids": [
+     "EXP1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": "Already correct in the form."
+   },
+   {
+    "field_id": "workExperience-1--startDate",
+    "value": "06/2024",
+    "evidence_ids": [
+     "EXP1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "workExperience-1--endDate",
+    "value": "09/2024",
+    "evidence_ids": [
+     "EXP1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "workExperience-1--roleDescription",
+    "value": "Built weekly sales dashboards in Power BI for 40 stores. Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL). Presented findings to the regional sales manager every two weeks.",
+    "evidence_ids": [
+     "EXP2",
+     "EXP3",
+     "EXP4"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": "Your CV lines already say what this posting asks for, so nothing was reworded."
+   },
+   {
+    "field_id": "workExperience-2--jobTitle",
+    "value": "Teaching Assistant (Statistics I)",
+    "evidence_ids": [
+     "EXP5"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "workExperience-2--companyName",
+    "value": "Università di Bologna",
+    "evidence_ids": [
+     "EXP5"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "workExperience-2--location",
+    "value": "",
+    "evidence_ids": [],
+    "state": "ask_user",
+    "needs_review": false,
+    "note": "Your CV does not say where this job was."
+   },
+   {
+    "field_id": "workExperience-2--currentlyWorkHere",
+    "value": "false",
+    "evidence_ids": [
+     "EXP5"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": "Already correct in the form."
+   },
+   {
+    "field_id": "workExperience-2--startDate",
+    "value": "02/2024",
+    "evidence_ids": [
+     "EXP5"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "workExperience-2--endDate",
+    "value": "06/2024",
+    "evidence_ids": [
+     "EXP5"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "workExperience-2--roleDescription",
+    "value": "Led weekly exercise sessions for approximately 60 students. Facilitated weekly sessions for students.",
+    "evidence_ids": [
+     "EXP6"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": "Tailored to the posting; every sentence passed the faithfulness check."
+   },
+   {
+    "field_id": "education-1--schoolName",
+    "value": "LUISS Guido Carli",
+    "evidence_ids": [
+     "EDU1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "education-1--degree",
+    "value": "Master's Degree",
+    "evidence_ids": [
+     "EDU1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "education-1--fieldOfStudy",
+    "value": "Data Science and Management",
+    "evidence_ids": [
+     "EDU1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "education-1--gradeAverage",
+    "value": "28.5/30",
+    "evidence_ids": [
+     "EDU1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "education-1--firstYearAttended",
+    "value": "2025",
+    "evidence_ids": [
+     "EDU1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "education-1--lastYearAttended",
+    "value": "2027",
+    "evidence_ids": [
+     "EDU1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": "Expected: your CV says you have not finished this degree yet."
+   },
+   {
+    "field_id": "education-2--schoolName",
+    "value": "Università di Bologna",
+    "evidence_ids": [
+     "EDU2"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "education-2--degree",
+    "value": "Bachelor's Degree",
+    "evidence_ids": [
+     "EDU2"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "education-2--fieldOfStudy",
+    "value": "Economics and Management",
+    "evidence_ids": [
+     "EDU2"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "education-2--gradeAverage",
+    "value": "105/110",
+    "evidence_ids": [
+     "EDU2"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "education-2--firstYearAttended",
+    "value": "2021",
+    "evidence_ids": [
+     "EDU2"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "education-2--lastYearAttended",
+    "value": "2024",
+    "evidence_ids": [
+     "EDU2"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "language-1--language",
+    "value": "Italian",
+    "evidence_ids": [
+     "LNG1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "language-1--native",
+    "value": "true",
+    "evidence_ids": [
+     "LNG1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": "The form had \"false\"."
+   },
+   {
+    "field_id": "language-1--4c1e9aa3e8b20001",
+    "value": "5 - Fluent",
+    "evidence_ids": [
+     "LNG1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": "Your CV says \"native\"; the form has no such level, so this is the closest one that is not higher."
+   },
+   {
+    "field_id": "language-2--language",
+    "value": "English",
+    "evidence_ids": [
+     "LNG1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "language-2--native",
+    "value": "",
+    "evidence_ids": [],
+    "state": "ask_user",
+    "needs_review": false,
+    "note": "Your CV says English: \"C1\". You decide if that is \"fluent\"."
+   },
+   {
+    "field_id": "language-2--4c1e9aa3e8b20001",
+    "value": "4 - Advanced",
+    "evidence_ids": [
+     "LNG1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "language-3--language",
+    "value": "Spanish",
+    "evidence_ids": [
+     "LNG1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "language-3--native",
+    "value": "false",
+    "evidence_ids": [
+     "LNG1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": "Already correct in the form."
+   },
+   {
+    "field_id": "language-3--4c1e9aa3e8b20001",
+    "value": "3 - Intermediate",
+    "evidence_ids": [
+     "LNG1"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": ""
+   },
+   {
+    "field_id": "skills--skills",
+    "value": "Python, pandas, scikit-learn, matplotlib, SQL, PostgreSQL, Excel, Power BI, PySpark, Git",
+    "evidence_ids": [
+     "SKL1",
+     "SKL2"
+    ],
+    "state": "fill",
+    "needs_review": false,
+    "note": "Your CV adds a level to: PySpark (basic), Git (basic)."
+   }
+  ],
+  "evidence": {
+   "EXP1": "Business Analyst Intern, Fictional Retail S.p.A., Milan. Jun–Sep 2024.",
+   "EXP2": "Built weekly sales dashboards in Power BI for 40 stores.",
+   "EXP3": "Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL).",
+   "EXP4": "Presented findings to the regional sales manager every two weeks.",
+   "EXP5": "Teaching Assistant (Statistics I), Università di Bologna. Feb–Jun 2024.",
+   "EXP6": "Ran weekly exercise sessions for about 60 students.",
+   "EDU1": "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30.",
+   "EDU2": "BSc Economics and Management, Università di Bologna. 2021–2024. Final grade 105/110.",
+   "LNG1": "Italian (native), English (C1, IELTS 7.5), Spanish (B1)",
+   "SKL1": "Python (pandas, scikit-learn, matplotlib), SQL (PostgreSQL), Excel, Power BI",
+   "SKL2": "Basic: PySpark, Git"
+  }
+ }
+}

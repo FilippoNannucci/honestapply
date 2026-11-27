@@ -1,0 +1,105 @@
+{
+ "request": {
+  "step": "my_experience",
+  "fields": [
+   {
+    "field_id": "education-1--fieldOfStudy",
+    "label": "Education 1: Field of Study",
+    "type": "dropdown",
+    "options": [
+     "Business Administration and Management",
+     "Computer Science",
+     "Data Analytics",
+     "Data Science",
+     "Economics",
+     "Finance",
+     "Management",
+     "Mathematics",
+     "Statistics"
+    ],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "education-2--fieldOfStudy",
+    "label": "Education 2: Field of Study",
+    "type": "dropdown",
+    "options": [
+     "Business Administration and Management",
+     "Computer Science",
+     "Data Analytics",
+     "Data Science",
+     "Economics",
+     "Finance",
+     "Management",
+     "Mathematics",
+     "Statistics"
+    ],
+    "required": false,
+    "current_value": ""
+   },
+   {
+    "field_id": "skills--skills",
+    "label": "Type to Add Skills",
+    "type": "dropdown",
+    "options": [
+     "Python",
+     "scikit-learn",
+     "Matplotlib",
+     "SQL",
+     "PostgreSQL",
+     "PySpark",
+     "Git",
+     "Pandas Python Library",
+     "Excel Macros",
+     "Microsoft Excel",
+     "Microsoft Power BI",
+     "Microsoft Power BI Desktop"
+    ],
+    "required": false,
+    "current_value": ""
+   }
+  ]
+ },
+ "response": {
+  "proposals": [
+   {
+    "field_id": "education-1--fieldOfStudy",
+    "value": "Data Science",
+    "evidence_ids": [
+     "EDU1"
+    ],
+    "state": "fill",
+    "needs_review": true,
+    "note": "Your degree is in \"Data Science and Management\"; this list has no entry for all of it, so its first subject found in the list is proposed. Please check."
+   },
+   {
+    "field_id": "education-2--fieldOfStudy",
+    "value": "Economics",
+    "evidence_ids": [
+     "EDU2"
+    ],
+    "state": "fill",
+    "needs_review": true,
+    "note": "Your degree is in \"Economics and Management\"; this list has no entry for all of it, so its first subject found in the list is proposed. Please check."
+   },
+   {
+    "field_id": "skills--skills",
+    "value": "Python, Pandas Python Library, scikit-learn, Matplotlib, SQL, PostgreSQL, Microsoft Excel, Microsoft Power BI, PySpark, Git",
+    "evidence_ids": [
+     "SKL1",
+     "SKL2"
+    ],
+    "state": "fill",
+    "needs_review": true,
+    "note": "Chosen by the model among the entries of the list, please check: pandas → \"Pandas Python Library\"; Excel → \"Microsoft Excel\"; Power BI → \"Microsoft Power BI\". Your CV adds a level to: PySpark (basic), Git (basic)."
+   }
+  ],
+  "evidence": {
+   "EDU1": "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected). Current GPA 28.5/30.",
+   "EDU2": "BSc Economics and Management, Università di Bologna. 2021–2024. Final grade 105/110.",
+   "SKL1": "Python (pandas, scikit-learn, matplotlib), SQL (PostgreSQL), Excel, Power BI",
+   "SKL2": "Basic: PySpark, Git"
+  }
+ }
+}
