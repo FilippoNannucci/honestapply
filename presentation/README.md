@@ -13,7 +13,7 @@ We present the HTML deck live in a browser and upload a PDF printed from the sam
 | `speaker_notes.md` | the 15-minute plan, and per slide the speaker, time and what to say |
 | `assets/` | copies of repo images (`architecture_v3.png`) |
 
-`data.js`, `build_data.py`, `export_pdf.py` and the PDF are added in the next steps.
+`export_pdf.py` and the PDF are added in step 5. Without `data.js` the deck still opens; the data slides then show TBD.
 
 ## Open the deck
 Double-click `index.html`. It works offline: no internet, no server, no fonts or libraries to download.

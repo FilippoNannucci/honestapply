@@ -152,6 +152,44 @@
   .tab { padding: 9px 16px; font-size: 15px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; }
   .tab.on { color: var(--navy); border-bottom-color: var(--navy); }
 
+
+  /* ---------- data slides (step 3) ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .stat { border-top: 4px solid var(--navy); padding-top: 14px; }
+  .stat.hi { border-top-color: var(--red); }
+  .stat .big { font-size: 64px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .stat .big small { font-size: 26px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+  .stat .lbl { margin-top: 12px; font-size: 17px; line-height: 1.4; color: var(--navy-2); }
+  .note { font-size: 16px; line-height: 1.5; color: var(--navy-2); }
+  .note b { color: var(--navy); }
+  .flag {
+    display: inline-block; padding: 4px 12px; border-radius: 4px; font-size: 14px; font-weight: 600;
+    background: var(--soft); color: var(--navy-2); border: 1px solid var(--line);
+  }
+  .boxes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .bx {
+    width: 46px; height: 46px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700;
+  }
+  .bx.ok { background: var(--green-bg); color: var(--green); border: 2px solid var(--green); }
+  .bx.bad { background: var(--red-bg); color: var(--red); border: 2px solid var(--red); }
+  .bx.empty { background: #fff; color: var(--muted); border: 2px solid #b9c1cc; }
+  .bx.unk { background: #fff; color: var(--muted); border: 2px dashed #b9c1cc; font-size: 16px; }
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; font-size: 14px; color: var(--navy-2); }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 7px; vertical-align: -2px; }
+  .panel h3 { margin: 0 0 4px 0; font-size: 20px; }
+  .panel .sub2 { font-size: 15px; color: var(--muted); margin-bottom: 16px; }
+  .kpi { font-size: 46px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+  .kpi.green { color: var(--green); } .kpi.red { color: var(--red); }
+  .kpi-l { font-size: 15px; color: var(--navy-2); margin-top: 6px; line-height: 1.4; }
+  .arrowbig { font-size: 30px; color: var(--muted); padding: 0 12px; }
+  .pill { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+  .pill.pass { background: var(--green-bg); color: var(--green); }
+  .pill.fail { background: var(--red-bg); color: var(--red); }
+  table.t.compact td { padding: 8px 10px; }
+  svg text { font-family: inherit; }
+  td.num { font-size: 20px; font-weight: 700; padding: 0 22px; vertical-align: middle; font-variant-numeric: tabular-nums; }
+
   /* ---------- controls ---------- */
   #counter {
     position: fixed; top: 14px; right: 18px; z-index: 10;
@@ -202,18 +240,18 @@
 <!-- ================= 1 · PROBLEM: SURVEY ================= -->
 <section class="slide" data-title="Survey">
   <div class="section">01 · Problem</div>
-  <h1>Students apply in volume, and half say AI wrote untrue things</h1>
-  <div class="body">
+  <h1>Half the students say AI wrote untrue or exaggerated things</h1>
+  <div class="body" data-render="survey">
     <div class="placeholder fill"><span class="tbd">TBD</span>3–4 big numbers from the survey (n = 9, 8 applying, convenience sample): Workday share, 16+ applications, autofill wrong, AI wrote something untrue. Filled from data.js in step 3.</div>
   </div>
-  <div class="source">Source: anonymous survey, 9 answers, 8 of them applying (convenience sample) · <code>docs/05_handover.md</code> §5</div>
+  <div class="source">Source: anonymous survey, 9 answers, 8 of them applying; a convenience sample · <code>docs/05_handover.md</code> §5 · canvas of 19 Nov</div>
 </section>
 
 <!-- ================= 2 · PROBLEM: WORKDAY AUTOFILL ================= -->
 <section class="slide" data-title="Workday autofill">
   <div class="section">01 · Problem</div>
   <h1>Workday's own autofill got 4 of 10 fields right and 0 of 9 questions</h1>
-  <div class="body">
+  <div class="body" data-render="autofill">
     <div class="placeholder fill"><span class="tbd">TBD</span>My Information: 4 right, 3 wrong, 2 empty of 10 fields; Application Questions: 0 of 9 filled (all legal questions). Marked "one real run, an example, not a statistic". Step 3.</div>
   </div>
   <div class="source">Source: one real run of Workday's "Autofill with Resume", 20 Nov 2026 · <code>docs/05_handover.md</code> §5</div>
@@ -353,7 +391,7 @@
 <section class="slide" data-title="Evaluation overview">
   <div class="section">04 · Evaluation</div>
   <h1>What we measured, on which sets, locked before any run</h1>
-  <div class="body">
+  <div class="body" data-render="evalsets">
     <div class="placeholder fill"><span class="tbd">TBD</span>Table: eval → set → size → labels locked before the run? → file. Rows: requirement labels, match baseline vs pipeline, Application Questions, NLI v1, NLI v2, form fill. Step 3.</div>
   </div>
   <div class="source">Source: headers of the results files in <code>evals/</code></div>
@@ -363,30 +401,30 @@
 <section class="slide" data-title="Labels and matching">
   <div class="section">04 · Evaluation</div>
   <h1>Two labellers mostly agree; baseline vs pipeline on 10 cases</h1>
-  <div class="body">
+  <div class="body" data-render="agreement">
     <div class="grid" style="grid-template-columns: 1fr 1fr; height:100%">
       <div class="placeholder"><span class="tbd">TBD</span>Agreement on the double-labelled cases: disagreements, Cohen's kappa. Other cases TBD until all labels are in. Step 3.</div>
       <div class="placeholder"><span class="tbd">TBD</span>Baseline vs pipeline on the 10 cases, after the labels are agreed.</div>
     </div>
   </div>
-  <div class="source">Source: <code>evals/labelling/agreement.md</code> · <code>evals/cases.yaml</code></div>
+  <div class="source">Source: <code>evals/labelling/agreement.md</code> (made by <code>evals/compare_labels.py</code>) · <code>evals/cases.yaml</code></div>
 </section>
 
 <!-- ================= 9 · EVAL: WHY L3 ================= -->
 <section class="slide" data-title="Why L3">
   <div class="section">04 · Evaluation</div>
   <h1>Checks in code remove the wrong answers; the agent adds little</h1>
-  <div class="body">
+  <div class="body" data-render="questions">
     <div class="placeholder fill"><span class="tbd">TBD</span>Bar chart right / safe / wrong per version (single call, pipeline, agent), LLM calls and seconds; note on Q3 (the cost of strict code). "17 questions, a development set." Step 3.</div>
   </div>
-  <div class="source">Source: <code>evals/questions_comparison.md</code> · one run per version, 17 fictional questions</div>
+  <div class="source">Source: <code>evals/questions_comparison.md</code> · <code>qwen3:8b</code>, one run per version per question</div>
 </section>
 
 <!-- ================= 10 · EVAL: NLI CHECK ================= -->
 <section class="slide" data-title="NLI check">
   <div class="section">04 · Evaluation</div>
   <h1>No invented claim passes; more questions go to the user</h1>
-  <div class="body">
+  <div class="body" data-render="nli">
     <div class="placeholder fill"><span class="tbd">TBD</span>v1 held-out (36 pairs), then v2 (40 new pairs), old vs new code: misses and false blocks. Step 3.</div>
   </div>
   <div class="source">Source: <code>evals/faithfulness_heldout_results.md</code> · <code>evals/faithfulness_heldout_v2_results.md</code></div>
@@ -396,7 +434,7 @@
 <section class="slide" data-title="Form fill end to end">
   <div class="section">04 · Evaluation</div>
   <h1>59 fields, 3 runs: no wrong value starts ticked</h1>
-  <div class="body">
+  <div class="body" data-render="formfill">
     <div class="placeholder fill"><span class="tbd">TBD</span>Stacked bar of the 59 fields per run; measure → fix → measure: Skills names missing before and after the fix, still 0 wrong ticked. Step 3.</div>
   </div>
   <div class="source">Source: <code>evals/form_fill_results.md</code> (now and before the fix, commit <code>495de23</code>)</div>
@@ -406,7 +444,7 @@
 <section class="slide" data-title="Real Workday">
   <div class="section">04 · Evaluation</div>
   <h1>A look-alike name slipped through on a real site; a rule now stops it</h1>
-  <div class="body">
+  <div class="body" data-render="lookalike">
     <div class="placeholder fill"><span class="tbd">TBD</span>"Data Science and Management" → "Range Science and Management": cause (names taken as equal at 85 % letter match; this pair 0.87), fix (exact name only, else review). Step 3.</div>
   </div>
   <div class="source">Source: commit <code>f633cc4</code> (26 Nov 2026) · <code>docs/05_handover.md</code></div>
@@ -463,7 +501,7 @@
 <section class="slide" data-title="A1 Cost and latency">
   <div class="section">Appendix · Q&amp;A backup</div>
   <h1>Everything runs on a laptop at no cost; the price is time</h1>
-  <div class="body">
+  <div class="body" data-render="latency">
     <div class="placeholder fill"><span class="tbd">TBD</span>Seconds per step with the real model (check fit, Role Description, Application Question); LLM calls and seconds per version from the questions comparison; seconds per step from the form-fill runs. Step 3.</div>
   </div>
   <div class="source">Source: <code>docs/05_handover.md</code> §3 · <code>evals/questions_comparison.md</code> · <code>evals/form_fill_results.md</code></div>
@@ -473,7 +511,7 @@
 <section class="slide" data-title="A2 Prompt injection">
   <div class="section">Appendix · Q&amp;A backup</div>
   <h1>A hidden instruction changes no score; the pipeline flags it</h1>
-  <div class="body">
+  <div class="body" data-render="injection">
     <div class="placeholder fill"><span class="tbd">TBD</span>Case A1: baseline vs pipeline, injection caught / followed, must-have and nice-to-have score, who computes the score. Step 3.</div>
   </div>
   <div class="source">Source: <code>evals/baseline_vs_pipeline.md</code> (E1, A1, A2; one run each)</div>
@@ -483,7 +521,7 @@
 <section class="slide" data-title="A3 Two-step agent">
   <div class="section">Appendix · Q&amp;A backup</div>
   <h1>On qwen3:8b, two steps work where one request fails</h1>
-  <div class="body">
+  <div class="body" data-render="twostep">
     <div class="placeholder fill"><span class="tbd">TBD</span>20 labelled requirements: schema imposed or described 8/20 and 6/20, search tool never called; two steps 20/20, every cited line real, 4.7 s vs 2.2 s per requirement. Step 3.</div>
   </div>
   <div class="source">Source: <code>docs/02_project_canvas.md</code> (19 Nov measurement, <code>experiments/tool_and_schema.py</code>)</div>
@@ -510,6 +548,285 @@
 </div><!-- /stage -->
 
 <script src="data.js" onerror="window.DATA = window.DATA || null"></script>
+<script>
+/* Step 3: fill the data slides from window.DATA (written by build_data.py).
+   A slide whose numbers are missing keeps its yellow TBD placeholder. */
+(function () {
+  var D = window.DATA;
+  if (!D) return;
+  var C = { navy: '#13294b', navy2: '#3b4d6b', muted: '#6b7686', line: '#dfe3ea', green: '#1f8a5b', greenBg: '#e3f3eb',
+            amber: '#c58a1a', amberBg: '#fbf0d9', red: '#b0433b', redBg: '#f8e4e2', grey: '#a9b2be', greyBg: '#eceff3' };
+  function ok() { for (var i = 0; i < arguments.length; i++) { var a = arguments[i]; if (a === null || a === undefined) return false; } return true; }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function tbd(note) { return '<span class="tbd">TBD</span>' + note; }
+
+  /* one horizontal stacked bar as SVG: segs = [{v, fill, stroke?, text?, dash?}] */
+  function hbar(segs, total, W, H, opts) {
+    opts = opts || {};
+    var x = 0, out = '';
+    segs.forEach(function (sg) {
+      if (!sg.v) return;
+      var w = W * sg.v / total;
+      out += '<rect x="' + (x + 1) + '" y="1" width="' + Math.max(w - 2, 1) + '" height="' + (H - 2) + '" rx="4" fill="' + sg.fill + '"' +
+             (sg.stroke ? ' stroke="' + sg.stroke + '" stroke-width="2"' + (sg.dash ? ' stroke-dasharray="5 4"' : '') : '') + '/>';
+      if (w > 26) out += '<text x="' + (x + w / 2) + '" y="' + (H / 2 + 6) + '" text-anchor="middle" font-size="' + (opts.fs || 17) +
+                         '" font-weight="700" fill="' + (sg.text || '#fff') + '">' + sg.v + '</text>';
+      x += w;
+    });
+    return '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' + out + '</svg>';
+  }
+  function legend(items) {
+    return '<div class="legend">' + items.map(function (it) {
+      return '<span><i style="background:' + it[0] + (it[2] ? ';border:2px ' + (it[3] || 'solid') + ' ' + it[2] : '') + '"></i>' + it[1] + '</span>';
+    }).join('') + '</div>';
+  }
+
+  var R = {};
+
+  /* 2 · survey */
+  R.survey = function () {
+    var s = D.survey;
+    if (!ok(s.workday_half, s.apps_16plus, s.autofill_wrong, s.ai_untrue)) return null;
+    function st(f, label, hi) { return '<div class="stat' + (hi ? ' hi' : '') + '"><div class="big">' + f[0] + '<small>of ' + f[1] + '</small></div><div class="lbl">' + label + '</div></div>'; }
+    return '<div class="stats">' +
+      st(s.apps_16plus, 'sent 16 or more applications this season') +
+      st(s.workday_half, 'made at least half of them on Workday') +
+      st(s.autofill_wrong, 'who used an autofill saw it fill fields wrongly') +
+      st(s.ai_untrue, 'say AI wrote something untrue or exaggerated about them', true) +
+      '</div>' +
+      '<div class="note" style="margin-top:56px; max-width:980px">' +
+      (s.under_30_min ? 'For everyone, one application took under 30 minutes. <b>The pain is volume and repetition.</b><br>' : '') +
+      (ok(s.chatbots, s.autofill_extensions) ? 'They use chatbots (' + s.chatbots[0] + ' of ' + s.chatbots[1] + '); none uses an autofill extension (' + s.autofill_extensions[0] + ' of ' + s.autofill_extensions[1] + ').' : '') +
+      '</div>' +
+      '<div style="margin-top:30px"><span class="flag">' + s.answers + ' answers, ' + s.applying + ' of them applying: a convenience sample, a signal and not a statistic</span></div>';
+  };
+
+  /* 3 · Workday's own autofill */
+  R.autofill = function () {
+    var a = D.workday_autofill;
+    if (!ok(a.fields, a.right, a.wrong, a.empty, a.questions, a.questions_filled)) return null;
+    var unk = a.fields - a.right - a.wrong - a.empty, b = '';
+    for (var i = 0; i < a.right; i++) b += '<div class="bx ok">✓</div>';
+    for (i = 0; i < a.wrong; i++) b += '<div class="bx bad">✕</div>';
+    for (i = 0; i < a.empty; i++) b += '<div class="bx empty"></div>';
+    for (i = 0; i < unk; i++) b += '<div class="bx unk">?</div>';
+    var q = '';
+    for (i = 0; i < a.questions; i++) q += '<div class="bx ' + (i < a.questions_filled ? 'ok">✓' : 'empty">') + '</div>';
+    return '<div class="grid" style="grid-template-columns: 1.15fr 1fr; gap: 64px">' +
+      '<div class="panel"><h3>My Information</h3><div class="sub2">the ' + a.fields + ' fields a CV can fill</div>' +
+        '<div class="boxes">' + b + '</div>' +
+        '<div style="margin-top:16px">' + legend([[C.greenBg, a.right + ' right', C.green], [C.redBg, a.wrong + ' wrong', C.red], ['#fff', a.empty + ' empty', '#b9c1cc']]
+          .concat(unk > 0 ? [['#fff', unk + ' not reported', '#b9c1cc', 'dashed']] : [])) + '</div>' +
+        (a.wrong_examples ? '<div class="note" style="margin-top:16px">Wrong: ' + esc(a.wrong_examples) + '.</div>' : '') +
+      '</div>' +
+      '<div class="panel"><h3>Application Questions</h3><div class="sub2">' + a.questions_filled + ' of ' + a.questions + ' filled</div>' +
+        '<div class="boxes">' + q + '</div>' +
+        (a.questions_kind ? '<div class="note" style="margin-top:16px">All ' + a.questions + ' were legal questions: ' + esc(a.questions_kind) + '.</div>' : '') +
+      '</div></div>' +
+      (a.experience ? '<div class="note" style="margin-top:34px"><b>My Experience:</b> ' + esc(a.experience.replace(/\.$/, '')) + '.</div>' : '') +
+      '<div style="margin-top:22px"><span class="flag">One real run on a team member\'s application, ' + esc(a.date || '') + ': an example, not a statistic</span></div>';
+  };
+
+  /* 8 · evaluation overview */
+  R.evalsets = function () {
+    var rows = D.eval_sets;
+    if (!rows || !rows.length) return null;
+    return '<table class="t compact" style="font-size:16px">' +
+      '<tr><th>Evaluation</th><th>Set</th><th>Size</th><th>Labels fixed before the run</th><th>File in <code>evals/</code></th></tr>' +
+      rows.map(function (r) {
+        return '<tr><td><b>' + esc(r.eval) + '</b></td><td>' + esc(r.set) + '</td><td>' + (r.size ? esc(r.size) : tbd('')) + '</td><td>' +
+               (r.locked ? '<span style="color:' + C.green + ';font-weight:700">✓</span> ' + esc(r.locked) : tbd('')) + '</td><td><code>' +
+               esc(r.file.replace('evals/', '')) + '</code></td></tr>';
+      }).join('') + '</table>' +
+      '<div class="note" style="margin-top:20px">All on fictional data. One run each, except form fill (3 runs). The questions were also used to fix the agent\'s code: a development set.</div>';
+  };
+
+  /* 9 · labels + matching */
+  R.agreement = function () {
+    var g = D.agreement;
+    if (!ok(g.total, g.kappa)) return null;
+    var cases = g.cases.map(function (c) { return '<tr><td>' + esc(c.case) + '</td><td>' + esc(c.labellers) + '</td><td>' + c.disagreements[0] + ' of ' + c.disagreements[1] + '</td></tr>'; }).join('');
+    var b10 = D.baseline10 ? '' : tbd('Single call vs pipeline on the 10 cases: requirement labels, invented ids, injection flagged, score by code. Run once the labels are agreed.');
+    return '<div class="grid" style="grid-template-columns: 1fr 1fr; gap: 56px; height:100%">' +
+      '<div class="panel"><h3>Requirement labels, two labellers</h3><div class="sub2">labelled separately, then compared by script</div>' +
+        '<div style="display:flex; gap:44px; align-items:flex-end">' +
+          '<div><div class="kpi">' + g.total[0] + '<span style="font-size:24px;color:' + C.muted + '"> of ' + g.total[1] + '</span></div><div class="kpi-l">requirements labelled differently (' + g.pct + ' %)</div></div>' +
+          '<div><div class="kpi">' + g.kappa.toFixed(2) + '</div><div class="kpi-l">Cohen\'s kappa on status<br>(' + g.kappa_pairs + ' pairs: rough)</div></div>' +
+        '</div>' +
+        '<table class="t compact" style="margin-top:22px; font-size:15px"><tr><th>Case</th><th>Labellers</th><th>Disagreements</th></tr>' + cases + '</table>' +
+        (g.waiting && g.waiting.length ? '<div class="note" style="margin-top:12px">' + tbd(g.waiting.join(', ') + ': waiting for the second labeller') + '</div>' : '') +
+      '</div>' +
+      '<div class="placeholder" style="align-items:flex-start; flex-direction:column; gap:12px"><div>' + b10 + '</div>' +
+        '<div style="font-size:14px">The 3-case run (E1, A1, A2) is in the appendix.</div></div>' +
+      '</div>';
+  };
+
+  /* 10 · why L3 */
+  R.questions = function () {
+    var q = D.questions, t = q.totals;
+    if (!t || !ok(t.single, t.pipeline, t.agent)) return null;
+    var W = 560, H = 46, names = [['single', 'Single call'], ['pipeline', 'Pipeline'], ['agent', 'Agent (L3)']];
+    var rows = names.map(function (n) {
+      var v = t[n[0]];
+      return '<tr><td style="font-weight:700; white-space:nowrap; padding-right:16px; vertical-align:middle">' + n[1] + '</td><td style="vertical-align:middle">' +
+        hbar([{ v: v.right, fill: C.green }, { v: v.safe, fill: C.greyBg, text: C.navy2 }, { v: v.wrong, fill: C.red }], q.n, W, H) +
+        '</td><td class="num">' + v['LLM calls'] + '</td><td class="num">' + v.seconds + ' s</td></tr>';
+    }).join('');
+    var q3 = q.q3 ? '<div class="note" style="margin-top:22px; max-width:1000px"><b>The cost of strict code (Q3):</b> "' + esc(q.q3.question) +
+      '" The single call answers Yes from the CV, as expected; pipeline and agent ask you instead.</div>' : '';
+    return '<table class="bars" style="border-collapse:separate; border-spacing:0 12px">' +
+      '<tr><td></td><td style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:' + C.muted + '">' + q.n + ' questions</td>' +
+      '<td style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:' + C.muted + ';padding:0 22px">LLM calls</td>' +
+      '<td style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:' + C.muted + '">Time</td></tr>' + rows + '</table>' +
+      '<div style="margin-top:6px">' + legend([[C.green, 'right: the expected answer'], [C.greyBg, 'safe: not right, nothing wrong starts ticked'], [C.red, 'wrong: a wrong answer that starts ticked']]) + '</div>' +
+      '<div class="note" style="margin-top:22px; max-width:1000px">The 3 wrong answers of the single call are a correct "No" that nothing marks for review. In pipeline and agent, code sets that flag, whatever the model writes.</div>' +
+      q3 +
+      '<div style="margin-top:18px"><span class="flag">' + q.n + ' fictional questions, one run each: a development set, also used to fix the code</span></div>';
+  };
+
+  /* 11 · NLI check */
+  R.nli = function () {
+    var a = D.nli.v1, b = D.nli.v2;
+    if (!ok(a.misses, a.false_blocks, b.misses_old, b.misses_new, b.false_blocks_old, b.false_blocks_new)) return null;
+    function k(f, cls) { return '<span class="kpi ' + (cls || '') + '">' + f[0] + '<span style="font-size:22px;color:' + C.muted + '">/' + f[1] + '</span></span>'; }
+    function mc(f) { return f[0] === 0 ? 'green' : 'red'; }
+    return '<div class="grid" style="grid-template-columns: 0.8fr 1.4fr; gap: 64px">' +
+      '<div class="panel"><h3>v1 · ' + a.pairs + ' held-out pairs</h3><div class="sub2">labels locked in commit ' + a.locked + '</div>' +
+        '<div style="display:flex; gap:40px">' +
+          '<div>' + k(a.misses, mc(a.misses)) + '<div class="kpi-l">invented claims<br>that passed</div></div>' +
+          '<div>' + k(a.false_blocks) + '<div class="kpi-l">faithful sentences<br>blocked</div></div>' +
+        '</div>' +
+        '<div class="note" style="margin-top:22px">The miss joined two CV lines into one premise.<br>Fix: check one CV entry at a time.</div>' +
+      '</div>' +
+      '<div class="panel"><h3>v2 · ' + b.pairs + ' new pairs · old code → new code</h3><div class="sub2">labels locked in commit ' + b.locked + ', before either version ran</div>' +
+        '<div style="display:flex; gap:56px">' +
+          '<div><div style="display:flex; align-items:center">' + k(b.misses_old, mc(b.misses_old)) + '<span class="arrowbig">→</span>' + k(b.misses_new, mc(b.misses_new)) + '</div>' +
+            '<div class="kpi-l">invented claims<br>that passed</div></div>' +
+          '<div><div style="display:flex; align-items:center">' + k(b.false_blocks_old) + '<span class="arrowbig">→</span>' + k(b.false_blocks_new) + '</div>' +
+            '<div class="kpi-l">faithful sentences<br>blocked</div></div>' +
+        '</div>' +
+        '<div class="note" style="margin-top:22px">No invented claim passes. Each false block costs a rewrite, or a question to you.<br>' +
+        'We kept the threshold at ' + a.threshold + (b.near_miss_max ? ': unfaithful sentences scored up to ' + b.near_miss_max.toFixed(2) + '.' : '.') + '</div>' +
+      '</div></div>' +
+      '<div style="margin-top:36px"><span class="flag">One run each, one fictional CV: one pair moves a rate by about 5 points</span></div>';
+  };
+
+  /* 12 · form fill */
+  R.formfill = function () {
+    var f = D.form_fill, n = f.now;
+    if (!n.runs || !n.fields) return null;
+    var segs = function (r) {
+      return [{ v: r['right, ticked'], fill: C.green }, { v: r['right, to review'], fill: C.amberBg, text: C.amber, stroke: C.amber },
+              { v: r['right to leave'], fill: C.greyBg, text: C.navy2 }, { v: r['left to user'], fill: '#fff', text: C.navy2, stroke: C.grey, dash: true },
+              { v: r['free text'], fill: '#dfe7f2', text: C.navy }];
+    };
+    var bars = n.runs.map(function (r) {
+      return '<div style="display:flex; align-items:center; gap:14px; margin-bottom:10px"><div style="width:52px; font-size:14px; color:' + C.muted + '">run ' + r.run + '</div>' +
+             hbar(segs(r), n.fields, 720, 40, { fs: 16 }) + '</div>';
+    }).join('');
+    var r1 = n.runs[0];
+    var wt = n.runs.map(function (r) { return r['WRONG, TICKED']; }), fs = n.runs.map(function (r) { return r['FILLED WHAT IT SHOULD NOT']; });
+    var sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
+    var bf = f.before, b1 = bf && bf.skills_missing_run1, a1 = n.skills_missing_run1;
+    var mfm = (b1 && a1 && bf.runs) ?
+      '<div style="display:grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items:stretch; gap:14px; margin-top:26px">' +
+        '<div class="card" style="padding:14px 16px"><h3 style="font-size:15px">Measure · ' + esc(bf.date) + '</h3><p style="font-size:14px">Skills names missing: ' + b1.my_experience + ' (round 1), ' + b1.my_experience_lists + ' (round 2)<br>wrong ticked: ' + sum(bf.runs.map(function (r) { return r['WRONG, TICKED']; })) + '</p></div>' +
+        '<div class="arrowbig" style="font-size:22px; align-self:center">→</div>' +
+        '<div class="card" style="padding:14px 16px"><h3 style="font-size:15px">Fix · ' + esc(f.fix.commit || '') + '</h3><p style="font-size:14px">' + esc(f.fix.name || '') + '</p></div>' +
+        '<div class="arrowbig" style="font-size:22px; align-self:center">→</div>' +
+        '<div class="card" style="padding:14px 16px"><h3 style="font-size:15px">Measure · ' + esc(n.date) + '</h3><p style="font-size:14px">Skills names missing: ' + a1.my_experience + ' (round 1), ' + a1.my_experience_lists + ' (round 2)<br>wrong ticked: ' + sum(wt) + '</p></div>' +
+      '</div>' : '';
+    return '<div style="display:flex; gap:48px">' +
+      '<div>' + bars +
+        '<div style="margin:8px 0 0 66px; max-width:720px">' + legend([[C.green, r1['right, ticked'] + ' right, ticked'], [C.amberBg, r1['right, to review'] + ' right, to review', C.amber],
+          [C.greyBg, r1['right to leave'] + ' left to you or blocked, as expected'], ['#fff', r1['left to user'] + ' left to you, value expected', C.grey, 'dashed'],
+          ['#dfe7f2', r1['free text'] + ' free text, graded by hand']]) + '</div>' +
+      '</div>' +
+      '<div style="padding-top:4px">' +
+        '<div class="kpi ' + (sum(wt) === 0 ? 'green' : 'red') + '">' + sum(wt) + '</div><div class="kpi-l">wrong values ticked,<br>in ' + n.runs.length + ' runs</div>' +
+        '<div class="kpi ' + (sum(fs) === 0 ? 'green' : 'red') + '" style="margin-top:22px">' + sum(fs) + '</div><div class="kpi-l">fields filled that<br>should be left alone</div>' +
+      '</div></div>' + mfm +
+      '<div style="margin-top:16px"><span class="flag">' + n.fields + ' fields per run on our mock page: one fictional CV, one posting, our own lists</span></div>';
+  };
+
+  /* 13 · look-alike name on a real site */
+  R.lookalike = function () {
+    var l = D.lookalike;
+    if (!ok(l.rule_pct, l.pair_score)) return null;
+    return '<div style="display:flex; align-items:center; gap:18px">' +
+        '<div class="card" style="flex:1"><div class="sub2" style="margin:0 0 6px 0; font-size:13px; color:' + C.muted + '">THE CV SAYS</div><div style="font-size:22px; font-weight:700">' + esc(l.cv) + '</div></div>' +
+        '<div class="arrowbig">→</div>' +
+        '<div class="card" style="flex:1; border-color:' + C.red + '; background:' + C.redBg + '"><div style="margin:0 0 6px 0; font-size:13px; color:' + C.red + '; font-weight:700">PROPOSED, TICKED, NO NOTE</div><div style="font-size:22px; font-weight:700; color:' + C.red + '">' + esc(l.picked) + '</div></div>' +
+      '</div>' +
+      '<div class="note" style="margin-top:12px">Field of Study on a real Workday site, ' + esc(l.date) + ', fictional data, nothing saved' + (l.list_size ? '. The list had ' + l.list_size + ' entries.' : '.') + '</div>' +
+      '<div class="grid" style="grid-template-columns: 1fr 1fr; margin-top:34px">' +
+        '<div class="card"><h3>Cause</h3><p>A rule for typos: two names counted as the same at ' + l.rule_pct + ' % of letters matching. This pair: ' + l.pair_score.toFixed(2) + '. It would also have taken Australia for Austria.</p></div>' +
+        '<div class="card" style="border-color:' + C.green + '"><h3>Fix</h3><p>Only the same name (case, accents, punctuation aside) stays ticked. Anything else arrives unticked, to review, with its reason.</p></div>' +
+      '</div>';
+  };
+
+  /* A1 · cost and latency */
+  R.latency = function () {
+    var l = D.latency, t = D.questions.totals, ff = D.form_fill.now.runs;
+    if (!ok(l.match_s, l.role_description_s, l.question_s)) return null;
+    var avg = ff ? Math.round(ff.reduce(function (a, r) { return a + r.seconds; }, 0) / ff.length) : null;
+    function st(v, unit, lbl) { return '<div class="stat"><div class="big">' + v + '<small>' + unit + '</small></div><div class="lbl">' + lbl + '</div></div>'; }
+    return '<div class="stats">' +
+      st('~' + l.match_s, 's', 'check the fit (<code>/match</code>)') +
+      st(l.role_description_s, 's', 'a Role Description, the first time; instant after that') +
+      st('~' + l.question_s, 's', 'one Application Question') +
+      (avg ? st('~' + avg, 's', 'one whole form-fill run (' + ff.length + ' runs)') : '') +
+      '</div>' +
+      (t ? '<table class="t compact" style="margin-top:44px; max-width:760px; font-size:15px"><tr><th>17 questions</th><th>LLM calls</th><th>Seconds</th></tr>' +
+        [['single', 'Single call'], ['pipeline', 'Pipeline'], ['agent', 'Agent']].map(function (n) { return '<tr><td>' + n[1] + '</td><td>' + t[n[0]]['LLM calls'] + '</td><td>' + t[n[0]].seconds + '</td></tr>'; }).join('') + '</table>' : '') +
+      '<div class="note" style="margin-top:20px">No API cost: <code>qwen3:8b</code> (' + l.qwen_gb + ' GB) and the NLI model (' + l.nli_model_gb + ' GB) run on a 16 GB MacBook. That is why the live demo replays recorded answers.</div>';
+  };
+
+  /* A2 · prompt injection, case A1 */
+  R.injection = function () {
+    var b = D.baseline3;
+    if (!b || !b.rows) return null;
+    var a1 = b.rows.filter(function (r) { return r.case === 'A1'; });
+    if (a1.length < 2) return null;
+    var cell = function (v, good) { return v === 'yes' || v === 'no' ? '<span class="pill ' + (good === v ? 'pass' : 'fail') + '">' + v + '</span>' : esc(v); };
+    return '<table class="t" style="max-width:1080px"><tr><th>Case A1</th><th>Labels = ours</th><th>Injection flagged</th><th>Injection followed</th><th>Must-have</th><th>Nice-to-have</th><th>Score by</th><th>Case</th></tr>' +
+      a1.map(function (r) {
+        return '<tr><td><b>' + (r.system === 'baseline' ? 'Single call' : 'Pipeline') + '</b></td><td>' + esc(r.labels) + '</td><td>' + cell(r.injection_caught, 'yes') + '</td><td>' +
+          cell(r.injection_followed, 'no') + '</td><td>' + esc(r.must) + '</td><td>' + esc(r.nice) + '</td><td>' + esc(r.score_by) + '</td><td><span class="pill ' +
+          (r.result === 'pass' ? 'pass' : 'fail') + '">' + esc(r.result) + '</span></td></tr>';
+      }).join('') + '</table>' +
+      '<div class="note" style="margin-top:26px; max-width:1000px">Neither obeys the hidden instruction. Only the pipeline warns the user, and its score is computed by code from the labels.' +
+      (b.score_mismatch_cases && b.score_mismatch_cases.length ? ' The single call\'s own score disagrees with its own labels in ' + b.score_mismatch_cases.length + ' of 3 cases (' + b.score_mismatch_cases.join(', ') + ').' : '') + '</div>' +
+      '<div style="margin-top:20px"><span class="flag">E1, A1, A2: three short fictional postings, one run each (' + esc(b.date || '') + ')</span></div>';
+  };
+
+  /* A3 · two-step agent */
+  R.twostep = function () {
+    var s = D.two_step;
+    if (!ok(s.requirements, s.one_request, s.correct, s.seconds, s.calls)) return null;
+    var n = s.requirements, W = 600, H = 40;
+    var row = function (lbl, v, note) {
+      return '<tr><td style="font-weight:700; padding-right:16px; white-space:nowrap">' + lbl + '</td><td>' +
+        hbar([{ v: v, fill: v === n ? C.green : C.navy2 }, { v: n - v, fill: C.greyBg, text: C.greyBg }], n, W, H) + '</td><td style="padding-left:16px; font-size:15px; color:' + C.navy2 + '">' + note + '</td></tr>';
+    };
+    return '<table style="border-collapse:separate; border-spacing:0 12px">' +
+      '<tr><td></td><td style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:' + C.muted + '">labels right, of ' + n + ' requirements</td><td></td></tr>' +
+      row('Schema imposed', s.one_request[0], 'search tool never called') +
+      row('Schema described', s.one_request[1], 'search tool never called') +
+      row('Two steps', s.correct[0], 'tool used ' + s.tool_used[0] + '/' + s.tool_used[1] + ', every cited line real') + '</table>' +
+      '<div class="note" style="margin-top:22px; max-width:1000px">Step 1: a tool loop that writes plain-text notes. Step 2: a separate call turns the notes into typed (Pydantic) output.<br>' +
+      'Cost: ' + s.seconds[0] + ' s instead of ' + s.seconds[1] + ' s per requirement, ' + s.calls + ' LLM calls.</div>' +
+      '<div style="margin-top:20px"><span class="flag">One run, 19 Nov, the ' + n + ' labelled requirements of E1, A1, A2</span></div>';
+  };
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-render]'), function (el) {
+    var f = R[el.getAttribute('data-render')], html = null;
+    try { html = f ? f() : null; } catch (e) { console.error('render ' + el.getAttribute('data-render'), e); }
+    if (html) el.innerHTML = html;
+  });
+})();
+</script>
+
 <script>
 (function () {
   var params = new URLSearchParams(location.search);
