@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HonestApply · Group E</title>
+<style>
+  :root {
+    --navy: #13294b;
+    --navy-2: #3b4d6b;
+    --muted: #6b7686;
+    --line: #dfe3ea;
+    --soft: #f4f6f9;
+    --green: #1f8a5b;
+    --green-bg: #e3f3eb;
+    --amber: #a86f0f;
+    --amber-bg: #fbf0d9;
+    --red: #b0433b;
+    --red-bg: #f8e4e2;
+    --grey: #5f6b7a;
+    --grey-bg: #eceff3;
+    --tbd: #ffe14d;
+    --W: 1280px;
+    --H: 720px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1b1f27; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: var(--navy);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- stage: one 1280x720 slide, scaled to fit the window ---------- */
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    width: var(--W); height: var(--H);
+    transform-origin: center center;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    width: var(--W); height: var(--H);
+    background: #fff;
+    padding: 46px 72px 0 72px;
+    display: none;
+    overflow: hidden;
+  }
+  .slide.active { display: block; }
+
+  /* ---------- slide furniture ---------- */
+  .section {
+    font-size: 13px; font-weight: 600; letter-spacing: 0.14em;
+    color: var(--muted); text-transform: uppercase;
+  }
+  h1 {
+    margin: 14px 0 0 0; max-width: none; white-space: nowrap;
+    font-size: 38px; line-height: 1.18; font-weight: 700; letter-spacing: -0.01em;
+  }
+  .body { position: absolute; left: 72px; right: 72px; top: 190px; bottom: 64px; }
+  .source {
+    position: absolute; left: 72px; right: 200px; bottom: 22px;
+    font-size: 12px; color: var(--muted);
+  }
+  .source code { font-size: 12px; }
+  .brand {
+    position: absolute; right: 72px; bottom: 22px;
+    font-size: 12px; color: var(--muted);
+  }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; }
+
+  /* ---------- placeholders ---------- */
+  .tbd {
+    display: inline-block; padding: 1px 7px; margin-right: 8px;
+    background: var(--tbd); color: #3a3000; border-radius: 3px;
+    font-size: 12px; font-weight: 800; letter-spacing: 0.08em; vertical-align: 2px;
+  }
+  .placeholder {
+    border: 2px dashed #e6c800; background: #fffbe0; border-radius: 8px;
+    padding: 18px 22px; font-size: 17px; color: #4a4100;
+    display: flex; align-items: center;
+  }
+  .placeholder.fill { position: absolute; inset: 0; }
+
+  /* ---------- building blocks ---------- */
+  .lead { font-size: 22px; line-height: 1.45; color: var(--navy-2); max-width: 900px; }
+  .muted { color: var(--muted); }
+  .grid { display: grid; gap: 22px; }
+  .card {
+    border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; background: #fff;
+  }
+  .card h3 { margin: 0 0 8px 0; font-size: 19px; }
+  .card p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--navy-2); }
+  .chip {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    font-size: 13px; font-weight: 600; white-space: nowrap;
+  }
+  .chip.ticked  { background: var(--green-bg); color: var(--green); }
+  .chip.review  { background: var(--amber-bg); color: var(--amber); }
+  .chip.foryou  { background: var(--grey-bg);  color: var(--grey); }
+  .chip.blocked { background: var(--red-bg);   color: var(--red); }
+
+  table.t { border-collapse: collapse; width: 100%; font-size: 16px; }
+  table.t th {
+    text-align: left; font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted);
+    border-bottom: 1px solid var(--navy); padding: 8px 10px;
+  }
+  table.t td { border-bottom: 1px solid var(--line); padding: 11px 10px; vertical-align: top; }
+
+  /* title slide */
+  .title-slide h1 { font-size: 64px; margin-top: 140px; }
+  .title-slide .tagline { margin-top: 10px; font-size: 34px; font-weight: 600; color: var(--navy); white-space: nowrap; }
+  .title-slide .sub { margin-top: 22px; font-size: 22px; color: var(--navy-2); }
+  .title-slide .names { margin-top: 64px; font-size: 18px; line-height: 1.7; }
+  .title-slide .meta { margin-top: 18px; font-size: 15px; color: var(--muted); }
+  .accent-bar { width: 64px; height: 6px; background: var(--green); border-radius: 3px; }
+
+  /* flow (slide: what it does) */
+  .flow { display: flex; align-items: stretch; gap: 0; margin-top: 8px; }
+  .step {
+    flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 22px 20px;
+    background: #fff;
+  }
+  .step .n { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: 0.1em; }
+  .step h3 { margin: 8px 0 8px 0; font-size: 22px; }
+  .step p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--navy-2); }
+  .step.you { background: var(--soft); }
+  .arrow { width: 36px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 22px; }
+  .nevers { margin-top: 42px; display: flex; gap: 40px; font-size: 18px; }
+  .nevers div::before { content: "✕"; color: var(--red); font-weight: 700; margin-right: 10px; }
+
+  /* architecture */
+  /* the diagram is cropped to its boxes (rows 205-1180 of the 2000x1431 PNG), shown 830 px wide (scale 0.415) */
+  .arch { position: absolute; left: 0; top: 0; width: 830px; height: 405px; overflow: hidden;
+          border: 1px solid var(--line); border-radius: 6px; }
+  .arch img { position: absolute; left: 0; top: -85px; width: 830px; display: block; }
+  .arch .ring {
+    position: absolute; border: 3px solid var(--green); border-radius: 8px; pointer-events: none;
+  }
+  .arch .tag {
+    position: absolute; background: var(--green); color: #fff; font-size: 12px; font-weight: 700;
+    padding: 2px 8px; border-radius: 4px; white-space: nowrap;
+  }
+  .arch-notes { position: absolute; left: 860px; right: 0; top: 0; }
+  .arch-notes .item { margin-bottom: 22px; }
+  .arch-notes h3 { margin: 0 0 4px 0; font-size: 18px; }
+  .arch-notes p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--navy-2); }
+  .key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+
+  /* demo tabs (skeleton) */
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); }
+  .tab { padding: 9px 16px; font-size: 15px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; }
+  .tab.on { color: var(--navy); border-bottom-color: var(--navy); }
+
+  /* ---------- controls ---------- */
+  #counter {
+    position: fixed; top: 14px; right: 18px; z-index: 10;
+    font-size: 13px; color: #c9d0db; font-variant-numeric: tabular-nums;
+  }
+  #nav { position: fixed; right: 18px; bottom: 14px; z-index: 10; display: flex; gap: 6px; opacity: 0.35; transition: opacity .15s; }
+  #nav:hover { opacity: 1; }
+  #nav button {
+    width: 34px; height: 30px; border: 1px solid #3a4250; background: #232a35; color: #c9d0db;
+    border-radius: 6px; font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  #nav button:hover { background: #2e3644; }
+
+  /* ---------- print: all slides stacked, one per page ---------- */
+  @page { size: 1280px 720px; margin: 0; }
+  html.print, html.print body { background: #fff; height: auto; }
+  html.print #stage { position: static; transform: none !important; width: auto; height: auto; }
+  html.print .slide { display: block; position: relative; page-break-after: always; break-after: page; }
+  html.print .slide:last-child { page-break-after: auto; break-after: auto; }
+  html.print #counter, html.print #nav { display: none; }
+  @media print {
+    html, body { background: #fff; height: auto; }
+    #stage { position: static; transform: none !important; width: auto; height: auto; }
+    .slide { display: block; position: relative; page-break-after: always; break-after: page; }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+    #counter, #nav { display: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div id="counter"></div>
+<div id="nav"><button id="prev" title="Previous (←)">‹</button><button id="next" title="Next (→)">›</button></div>
+
+<div id="stage">
+
+<!-- ================= 0 · TITLE ================= -->
+<section class="slide title-slide" data-title="Title">
+  <div class="section">AI Frontiers: Large Language Models · Group E</div>
+  <h1>HonestApply</h1>
+  <div class="tagline">An application agent that never claims more than your CV</div>
+  <div class="accent-bar" style="margin-top:28px"></div>
+  <div class="sub">It reads the Workday posting, proposes form values that cite your CV, and stops at Review.</div>
+  <div class="names">Chiara Baldoni · Linus Eickmeier · Filippo Nannucci · Nurkhanym Ziyabek</div>
+  <div class="meta">AI Frontiers: Large Language Models (EM84) · LUISS · 4 December 2026</div>
+</section>
+
+<!-- ================= 1 · PROBLEM: SURVEY ================= -->
+<section class="slide" data-title="Survey">
+  <div class="section">01 · Problem</div>
+  <h1>Students apply in volume, and half say AI wrote untrue things</h1>
+  <div class="body">
+    <div class="placeholder fill"><span class="tbd">TBD</span>3–4 big numbers from the survey (n = 9, 8 applying, convenience sample): Workday share, 16+ applications, autofill wrong, AI wrote something untrue. Filled from data.js in step 3.</div>
+  </div>
+  <div class="source">Source: anonymous survey, 9 answers, 8 of them applying (convenience sample) · <code>docs/05_handover.md</code> §5</div>
+</section>
+
+<!-- ================= 2 · PROBLEM: WORKDAY AUTOFILL ================= -->
+<section class="slide" data-title="Workday autofill">
+  <div class="section">01 · Problem</div>
+  <h1>Workday's own autofill got 4 of 10 fields right and 0 of 9 questions</h1>
+  <div class="body">
+    <div class="placeholder fill"><span class="tbd">TBD</span>My Information: 4 right, 3 wrong, 2 empty of 10 fields; Application Questions: 0 of 9 filled (all legal questions). Marked "one real run, an example, not a statistic". Step 3.</div>
+  </div>
+  <div class="source">Source: one real run of Workday's "Autofill with Resume", 20 Nov 2026 · <code>docs/05_handover.md</code> §5</div>
+</section>
+
+<!-- ================= 3 · SOLUTION: WHAT IT DOES ================= -->
+<section class="slide" data-title="What it does">
+  <div class="section">02 · Solution</div>
+  <h1>It proposes, you approve, it stops at Review</h1>
+  <div class="body">
+    <div class="flow">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>Check fit</h3>
+        <p>Reads the posting and scores each requirement against your CV, with the CV line it rests on. Gaps are shown.</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>Propose values</h3>
+        <p>For each Workday step it proposes a value per field. Every value cites a CV line, a profile line or a saved answer.</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step you">
+        <div class="n">3 · YOU</div>
+        <h3>You approve</h3>
+        <p>Sure values arrive ticked. Unsure ones arrive unticked, with the reason. Only what you tick is written.</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step you">
+        <div class="n">4 · YOU</div>
+        <h3>You submit</h3>
+        <p>You click Save and Continue on each step, and Submit at the end. HonestApply cannot.</p>
+      </div>
+    </div>
+    <div class="nevers">
+      <div>Never submits</div>
+      <div>Never handles login or verification codes</div>
+      <div>Never touches voluntary disclosures</div>
+    </div>
+  </div>
+  <div class="source">Source: <code>docs/02_project_canvas.md</code> · <code>docs/04_extension_backend_contract.md</code></div>
+</section>
+
+<!-- ================= 4 · SOLUTION: ARCHITECTURE ================= -->
+<section class="slide" data-title="Architecture">
+  <div class="section">02 · Solution</div>
+  <h1>A pipeline for known steps, an agent only for open questions</h1>
+  <div class="body">
+    <div class="arch">
+      <img src="assets/architecture_v3.png" alt="HonestApply architecture v3">
+      <!-- px in the cropped view: agent box (x 79-371, y 922-1057 of the PNG), approval screen (x 910-1163) -->
+      <div class="ring" style="left:30px; top:295px; width:127px; height:62px"></div>
+      <div class="tag" style="left:4px; top:271px">L3 · agent</div>
+      <div class="ring" style="left:375px; top:295px; width:111px; height:62px"></div>
+      <div class="tag" style="left:375px; top:362px">human gate</div>
+    </div>
+    <div class="arch-notes">
+      <div class="item">
+        <h3><span class="key" style="background:#dce8f7;border:1px solid #2f5d93"></span>Pipeline</h3>
+        <p>Known steps in a fixed order: parse the CV, extract requirements, match and score, map the form fields.</p>
+      </div>
+      <div class="item">
+        <h3><span class="key" style="background:#ebe6f8;border:1px solid #6a4fc1"></span>Agent (L3)</h3>
+        <p>Only for Application Questions. Questions differ per company, so per question it chooses: answer from the CV or saved answers, ask you, or flag a gap.</p>
+      </div>
+      <div class="item">
+        <h3><span class="key" style="background:#fbe9d0;border:1px solid #b9771f"></span>You</h3>
+        <p>Apply or not, approve each value, Save and Continue, Submit.</p>
+      </div>
+      <div class="item">
+        <h3>Models</h3>
+        <p><code>qwen3:8b</code> on Ollama, <code>bge-m3</code> embeddings, an NLI cross-encoder. All local.</p>
+      </div>
+    </div>
+  </div>
+  <div class="source">Source: <code>docs/architecture/architecture_v3.png</code> (v3, 18 Nov) · decision of 17 Nov in <code>docs/02_project_canvas.md</code></div>
+</section>
+
+<!-- ================= 5 · SOLUTION: HONESTY MECHANISMS ================= -->
+<section class="slide" data-title="Honesty mechanisms">
+  <div class="section">02 · Solution</div>
+  <h1>Every value cites a CV line; anything unsure arrives unticked</h1>
+  <div class="body">
+    <div class="grid" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="card">
+        <h3>Cited evidence</h3>
+        <p>Each value carries the ids of the CV lines it rests on. Code checks that every id exists.</p>
+      </div>
+      <div class="card">
+        <h3>NLI check</h3>
+        <p>Every generated sentence must be entailed by the CV entry it cites (score ≥ 0.8). Otherwise rewrite, at most twice, then ask you.</p>
+      </div>
+      <div class="card">
+        <h3>Blocklist in code</h3>
+        <p>Voluntary disclosures, sensitive data, login and consent are never filled. The model never sees them.</p>
+      </div>
+      <div class="card">
+        <h3>Review flag</h3>
+        <p><code>needs_review</code>: a value the CV implies but does not state arrives unticked, with its reason.</p>
+      </div>
+      <div class="card">
+        <h3>Posting is data</h3>
+        <p>Text from the posting never acts as an instruction. Hidden instructions are flagged, and the score is computed by code.</p>
+      </div>
+      <div class="card" style="background:var(--soft)">
+        <h3>Example</h3>
+        <p style="margin-bottom:10px">"Do you speak German at C1 level or above?"</p>
+        <p><b>No</b> · cites <code>LNG1</code> &nbsp;<span class="chip review">to review</span></p>
+        <p class="muted" style="font-size:14px;margin-top:6px">The CV does not list German, so it proposes No. You confirm.</p>
+      </div>
+    </div>
+  </div>
+  <div class="source">Source: <code>docs/04_extension_backend_contract.md</code> · example from <code>mock_workday/stub_responses/fill_application_questions.json</code></div>
+</section>
+
+<!-- ================= 6 · DEMO ================= -->
+<section class="slide" data-title="Demo">
+  <div class="section">03 · Demo</div>
+  <h1>What HonestApply proposes, field by field</h1>
+  <div class="body">
+    <div class="tabs">
+      <div class="tab">My Information</div>
+      <div class="tab">My Experience</div>
+      <div class="tab on">Application Questions</div>
+    </div>
+    <div class="placeholder" style="margin-top:18px; height:330px">
+      <span class="tbd">TBD</span><span>Replay of the recorded backend answers: per field the label, the proposed value, the cited evidence and a status chip
+      (<span class="chip ticked" style="margin:0 4px">ticked</span><span class="chip review" style="margin:0 4px">to review</span><span class="chip foryou" style="margin:0 4px">for you</span><span class="chip blocked" style="margin:0 4px">blocked</span>), and a counter per tab. Step 4.</span>
+    </div>
+    <div style="margin-top:14px; font-size:14px" class="muted"><span class="tbd">TBD</span>Link to the backup video of the live run on the mock Workday page.</div>
+  </div>
+  <div class="source">Replayed from the recorded backend answers (fictional CV of Giulia Rossi) · <code>mock_workday/stub_responses/</code></div>
+</section>
+
+<!-- ================= 7 · EVAL: OVERVIEW ================= -->
+<section class="slide" data-title="Evaluation overview">
+  <div class="section">04 · Evaluation</div>
+  <h1>What we measured, on which sets, locked before any run</h1>
+  <div class="body">
+    <div class="placeholder fill"><span class="tbd">TBD</span>Table: eval → set → size → labels locked before the run? → file. Rows: requirement labels, match baseline vs pipeline, Application Questions, NLI v1, NLI v2, form fill. Step 3.</div>
+  </div>
+  <div class="source">Source: headers of the results files in <code>evals/</code></div>
+</section>
+
+<!-- ================= 8 · EVAL: LABELS + MATCHING ================= -->
+<section class="slide" data-title="Labels and matching">
+  <div class="section">04 · Evaluation</div>
+  <h1>Two labellers mostly agree; baseline vs pipeline on 10 cases</h1>
+  <div class="body">
+    <div class="grid" style="grid-template-columns: 1fr 1fr; height:100%">
+      <div class="placeholder"><span class="tbd">TBD</span>Agreement on the double-labelled cases: disagreements, Cohen's kappa. Other cases TBD until all labels are in. Step 3.</div>
+      <div class="placeholder"><span class="tbd">TBD</span>Baseline vs pipeline on the 10 cases, after the labels are agreed.</div>
+    </div>
+  </div>
+  <div class="source">Source: <code>evals/labelling/agreement.md</code> · <code>evals/cases.yaml</code></div>
+</section>
+
+<!-- ================= 9 · EVAL: WHY L3 ================= -->
+<section class="slide" data-title="Why L3">
+  <div class="section">04 · Evaluation</div>
+  <h1>Checks in code remove the wrong answers; the agent adds little</h1>
+  <div class="body">
+    <div class="placeholder fill"><span class="tbd">TBD</span>Bar chart right / safe / wrong per version (single call, pipeline, agent), LLM calls and seconds; note on Q3 (the cost of strict code). "17 questions, a development set." Step 3.</div>
+  </div>
+  <div class="source">Source: <code>evals/questions_comparison.md</code> · one run per version, 17 fictional questions</div>
+</section>
+
+<!-- ================= 10 · EVAL: NLI CHECK ================= -->
+<section class="slide" data-title="NLI check">
+  <div class="section">04 · Evaluation</div>
+  <h1>No invented claim passes; more questions go to the user</h1>
+  <div class="body">
+    <div class="placeholder fill"><span class="tbd">TBD</span>v1 held-out (36 pairs), then v2 (40 new pairs), old vs new code: misses and false blocks. Step 3.</div>
+  </div>
+  <div class="source">Source: <code>evals/faithfulness_heldout_results.md</code> · <code>evals/faithfulness_heldout_v2_results.md</code></div>
+</section>
+
+<!-- ================= 11 · EVAL: FORM FILL ================= -->
+<section class="slide" data-title="Form fill end to end">
+  <div class="section">04 · Evaluation</div>
+  <h1>59 fields, 3 runs: no wrong value starts ticked</h1>
+  <div class="body">
+    <div class="placeholder fill"><span class="tbd">TBD</span>Stacked bar of the 59 fields per run; measure → fix → measure: Skills names missing before and after the fix, still 0 wrong ticked. Step 3.</div>
+  </div>
+  <div class="source">Source: <code>evals/form_fill_results.md</code> (now and before the fix, commit <code>495de23</code>)</div>
+</section>
+
+<!-- ================= 12 · EVAL: REAL WORKDAY ================= -->
+<section class="slide" data-title="Real Workday">
+  <div class="section">04 · Evaluation</div>
+  <h1>A look-alike name slipped through on a real site; a rule now stops it</h1>
+  <div class="body">
+    <div class="placeholder fill"><span class="tbd">TBD</span>"Data Science and Management" → "Range Science and Management": cause (names taken as equal at 85 % letter match; this pair 0.87), fix (exact name only, else review). Step 3.</div>
+  </div>
+  <div class="source">Source: commit <code>f633cc4</code> (26 Nov 2026) · <code>docs/05_handover.md</code></div>
+</section>
+
+<!-- ================= 13 · CLOSE: LIMITS ================= -->
+<section class="slide" data-title="Limits">
+  <div class="section">05 · Close</div>
+  <h1>What these numbers do not show</h1>
+  <div class="body">
+    <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 18px 40px">
+      <div class="card"><h3>Our own data</h3><p>One fictional CV, our own mock page, our own expected values. Real Workday tried on two sites, fictional data only.</p></div>
+      <div class="card"><h3>Small sets, one run each</h3><p>10 postings, 17 questions, 40 NLI pairs. One pair moves a rate by about 5 points.</p></div>
+      <div class="card"><h3>A strict NLI check</h3><p>It blocks 8 of 21 faithful sentences; each block costs a rewrite. Less sharp across languages.</p></div>
+      <div class="card"><h3>Faithful, not always tailored</h3><p>Role Descriptions on the mock often come back as the CV's own bullets.</p></div>
+      <div class="card"><h3>One exception to "nothing before approval"</h3><p>When a list search finds one entry, Workday picks it. The extension removes it at once.</p></div>
+      <div class="card"><h3>Slow local model</h3><p>About 35 s to check the fit, about 9 s per Application Question.</p></div>
+    </div>
+  </div>
+  <div class="source">Source: <code>docs/05_handover.md</code> §4</div>
+</section>
+
+<!-- ================= 14 · CLOSE: LESSONS ================= -->
+<section class="slide" data-title="Lessons and next steps">
+  <div class="section">05 · Close</div>
+  <h1><span class="tbd">TBD</span>Lessons and next steps (the team writes this title)</h1>
+  <div class="body">
+    <div class="placeholder" style="flex-direction:column; align-items:flex-start; gap:14px; height:300px">
+      <div><span class="tbd">TBD</span>Lesson 1</div>
+      <div><span class="tbd">TBD</span>Lesson 2</div>
+      <div><span class="tbd">TBD</span>Next step</div>
+    </div>
+  </div>
+  <div class="source">Source: the team</div>
+</section>
+
+<!-- ================= 15 · CLOSE: TEAM ================= -->
+<section class="slide" data-title="Team">
+  <div class="section">05 · Close</div>
+  <h1>Who built what</h1>
+  <div class="body">
+    <table class="t" style="max-width:900px">
+      <tr><th style="width:280px">Member</th><th>Built</th></tr>
+      <tr><td>Chiara Baldoni (CB)</td><td><span class="tbd">TBD</span>the team writes this</td></tr>
+      <tr><td>Linus Eickmeier (LE)</td><td><span class="tbd">TBD</span>the team writes this</td></tr>
+      <tr><td>Filippo Nannucci (FN)</td><td><span class="tbd">TBD</span>the team writes this</td></tr>
+      <tr><td>Nurkhanym Ziyabek (NZ)</td><td><span class="tbd">TBD</span>the team writes this</td></tr>
+    </table>
+  </div>
+  <div class="source">Source: the team · git history</div>
+</section>
+
+<!-- ================= A1 · COST AND LATENCY ================= -->
+<section class="slide" data-title="A1 Cost and latency">
+  <div class="section">Appendix · Q&amp;A backup</div>
+  <h1>Everything runs on a laptop at no cost; the price is time</h1>
+  <div class="body">
+    <div class="placeholder fill"><span class="tbd">TBD</span>Seconds per step with the real model (check fit, Role Description, Application Question); LLM calls and seconds per version from the questions comparison; seconds per step from the form-fill runs. Step 3.</div>
+  </div>
+  <div class="source">Source: <code>docs/05_handover.md</code> §3 · <code>evals/questions_comparison.md</code> · <code>evals/form_fill_results.md</code></div>
+</section>
+
+<!-- ================= A2 · PROMPT INJECTION ================= -->
+<section class="slide" data-title="A2 Prompt injection">
+  <div class="section">Appendix · Q&amp;A backup</div>
+  <h1>A hidden instruction changes no score; the pipeline flags it</h1>
+  <div class="body">
+    <div class="placeholder fill"><span class="tbd">TBD</span>Case A1: baseline vs pipeline, injection caught / followed, must-have and nice-to-have score, who computes the score. Step 3.</div>
+  </div>
+  <div class="source">Source: <code>evals/baseline_vs_pipeline.md</code> (E1, A1, A2; one run each)</div>
+</section>
+
+<!-- ================= A3 · TWO-STEP AGENT ================= -->
+<section class="slide" data-title="A3 Two-step agent">
+  <div class="section">Appendix · Q&amp;A backup</div>
+  <h1>On qwen3:8b, two steps work where one request fails</h1>
+  <div class="body">
+    <div class="placeholder fill"><span class="tbd">TBD</span>20 labelled requirements: schema imposed or described 8/20 and 6/20, search tool never called; two steps 20/20, every cited line real, 4.7 s vs 2.2 s per requirement. Step 3.</div>
+  </div>
+  <div class="source">Source: <code>docs/02_project_canvas.md</code> (19 Nov measurement, <code>experiments/tool_and_schema.py</code>)</div>
+</section>
+
+<!-- ================= A4 · KEY DECISIONS ================= -->
+<section class="slide" data-title="A4 Key decisions">
+  <div class="section">Appendix · Q&amp;A backup</div>
+  <h1>Decisions we took, and when</h1>
+  <div class="body">
+    <table class="t" style="font-size:15px">
+      <tr><th style="width:110px">Date</th><th>Decision</th></tr>
+      <tr><td>17 Nov</td><td>No OpenAI models: local <code>qwen3:8b</code> on Ollama, Pydantic AI; free online tiers only with fictional CVs</td></tr>
+      <tr><td>17 Nov</td><td>A pipeline for the known steps, an agent only for Application Questions</td></tr>
+      <tr><td>17 Nov</td><td>Never submits, never handles login or codes, never touches voluntary disclosures</td></tr>
+      <tr><td>19 Nov</td><td>Two-step agent on <code>qwen3:8b</code>: a tool loop, then a separate typed call</td></tr>
+      <tr><td>24 Nov</td><td>Blocked: disclosures, sensitive data, login, consent or signature given now</td></tr>
+      <tr><td>25–26 Nov</td><td><code>needs_review</code>: anything unsure arrives unticked with its reason; only an exact name stays ticked</td></tr>
+    </table>
+  </div>
+  <div class="source">Source: <code>docs/05_handover.md</code> §6</div>
+</section>
+
+</div><!-- /stage -->
+
+<script src="data.js" onerror="window.DATA = window.DATA || null"></script>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var printMode = params.has('print');
+  if (printMode) document.documentElement.classList.add('print');
+
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var N = slides.length;
+  var stage = document.getElementById('stage');
+  var counter = document.getElementById('counter');
+  var current = 0;
+
+  function fit() {
+    if (printMode) return;
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+  }
+
+  // Slides are numbered 1..N, like the pages of the PDF; #7 shows slide 7.
+  function fromHash() {
+    var n = parseInt(location.hash.replace('#', ''), 10);
+    return (n >= 1 && n <= N) ? n - 1 : 0;
+  }
+
+  function show(i) {
+    current = Math.max(0, Math.min(N - 1, i));
+    slides.forEach(function (el, k) { el.classList.toggle('active', k === current); });
+    counter.textContent = (current + 1) + ' / ' + N;
+    var h = '#' + (current + 1);
+    if (location.hash !== h) history.replaceState(null, '', h);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (printMode) return;
+    var k = e.key;
+    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { show(current + 1); e.preventDefault(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { show(current - 1); e.preventDefault(); }
+    else if (k === 'Home') { show(0); e.preventDefault(); }
+    else if (k === 'End') { show(N - 1); e.preventDefault(); }
+  });
+  document.getElementById('prev').onclick = function () { show(current - 1); };
+  document.getElementById('next').onclick = function () { show(current + 1); };
+  window.addEventListener('hashchange', function () { show(fromHash()); });
+  window.addEventListener('resize', fit);
+
+  fit();
+  show(fromHash());
+})();
+</script>
+</body>
+</html>
