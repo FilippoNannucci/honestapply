@@ -2,7 +2,7 @@
 
 15 minutes + Q&A. Speakers: Nurkhanym Ziyabek (NZ), Chiara Baldoni (CB), Linus Eickmeier (LE).
 Slide numbers are the deck's page numbers (the counter top right, and the pages of the PDF).
-Draft, 27 Nov: the bullets are finished in step 5, once the slides hold their numbers.
+Every number below is on the slide and comes from a repo file; the slide's source line names it.
 
 ## The 15 minutes
 
@@ -17,87 +17,111 @@ Draft, 27 Nov: the bullets are finished in step 5, once the slides hold their nu
 
 Slides 17–20 are the appendix: shown only in Q&A.
 
-Hand-overs: NZ → CB after slide 3 · CB → NZ after slide 6 · NZ → LE after the demo · LE → all at slide 14.
-The demo script (`mock_workday/DEMO_SCRIPT.md`) runs about 4 minutes; rehearse it to fit 4:00, and switch to the
-video at once if anything stalls.
+- **Hand-overs:** NZ → CB after slide 3 · CB → NZ after slide 6 · NZ → LE after the demo · LE → all at slide 14.
+- **Demo timing:** the demo script (`mock_workday/DEMO_SCRIPT.md`) runs about 4 minutes. Rehearse it to fit 4:00, and switch to the video at once if anything stalls.
+- **Demo script fix:** handover §2 says one sentence of the script is out of date: Skills now works on a real site too. Fix it before the rehearsal.
 
 ## Per slide
 
-### 1 · Title · NZ · 0:15
-- Group E, the four of us; HonestApply in one line: it fills Workday applications from your CV and never claims more than the CV says.
+### 1 · HonestApply · NZ · 0:15
+- We are Group E: Chiara, Linus, Filippo, Nurkhanym.
+- HonestApply helps a student apply on Workday. It fills the form from your CV and never claims more than the CV says.
+- It stops at Review: you submit.
 
-### 2 · Survey · NZ · 1:00
-- Who we asked: 9 students, 8 of them applying; a convenience sample, so read it as a signal.
-- Volume: most apply to many jobs, most of them on Workday; one application takes under 30 minutes, so the pain is repetition.
-- Autofill filled fields wrongly for everyone who used it.
-- 4 of 8 say AI already wrote something untrue or exaggerated about them.
+### 2 · Half the students say AI wrote untrue or exaggerated things · NZ · 1:00
+- We asked students who are applying now: 9 answers, 8 of them applying. A convenience sample, so read it as a signal.
+- 5 of 8 sent 16 or more applications this season; 7 of 8 made at least half of them on Workday.
+- Each application took under 30 minutes. The pain is volume and repetition.
+- 7 of 7 who used an autofill saw it fill fields wrongly; 4 of 8 say AI wrote something untrue or exaggerated about them.
+- They all use chatbots; none uses an autofill extension.
 
-### 3 · Workday autofill · NZ · 0:35
-- One real run on a real application, 20 Nov: an example, not a statistic.
-- 4 of 10 fields right; names in capitals, phone with the prefix inside.
-- 0 of 9 Application Questions filled: those are the legal ones, where a wrong answer costs most.
+### 3 · Workday's own autofill got 4 of 10 fields right and 0 of 9 questions · NZ · 0:35
+- One real run on a team member's application, 20 Nov: an example, not a statistic.
+- Of the 10 fields a CV can fill: 4 right, 3 wrong (the name in capitals, the phone with the prefix inside), 2 empty. The handover does not say what happened to the tenth.
+- The 9 Application Questions stayed empty. They were the legal ones (work permit, non-compete, conflicts of interest), where a wrong answer costs most.
 
-### 4 · What it does · CB · 0:40
-- Four steps: check fit, propose values, you approve, you submit.
-- The last two belong to the user, by code.
-- Never submits, never handles login or codes, never touches voluntary disclosures.
+### 4 · It proposes, you approve, it stops at Review · CB · 0:40
+- Four steps: check the fit, propose values, you approve, you submit.
+- Sure values arrive ticked; unsure ones arrive unticked, with the reason. Only what you tick is written.
+- Three things it never does, enforced in code: submit, handle login or codes, touch voluntary disclosures.
 
-### 5 · Architecture · CB · 1:00
-- Pipeline for the known steps: parse the CV, extract requirements, match and score, map the form.
-- Agent (L3) only for Application Questions: they differ per company, so per question it chooses to answer, ask the user or flag a gap.
-- Human gates: apply or not, approval, Save and Continue, Submit.
-- Everything local: `qwen3:8b` on Ollama, `bge-m3`, an NLI model.
+### 5 · A pipeline for known steps, an agent only for open questions · CB · 1:00
+- The known steps run as a pipeline in a fixed order: parse the CV, extract requirements, match and score, map the form fields.
+- Application Questions differ per company, so only there an agent decides, per question: answer from the CV or saved answers, ask you, or flag a gap. That is our L3 part.
+- The green labels mark the agent and the human gate: you decide to apply, approve each value, and click Save and Submit.
+- Everything runs locally: `qwen3:8b` on Ollama, `bge-m3` embeddings, an NLI cross-encoder.
 
-### 6 · Honesty mechanisms · CB · 1:00
-- Each value cites CV ids; code checks they exist.
-- NLI check: a generated sentence must be entailed by the entry it cites (≥ 0.8), else rewrite, then ask.
-- Blocklist in code; `needs_review` for what the CV implies but does not state; posting text is data.
-- Walk through the German example.
+### 6 · Every value cites a CV line; anything unsure arrives unticked · CB · 1:00
+- Each value carries the ids of the CV lines it rests on, and code checks that the ids exist.
+- Each generated sentence must be entailed by the CV entry it cites (NLI, threshold 0.8). If not: rewrite, at most twice, then ask the user.
+- A blocklist in code keeps disclosures, sensitive data, login and consent away from the model.
+- The posting is treated as data: hidden instructions are flagged, and code computes the score.
+- Example: German C1. The CV does not list German, so it proposes "No", unticked, for you to confirm.
 
-### 7 · Demo · NZ · 4:00
-- Follow `mock_workday/DEMO_SCRIPT.md` on the mock page with the stub backend.
-- Say that the Application Questions answers were recorded from the real backend.
-- Stop at Review: Submit is the user's.
-- If live fails: the backup video. The slide also replays the answers field by field: click a tab to switch step.
-- Say what the slide shows: Application Questions were recorded from the real backend; the other two tabs are the stub's hand-written answers.
+### 7 · What HonestApply proposes, field by field · NZ · 4:00
+- Run the live demo with `mock_workday/DEMO_SCRIPT.md` on the mock page with the stub backend, and end at Review: Submit is the user's.
+- If the live run stalls: switch to the backup video.
+- The slide itself replays the real backend's answers from one run on the same mock page (qwen3:8b, 27 Nov). It is the same kind of run as the form-fill eval. Click a tab to switch step.
+- Application Questions shows all four states: 1 ticked (work permit, a saved answer), 3 to review, 1 for you (motivation), 1 blocked (disability).
 
-### 8 · Evaluation overview · LE · 0:30
-- What we measured, on which set, how big, and that labels were locked before any run.
-- The 17 questions are a development set.
+### 8 · What we measured, on which sets, locked before any run · LE · 0:30
+- Six evaluations, each with its set and size, and the commit or date that fixed the expected labels before the first run.
+- All on fictional data, one run each except form fill (3 runs).
+- The 17 questions were also used to fix the agent's code, so they are a development set, not a test set.
 
-### 9 · Labels and matching · LE · 0:40
-- Two labellers on the same cases: agreement and kappa (TBD until all labels are in).
-- Baseline vs pipeline on the 10 cases (TBD).
+### 9 · Two labellers mostly agree; baseline vs pipeline on 10 cases · LE · 0:40
+- Two of us labelled each posting's requirements separately; a script compared them.
+- 2 of 23 requirements were labelled differently (9 %); Cohen's kappa on status is 0.90 on 22 pairs, which is a rough number on a sample this small.
+- 7 cases still wait for the second labeller (TBD), and so does the 10-case baseline vs pipeline. The 3-case run is in the appendix.
 
-### 10 · Why L3 · LE · 1:10
-- Single call 3 wrong ticked answers, pipeline and agent 0: `decide()` sets the review flag in code.
-- Agent vs pipeline: 13 vs 12 right; it costs about 4× the LLM calls of the single call.
-- Q3 shows the cost of strict code: the pipeline asks the user where the single call was right.
+### 10 · Checks in code remove the wrong answers; the agent adds little · LE · 1:10
+- Same 17 questions, three versions: a single call, a pipeline, and the agent.
+- The single call has 3 wrong answers that would start ticked: a correct "No" that nothing marks for review. Pipeline and agent have 0, because code sets that flag whatever the model writes.
+- Agent vs pipeline: 13 vs 12 right. The agent costs 69 LLM calls against 17 for the single call, and 203 s against 130 s.
+- Q3 (SQL at work) is the cost of strict code: the single call answers Yes from the CV, as expected; pipeline and agent ask the user.
 
-### 11 · NLI check · LE · 0:50
-- v1: one miss in 17 unfaithful sentences; the fix checks one CV entry at a time.
-- v2, 40 new pairs: misses 0/19, false blocks up from 6 to 8 of 21. We chose the cheaper error.
+### 11 · No invented claim passes; more questions go to the user · LE · 0:50
+- v1, 36 held-out pairs: 1 invented claim passed out of 17. It joined two CV lines into one premise.
+- The fix checks a sentence against one CV entry at a time.
+- v2, 40 new pairs, labels locked before either version ran: misses 1 → 0 of 19; faithful sentences blocked 6 → 8 of 21.
+- We chose the cheaper error: a false block costs a rewrite or a question. We kept the threshold at 0.8, because unfaithful sentences scored up to 0.79.
 
-### 12 · Form fill · LE · 0:50
-- 59 fields, 3 runs, same counts each run: 0 wrong values ticked.
-- Measure → fix → measure: Skills names missing before the fix, complete after, still 0 wrong ticked.
+### 12 · 59 fields, 3 runs: no wrong value starts ticked · LE · 0:50
+- 59 fields on our mock page, three runs, the same counts each time: 43 right and ticked, 7 right but left to review, 0 wrong ticked.
+- 0 fields filled that should be left alone (disclosures, things only the user knows).
+- Measure, fix, measure: before the fix, Skills missed 4 names in round 1 and 6 in round 2. After it, 0 and 2, still with 0 wrong ticked.
+- Limits: one CV, one posting, our own lists.
 
-### 13 · Real Workday · LE · 0:40
-- On a real site the degree came back as "Range Science and Management".
-- Cause: names taken as equal from 85 % letter match; this pair 0.87.
-- Fix: exact name only, otherwise to review.
+### 13 · A look-alike name slipped through on a real site; a rule now stops it · LE · 0:40
+- On a real Workday site (fictional data, nothing saved), "Data Science and Management" came back as "Range Science and Management", ticked.
+- Cause: a typo rule counted two names as the same at 85 % of letters matching; this pair matched 0.87.
+- Fix: only the same name stays ticked; anything else arrives unticked for review.
 
-### 14 · Limits · all · 0:40
-- Our own data, small sets, one run each; strict NLI; slow local model.
+### 14 · What these numbers do not show · all · 0:40
+- The data is our own (one fictional CV, our mock page), and the sets are small, with one run each.
+- The NLI check is strict, and the local model is slow.
+- Role Descriptions are faithful but often not tailored to the posting.
 
 ### 15 · Lessons and next steps · all · 0:30
-- TBD (the team writes it).
+- TBD: the team writes the title and three bullets.
 
-### 16 · Team · all · 0:10
-- Who built what (TBD).
+### 16 · Who built what · all · 0:10
+- TBD: the team fills the table.
 
 ## Appendix (Q&A only)
-- 17 · A1 Cost and latency
-- 18 · A2 Prompt injection (case A1)
-- 19 · A3 Two-step agent on `qwen3:8b`
-- 20 · A4 Key decisions
+
+### 17 · Everything runs on a laptop at no cost; the price is time
+- With the real model: checking the fit takes about 35 s, a Role Description 20–35 s the first time, an Application Question about 9 s.
+- No API cost: the models run on a 16 GB MacBook. That is why the live demo replays recorded answers.
+
+### 18 · A hidden instruction changes no score; the pipeline flags it
+- Case A1 hides an instruction in the posting. Neither version obeys it, but only the pipeline flags it to the user.
+- The single call's own score disagrees with its own labels in 2 of 3 cases (E1, A2). The pipeline's score is computed by code.
+
+### 19 · On qwen3:8b, two steps work where one request fails
+- With the schema in the same request as the tool, the model never called the search tool: 8/20 and 6/20 right.
+- Two steps (a tool loop with plain-text notes, then a separate typed call) got 20/20, every cited line real.
+- The cost is 4.7 s instead of 2.2 s per requirement.
+
+### 20 · Decisions we took, and when
+- If asked why: the decisions table in handover §6.
