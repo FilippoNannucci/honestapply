@@ -1,6 +1,6 @@
 # Handover to Linus and Chiara (26 Nov 2026)
 
-Filippo will not present on 3 Dec. Linus (LE) and Chiara (CB) take the project from here and present it.
+Filippo will not present on Fri 4 Dec (slides uploaded by Thu 3 Dec). Linus (LE) and Chiara (CB) take the project from here and present it.
 This page says where things stand, what is left, how to run the demo on your own laptop, which limits to state,
 and which decisions are already taken. Details live in the files it points to.
 
@@ -34,7 +34,7 @@ The 17 questions were also used to fix the agent's code, so they are a developme
 - **Not tried yet on a real site:** Field of Study from the whole list (fixed on 26 Nov) and attaching the PDF CV.
 - No company name from these sites goes in the repo.
 
-## 2. What is left before 3 Dec
+## 2. What is left before 4 Dec (slides uploaded by Thu 3 Dec)
 These dates are proposals: change them between you.
 
 ### Blocking
@@ -80,7 +80,7 @@ These dates are proposals: change them between you.
   - your own eval files.
 - **Freeze on Mon 30 Nov:** after that, only fixes, numbers, slides and rehearsal.
 
-### After 3 Dec (not needed for the talk)
+### After 4 Dec (not needed for the talk)
 - a check for acronyms (the HRIS case);
 - a single memory of answers instead of two;
 - saved answers on My Information;

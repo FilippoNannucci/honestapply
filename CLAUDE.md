@@ -13,7 +13,7 @@ proposes form values that cite CV lines, and stops at Review. It never submits, 
 verification codes, and never touches voluntary disclosures.
 
 ## Handover (26 Nov 2026)
-Filippo will not present on 3 Dec: Linus and Chiara carry the project and the presentation from here.
+Filippo will not present on Fri 4 Dec (slides uploaded by Thu 3 Dec): Linus and Chiara carry the project and the presentation from here.
 Read `docs/05_handover.md` first: state, what is left, how to run the demo, limits, decisions already taken.
 
 ## Status (26 Nov 2026)
@@ -86,4 +86,5 @@ Changes to shared code that already exists (`pipeline.py`, `schemas.py`, `run_ca
 ## Key dates
 - 19 Nov 2026: prototype clinic (done).
 - Mon 23 Nov 2026: agreed labels in `evals/cases.yaml`; checkpoint for the extension side panel (fallback: Gradio).
-- 3 Dec 2026: Group E presents (15 minutes + Q&A).
+- Thu 3 Dec 2026: slides uploaded.
+- Fri 4 Dec 2026: Group E presents (15 minutes + Q&A).

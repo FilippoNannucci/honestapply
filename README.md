@@ -15,12 +15,12 @@ An **honest job application agent** for Workday. See the team proposal for the i
   - NLI faithfulness check: 0 misses on 19 supported claims, 8/21 false blocks (held-out v2);
   - Application Questions: agent 13/17 correct vs single call 8/17;
   - label agreement (CB, LE): 2/23 disagreements, Cohen's kappa 0.90.
-- **In progress:** the presentation (3 Dec); labels for 7 of 10 eval cases (waiting for FN).
+- **In progress:** the presentation (Fri 4 Dec; slides uploaded by Thu 3 Dec); labels for 7 of 10 eval cases (waiting for FN).
 
 ## Start here
 | File | What |
 |---|---|
-| [docs/05_handover.md](docs/05_handover.md) | **Start here (26 Nov):** where things stand, what is left before 3 Dec, how to run the demo |
+| [docs/05_handover.md](docs/05_handover.md) | **Start here (26 Nov):** where things stand, what is left before 4 Dec (slides uploaded by Thu 3 Dec), how to run the demo |
 | [docs/00_team_proposal.md](docs/00_team_proposal.md) | The team proposal (source of truth for what we agreed) |
 | [docs/01_course_context.md](docs/01_course_context.md) | Everything the slides say: deadlines, grading, method, lab lessons, theory to cite |
 | [docs/02_project_canvas.md](docs/02_project_canvas.md) | **Canvas** with the decisions agreed on 17 Nov |
@@ -120,4 +120,5 @@ Plain code, under a second. `uv run pytest -m nli` also runs the NLI model; `uv 
 ## Deadlines
 - **19 Nov:** prototype clinic (done).
 - **23 Nov:** agreed labels in `evals/cases.yaml` (3/10 done, 7 waiting for FN).
-- **3 Dec:** Group E presents (15 min + Q&A).
+- **Thu 3 Dec:** slides uploaded.
+- **Fri 4 Dec:** Group E presents (15 min + Q&A).
