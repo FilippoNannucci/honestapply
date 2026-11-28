@@ -107,6 +107,14 @@
   }
   table.t td { border-bottom: 1px solid var(--line); padding: 11px 10px; vertical-align: top; }
 
+  /* repo link: title slide and team slide */
+  .title-slide .repo { margin-top: 6px; font-size: 13px; color: var(--muted); }
+  .title-slide .repo a, .repo-box .links a { color: inherit; text-decoration: none; }
+  .repo-box { display: flex; align-items: center; gap: 24px; margin-top: 30px; }
+  .repo-box .qr { width: 120px; height: 120px; flex: none; }
+  .repo-box .links { font-size: 17px; line-height: 1.6; color: var(--navy-2); }
+  .repo-box .links .label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
   /* title slide */
   .title-slide h1 { font-size: 64px; margin-top: 140px; }
   .title-slide .tagline { margin-top: 10px; font-size: 34px; font-weight: 600; color: var(--navy); white-space: nowrap; }
@@ -281,6 +289,7 @@
   <div class="sub">It reads the Workday posting, proposes form values that cite your CV, and stops at Review.</div>
   <div class="names">Chiara Baldoni · Linus Eickmeier · Filippo Nannucci · Nurkhanym Ziyabek</div>
   <div class="meta">AI Frontiers: Large Language Models (EM84) · LUISS · 4 December 2026</div>
+  <div class="repo"><a href="https://github.com/FilippoNannucci/honestapply" target="_blank" rel="noopener">github.com/FilippoNannucci/honestapply</a></div>
 </section>
 
 <!-- ================= 1 · PROBLEM: SURVEY ================= -->
@@ -541,6 +550,15 @@
       <tr><td>Filippo Nannucci (FN)</td><td><span class="tbd">TBD</span>the team writes this</td></tr>
       <tr><td>Nurkhanym Ziyabek (NZ)</td><td><span class="tbd">TBD</span>the team writes this</td></tr>
     </table>
+    <div class="repo-box">
+      <svg class="qr" role="img" aria-label="QR code: github.com/FilippoNannucci/honestapply" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37"><path stroke="#13294b" d="M2 2.5h7m5 0h1m2 0h6m2 0h1m2 0h7m-33 1h1m5 0h1m1 0h1m1 0h1m3 0h2m1 0h2m2 0h4m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m3 0h1m4 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h2m2 0h1m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h2m2 0h2m4 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h3m2 0h2m2 0h2m1 0h2m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h1m1 0h1m2 0h1m2 0h1m2 0h1m-23 1h3m1 0h2m2 0h1m2 0h8m1 0h4m5 0h2m-32 1h1m1 0h2m1 0h1m3 0h1m1 0h4m1 0h5m2 0h1m2 0h2m1 0h2m1 0h1m-32 1h2m1 0h3m1 0h1m2 0h5m1 0h1m2 0h4m1 0h5m1 0h2m-33 1h2m1 0h3m1 0h2m2 0h2m2 0h1m2 0h1m1 0h1m1 0h1m4 0h1m1 0h1m1 0h1m-32 1h1m1 0h1m1 0h4m1 0h1m4 0h1m1 0h1m1 0h1m1 0h1m1 0h4m2 0h2m-30 1h2m2 0h2m1 0h2m1 0h1m2 0h4m2 0h1m1 0h1m2 0h1m2 0h1m2 0h2m-32 1h1m1 0h1m3 0h1m2 0h1m2 0h3m4 0h1m1 0h1m2 0h1m1 0h1m2 0h2m-31 1h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h2m1 0h3m-31 1h1m1 0h6m8 0h2m2 0h3m2 0h2m1 0h2m-30 1h2m2 0h1m2 0h6m1 0h3m2 0h2m1 0h5m1 0h2m2 0h1m-32 1h2m3 0h3m4 0h3m4 0h3m1 0h1m2 0h2m1 0h2m-29 1h1m3 0h1m1 0h1m4 0h2m2 0h2m2 0h4m2 0h1m3 0h1m-32 1h2m2 0h2m2 0h1m2 0h4m1 0h2m1 0h2m7 0h3m-32 1h2m5 0h5m7 0h6m1 0h1m2 0h1m2 0h1m-28 1h2m1 0h1m4 0h1m2 0h3m2 0h1m1 0h4m1 0h5m-32 1h4m3 0h1m1 0h2m4 0h1m1 0h2m6 0h2m1 0h1m1 0h2m-33 1h1m4 0h3m4 0h2m1 0h3m4 0h7m2 0h2m-25 1h2m1 0h4m2 0h4m3 0h1m3 0h2m1 0h1m-32 1h7m2 0h1m1 0h1m1 0h2m1 0h1m2 0h6m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h5m3 0h4m-32 1h1m1 0h3m1 0h1m3 0h1m1 0h3m2 0h1m1 0h10m1 0h1m-31 1h1m1 0h3m1 0h1m1 0h2m5 0h3m2 0h2m1 0h1m3 0h1m3 0h2m-33 1h1m1 0h3m1 0h1m1 0h7m3 0h1m3 0h1m3 0h2m1 0h2m-31 1h1m5 0h1m1 0h1m4 0h2m2 0h2m3 0h3m1 0h3m3 0h1m-33 1h7m4 0h1m1 0h2m4 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1"/></svg>
+      <div class="links">
+        <div class="label">Code</div>
+        <div><a href="https://github.com/FilippoNannucci/honestapply" target="_blank" rel="noopener"><code>github.com/FilippoNannucci/honestapply</code></a></div>
+        <div class="label" style="margin-top:8px">Contributors</div>
+        <div><a href="https://github.com/FilippoNannucci/honestapply/graphs/contributors" target="_blank" rel="noopener"><code>github.com/FilippoNannucci/honestapply/graphs/contributors</code></a></div>
+      </div>
+    </div>
   </div>
   <div class="source">Source: the team · git history</div>
 </section>
