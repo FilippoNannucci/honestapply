@@ -10,7 +10,7 @@ Every number below is on the slide and comes from a repo file; the slide's sourc
 |---|---|---|---|---|
 | Problem | 1–3 | NZ | 1:50 | 1:50 |
 | Solution | 4–6 | CB | 2:40 | 4:30 |
-| Demo | 7 (live, backup video ready) | NZ | 4:00 | 8:30 |
+| Demo | 7 (live, recording on the slide) | NZ | 4:00 | 8:30 |
 | Evaluation | 8–13 | LE | 4:40 | 13:10 |
 | Close | 14–16 | all | 1:20 | 14:30 |
 | Buffer | | | 0:30 | 15:00 |
@@ -60,7 +60,8 @@ Slides 17–20 are the appendix: shown only in Q&A.
 
 ### 7 · What HonestApply proposes, field by field · NZ · 4:00
 - Run the live demo with `mock_workday/DEMO_SCRIPT.md` on the mock page with the stub backend, and end at Review: Submit is the user's.
-- If the live run stalls: switch to the backup video.
+- **When to play the recording:** if the live run stalls, errors, or the local model is still busy after about 30 s, stop and click "Watch the recording" (top right of the slide). Play it from the start too if the laptop or backend is not ready when the demo begins. It is the real run (qwen3:8b, 28 Nov) with the waits cut, about 2 minutes, and it plays over the slide: Space pauses, ← → jump 5 s, Esc goes back to the replay. Talk over it; it has no sound.
+- Say: "Giulia saved her CV once before; HonestApply keeps it on her laptop and uses it for every application."
 - The slide itself replays the real backend's answers from one run on the same mock page (qwen3:8b, 27 Nov). It is the same kind of run as the form-fill eval. Click a tab to switch step.
 - Application Questions shows all four states: 1 ticked (work permit, a saved answer), 3 to review, 1 for you (motivation), 1 blocked (disability).
 

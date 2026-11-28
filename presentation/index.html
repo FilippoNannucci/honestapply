@@ -209,6 +209,29 @@
   table.demo .dnote.review { color: var(--amber); }
   table.demo .empty { color: var(--muted); font-weight: 400; }
 
+  /* demo slide: the recording (button top right, plays over the whole slide; a still frame in the PDF) */
+  .rec { position: absolute; top: 30px; right: 72px; }
+  .rec-open { display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none;
+              font-family: inherit; color: var(--navy); cursor: pointer; text-align: right; }
+  .rec-label { font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .rec-label small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .rec-caption { display: none; width: 220px; font-size: 12.5px; line-height: 1.4; color: var(--navy-2); }
+  .rec-thumb { position: relative; display: block; width: 168px; height: 109px; border-radius: 6px; overflow: hidden;
+               border: 1px solid var(--line); box-shadow: 0 1px 4px rgba(19, 41, 75, 0.15); }
+  .rec-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .rec-play { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+              border-radius: 50%; background: rgba(19, 41, 75, 0.85); transition: transform .15s; }
+  .rec-play::after { content: ""; position: absolute; left: 17px; top: 13px;
+                     border-style: solid; border-width: 9px 0 9px 14px; border-color: transparent transparent transparent #fff; }
+  .rec-open:hover .rec-play { transform: scale(1.1); }
+  .rec-overlay { position: absolute; inset: 0; z-index: 5; background: #0b0e13; }
+  .rec-overlay[hidden] { display: none; }
+  .rec-overlay video { width: 100%; height: 100%; object-fit: contain; display: block; background: #0b0e13; }
+  .rec-close { position: absolute; top: 12px; left: 14px; width: 36px; height: 36px; border: 1px solid #3a4250;
+               border-radius: 50%; background: rgba(35, 42, 53, 0.85); color: #e6e9ee; font-size: 22px; line-height: 1;
+               cursor: pointer; font-family: inherit; }
+  .rec-close:hover { background: #2e3644; }
+
   /* ---------- controls ---------- */
   #counter {
     position: fixed; top: 14px; right: 18px; z-index: 10;
@@ -229,7 +252,11 @@
   html.print .slide { display: block; position: relative; page-break-after: always; break-after: page; }
   html.print .slide:last-child { page-break-after: auto; break-after: auto; }
   html.print #counter, html.print #nav { display: none; }
+  html.print .rec-label, html.print .rec-play, html.print .rec-overlay { display: none; }
+  html.print .rec-caption { display: block; }
   @media print {
+    .rec-label, .rec-play, .rec-overlay { display: none; }
+    .rec-caption { display: block; }
     html, body { background: #fff; height: auto; }
     #stage { position: static; transform: none !important; width: auto; height: auto; }
     .slide { display: block; position: relative; page-break-after: always; break-after: page; }
@@ -395,6 +422,17 @@
     <div class="placeholder fill"><span class="tbd">TBD</span>Replay of the real backend answers from <code>presentation/demo/</code>: run <code>capture_demo.py</code>, then <code>build_data.py</code>.</div>
   </div>
   <div class="source" id="demo-source">Replayed from <code>presentation/demo/</code>, one run of the form-fill eval on the mock page · fictional CV of Giulia Rossi</div>
+  <div class="rec">
+    <button class="rec-open" id="rec-open" type="button" title="Play the recording over the slide (Esc closes it)">
+      <span class="rec-label">Watch the recording<small>real run · 2 min</small></span>
+      <span class="rec-caption">Recording of the real run, qwen3:8b, 28 Nov, waits cut</span>
+      <span class="rec-thumb"><img src="demo/honestapply_demo_still.jpg" alt="Still from the recording: the HonestApply side panel on the Application Questions step"><span class="rec-play"></span></span>
+    </button>
+  </div>
+  <div class="rec-overlay" id="rec-overlay" hidden>
+    <video id="rec-video" src="demo/honestapply_demo.mp4" poster="demo/honestapply_demo_still.jpg" controls preload="none" playsinline></video>
+    <button class="rec-close" id="rec-close" type="button" title="Close (Esc)">×</button>
+  </div>
 </section>
 
 <!-- ================= 7 · EVAL: OVERVIEW ================= -->
@@ -859,8 +897,7 @@
       }).join('') + '<div class="dcount" id="demo-count">' + counts(d.tabs[start]) + '</div></div>' +
       '<div class="dwrap" id="demo-table">' + table(d.tabs[start]) + '</div>';
     function srcLine(t) {
-      return 'Replayed from <code>presentation/demo/</code>, one run of the form-fill eval on the mock page · fictional CV of Giulia Rossi' + (t.source ? ' · ' + code(t.source) : '') +
-             ' · <span class="tbd" style="margin-left:4px">TBD</span>backup video';
+      return 'Replayed from <code>presentation/demo/</code>, one run of the form-fill eval on the mock page · fictional CV of Giulia Rossi' + (t.source ? ' · ' + code(t.source) : '');
     }
     setTimeout(function () {
       var src = document.getElementById('demo-source');
@@ -934,6 +971,32 @@
 
   fit();
   show(fromHash());
+})();
+</script>
+
+<script>
+/* Demo slide: the recording plays over the whole slide, only when clicked (no autoplay).
+   While it is open, keys control the video instead of the slides: Space play/pause, ← → 5 s, Esc closes. */
+(function () {
+  var ov = document.getElementById('rec-overlay'), v = document.getElementById('rec-video');
+  if (!ov || !v) return;
+  var slide = ov.closest('.slide');
+  function open() { ov.hidden = false; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  function close() { v.pause(); ov.hidden = true; }
+  document.getElementById('rec-open').addEventListener('click', function () { this.blur(); open(); });
+  document.getElementById('rec-close').addEventListener('click', close);
+  window.addEventListener('keydown', function (e) {
+    if (ov.hidden) return;
+    var k = e.key;
+    if (k === 'Escape') close();
+    else if (k === ' ' || k === 'k') { if (v.paused) v.play(); else v.pause(); }
+    else if (k === 'ArrowRight') v.currentTime = Math.min(v.duration || 0, v.currentTime + 5);
+    else if (k === 'ArrowLeft') v.currentTime = Math.max(0, v.currentTime - 5);
+    e.preventDefault(); e.stopPropagation();  // keep the slide navigation from seeing the key
+  }, true);
+  // Leaving the slide (nav buttons) stops the video.
+  new MutationObserver(function () { if (!slide.classList.contains('active')) close(); })
+    .observe(slide, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
 </body>
