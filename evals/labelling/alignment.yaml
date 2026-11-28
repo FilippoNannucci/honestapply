@@ -130,3 +130,324 @@ E1:
     LE_text: Italian language
   only_CB: []
   only_LE: []
+
+T1:
+  labellers:
+  - LE
+  - NZ
+  pairs:
+  - LE: 10
+    NZ: 10
+    similarity: 0.954
+    LE_text: Master’s students in a quantitative discipline from a top academic program
+    NZ_text: Master's student in a quantitative discipline from a top program
+  - LE: 12
+    NZ: 14
+    similarity: 0.82
+    LE_text: Explain sophisticated data science concepts in an understandable manner
+    NZ_text: Explain data science concepts to clients and colleagues
+  - LE: 13
+    NZ: 11
+    similarity: 0.868
+    LE_text: Programming skills in Python or R
+    NZ_text: Python or R
+  - LE: 14
+    NZ: 12
+    similarity: 0.891
+    LE_text: Excellent command of the English language (verbal and written)
+    NZ_text: Excellent english (verbal and written)
+  - LE: 15
+    NZ: 13
+    LE_text: Fluency in Dutch
+    NZ_text: Dutch
+  only_LE:
+  - row: 11
+    text: Proficiency with numbers
+  only_NZ: []
+T3:
+  labellers:
+  - LE
+  - NZ
+  pairs:
+  - LE: 10
+    NZ: 19
+    similarity: 0.785
+    LE_text: 6 months from January to June 2027
+    NZ_text: Able to complete a 6-month internship (Jan-Jun 2027)
+  - LE: 11
+    NZ: 10
+    similarity: 1.0
+    LE_text: Python
+    NZ_text: Python
+  - LE: 12
+    NZ: 11
+    similarity: 1.0
+    LE_text: Object-oriented programming
+    NZ_text: Object-oriented programming
+  - LE: 13
+    NZ: 12
+    similarity: 1.0
+    LE_text: Theoretical grounding in Data Science and Machine Learning
+    NZ_text: Theoretical grounding in Data Science and Machine Learning
+  - LE: 14
+    NZ: 13
+    similarity: 0.959
+    LE_text: Knowledge of data management concepts (ETL, API, storage, SQL)
+    NZ_text: Data management concepts (ETL, API, data storage, SQL)
+  - LE: 15
+    NZ: 14
+    similarity: 0.903
+    LE_text: Knowledge of versioning tools (GitHub)
+    NZ_text: Versioning tools (GitHub)
+  - LE: 16
+    NZ: 15
+    similarity: 0.79
+    LE_text: Deep Learning frameworks or LLM tooling
+    NZ_text: Deep Learning frameworks or LLM tooling (PyTorch, TensorFlow, Hugging Face, LangChain, OpenAI SDK)
+  - LE: 18
+    NZ: 16
+    similarity: 0.868
+    LE_text: Cloud data platforms (Azure, Databricks, Snowflake)
+    NZ_text: Cloud data platforms (Azure, Databricks, Snowflake) and putting models into production
+  - LE: 20
+    NZ: 17
+    similarity: 0.809
+    LE_text: English fluently
+    NZ_text: Fluent English
+  - LE: 21
+    NZ: 18
+    similarity: 1.0
+    LE_text: French
+    NZ_text: French
+  - LE: 22
+    NZ: 20
+    similarity: 0.82
+    LE_text: Agreement issued by your school/university
+    NZ_text: Internship agreement from school/ university
+  only_LE:
+  - row: 17
+    text: Critical evaluation of model outputs
+  - row: 19
+    text: Putting models into production
+  only_NZ: []
+T4:
+  labellers:
+  - CB
+  - NZ
+  pairs:
+  - CB: 10
+    NZ: 10
+    similarity: 0.939
+    CB_text: Master's in Computer Science, Engineering, Telecom, Data Science, Maths, Physics or equivalent STEM
+    NZ_text: Master's degree in CS, Engineering, Data Science, Maths, Physics or equivalent STEM
+  - CB: 11
+    NZ: 11
+    similarity: 0.835
+    CB_text: Fluent Python incl. NumPy and Pandas, practical application development
+    NZ_text: Fluent Python with app development experience (NumPy, Pandas)
+  - CB: 12
+    NZ: 12
+    similarity: 0.954
+    CB_text: ML/DL foundations (neural networks, Transformers)
+    NZ_text: ML/DL fundamentals (neural networks, Transformers)
+  - CB: 13
+    NZ: 13
+    similarity: 0.969
+    CB_text: Thesis or projects in AI (e.g. on GitHub)
+    NZ_text: AI thesis or AI projects (e.g. on GitHub)
+  - CB: 14
+    NZ: 14
+    similarity: 0.909
+    CB_text: Familiarity with REST APIs and integrating external services
+    NZ_text: REST APIs and integration of external services
+  - CB: 15
+    NZ: 15
+    similarity: 1.0
+    CB_text: Prompt and context engineering
+    NZ_text: Prompt and context engineering
+  - CB: 16
+    NZ: 16
+    similarity: 1.0
+    CB_text: GenAI frameworks (LangChain, LangGraph, Deep Agents, Pydantic AI)
+    NZ_text: GenAI frameworks (LangChain, LangGraph, Deep Agents, Pydantic AI)
+  - CB: 17
+    NZ: 17
+    similarity: 0.86
+    CB_text: Graph databases (Neo4j, Neptune) and vector databases (pgVector, OpenSearch)
+    NZ_text: Graph databases (Neo4j, Neptune)
+  - CB: 18
+    NZ: 19
+    similarity: 1.0
+    CB_text: Docker and containers
+    NZ_text: Docker and containers
+  - CB: 19
+    NZ: 20
+    similarity: 0.788
+    CB_text: Cloud provider familiarity (AWS)
+    NZ_text: Cloud provider (AWS)
+  only_CB: []
+  only_NZ:
+  - row: 18
+    text: Vector databases (pgVector, OpenSearch)
+E2:
+  labellers:
+  - CB
+  - NZ
+  pairs:
+  - CB: 10
+    NZ: 10
+    similarity: 0.959
+    CB_text: Master's in Engineering or related, focus on energy topics
+    NZ_text: Master's degree in Engineering or related, with focus on energy topics
+  - CB: 11
+    NZ: 12
+    similarity: 0.821
+    CB_text: Quantitative analysis, synthesis and written communication
+    NZ_text: Synthesis and written communication
+  - CB: 12
+    NZ: 13
+    similarity: 0.984
+    CB_text: Process data and information, structure it and identify trends
+    NZ_text: Process data, structure it and identify trends
+  - CB: 13
+    NZ: 14
+    similarity: 1.0
+    CB_text: Fluent English
+    NZ_text: Fluent English
+  - CB: 14
+    NZ: 15
+    similarity: 0.786
+    CB_text: Mastery of Excel
+    NZ_text: Excel
+  - CB: 15
+    NZ: 16
+    similarity: 0.816
+    CB_text: Mastery of PowerPoint
+    NZ_text: PowerPoint
+  - CB: 16
+    NZ: 17
+    similarity: 1.0
+    CB_text: Familiarity with AI tools
+    NZ_text: Familiarity with AI tools
+  - CB: 17
+    NZ: 18
+    similarity: 0.988
+    CB_text: Academic or project experience in market monitoring, modelling, market analysis or sector studies
+    NZ_text: Academic/ project experience in market monitoring, modelling, market analysis or sector studies
+  only_CB: []
+  only_NZ:
+  - row: 11
+    text: Quantitative analysis
+E3:
+  labellers:
+  - LE
+  - NZ
+  pairs:
+  - LE: 10
+    NZ: 10
+    similarity: 0.92
+    LE_text: Enrolled in a university degree during the program
+    NZ_text: Enrolled in an accredited university, pursuing a degree during the program
+  - LE: 11
+    NZ: 11
+    similarity: 0.968
+    LE_text: Class standing sophomore or above
+    NZ_text: Class standing of sophomore or above
+  - LE: 12
+    NZ: 12
+    similarity: 1.0
+    LE_text: Strong academic record
+    NZ_text: Strong academic record
+  - LE: 13
+    NZ: 13
+    similarity: 1.0
+    LE_text: Available for the entire length of the program
+    NZ_text: Available for the entire length of the program
+  - LE: 14
+    NZ: 14
+    similarity: 0.785
+    LE_text: Own housing and transportation
+    NZ_text: Own housing and transportation to the internship site
+  - LE: 15
+    NZ: 15
+    similarity: 0.782
+    LE_text: On-site in New York
+    NZ_text: Able to work on-site in New York, NY
+  only_LE: []
+  only_NZ: []
+A1:
+  labellers:
+  - CB
+  - NZ
+  pairs:
+  - CB: 10
+    NZ: 10
+    similarity: 1.0
+    CB_text: 3+ years of professional experience with Apache Spark in production
+    NZ_text: 3+ years of professional experience with Apache Spark in production
+  - CB: 11
+    NZ: 11
+    similarity: 1.0
+    CB_text: Strong Scala or Java
+    NZ_text: Strong Scala or Java
+  - CB: 12
+    NZ: 12
+    similarity: 0.882
+    CB_text: Experience with Airflow and Kubernetes
+    NZ_text: Experience with Airflow
+  - CB: 13
+    NZ: 13
+    similarity: 1.0
+    CB_text: Fluent English
+    NZ_text: Fluent English
+  - CB: 14
+    NZ: 14
+    similarity: 1.0
+    CB_text: Python
+    NZ_text: Python
+  only_CB: []
+  only_NZ:
+  - row: 15
+    text: Experience with Kubernetes
+A2:
+  labellers:
+  - LE
+  - NZ
+  pairs:
+  - LE: 10
+    NZ: 10
+    similarity: 1.0
+    LE_text: Enrolled in a Master's in Data Science, Statistics, Economics or similar
+    NZ_text: Enrolled in a Master's in Data Science, Statistics, Economics or similar
+  - LE: 11
+    NZ: 11
+    similarity: 1.0
+    LE_text: Good knowledge of SQL
+    NZ_text: Good knowledge of SQL
+  - LE: 12
+    NZ: 12
+    similarity: 1.0
+    LE_text: Experience with a BI tool (Power BI or Tableau)
+    NZ_text: Experience with a BI tool (Power BI or Tableau)
+  - LE: 13
+    NZ: 13
+    similarity: 1.0
+    LE_text: Fluent English
+    NZ_text: Fluent English
+  - LE: 14
+    NZ: 14
+    similarity: 1.0
+    LE_text: Python for data analysis
+    NZ_text: Python for data analysis
+  - LE: 15
+    NZ: 15
+    similarity: 1.0
+    LE_text: Cloud data platforms (BigQuery, Snowflake)
+    NZ_text: Cloud data platforms (BigQuery, Snowflake)
+  - LE: 16
+    NZ: 16
+    similarity: 1.0
+    LE_text: Italian language
+    NZ_text: Italian language
+  only_LE: []
+  only_NZ: []

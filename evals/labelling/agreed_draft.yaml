@@ -1,6 +1,16 @@
 # Made by evals/compare_labels.py. NOT the agreed labels: discuss every '# TODO: agree' line,
 # then copy the agreed version into evals/cases.yaml by hand.
 
+T1:
+  labelled_by: [LE, NZ]
+  requirements:
+    - {text: "Master’s students in a quantitative discipline from a top academic program", kind: must_have, status: covered, evidence: "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected)"}
+    - {text: "Explain sophisticated data science concepts in an understandable manner", kind: must_have, status: covered, evidence: "Presented findings to the regional sales manager every two weeks; Teaching Assistant (Statistics I)"}   # TODO: agree. NZ: {text: "Explain data science concepts to clients and colleagues", kind: must_have, status: partial, evidence: "Presented findings to the regional sales manager every two weeks"}
+    - {text: "Programming skills in Python or R", kind: must_have, status: covered, evidence: "Python (pandas, scikit-learn, matplotlib)"}
+    - {text: "Excellent command of the English language (verbal and written)", kind: must_have, status: covered, evidence: "English (C1, IELTS 7.5)"}
+    - {text: "Fluency in Dutch", kind: nice_to_have, status: missing, evidence: null}
+    - {text: "Proficiency with numbers", kind: must_have, status: covered, evidence: "Teaching Assistant (Statistics I)"}   # TODO: agree. Only LE listed it
+
 T2:
   labelled_by: [CB, LE]
   requirements:
@@ -11,6 +21,38 @@ T2:
     - {text: "English (native/fluent)", kind: must_have, status: covered, evidence: "English (C1, IELTS 7.5)"}
     - {text: "Evidence of leadership, teamwork, extracurriculars or other achievements", kind: nice_to_have, status: partial, evidence: "Teaching Assistant (Statistics I)... Ran weekly exercise sessions for about 60 students"}   # evidence of CB; LE wrote "Teaching Assistant (Statistics I)"
     - {text: "Internship of 8-24 weeks starting in February or September 2027", kind: must_have, status: missing, evidence: null}   # TODO: agree. Only LE listed it
+
+T3:
+  labelled_by: [LE, NZ]
+  requirements:
+    - {text: "6 months from January to June 2027", kind: must_have, status: missing, evidence: null}
+    - {text: "Python", kind: must_have, status: covered, evidence: "Python (pandas, scikit-learn, matplotlib)"}
+    - {text: "Object-oriented programming", kind: must_have, status: partial, evidence: "Python (pandas, scikit-learn, matplotlib); Customer churn prediction (university course, 2025): logistic regression and random forest in Python (pandas, scikit-learn)"}   # TODO: agree. NZ: {text: "Object-oriented programming", kind: must_have, status: missing, evidence: null}
+    - {text: "Theoretical grounding in Data Science and Machine Learning", kind: must_have, status: covered, evidence: "MSc Data Science and Management"}   # evidence of LE; NZ wrote "Customer churn prediction (university course, 2025): logistic regression and random forest in Python (pandas, scikit-learn) on a 50k-row telecom dataset; AUC 0.84."
+    - {text: "Knowledge of data management concepts (ETL, API, storage, SQL)", kind: must_have, status: covered, evidence: "Spark word-count pipeline (university course, 2026): PySpark on a Docker cluster.; SQL (PostgreSQL)"}   # TODO: agree. NZ: {text: "Data management concepts (ETL, API, data storage, SQL)", kind: must_have, status: partial, evidence: "Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL)"}
+    - {text: "Knowledge of versioning tools (GitHub)", kind: nice_to_have, status: covered, evidence: "Basic: …, Git"}   # evidence of LE; NZ wrote "Basic: PySpark, Git"
+    - {text: "Deep Learning frameworks or LLM tooling", kind: nice_to_have, status: missing, evidence: null}
+    - {text: "Cloud data platforms (Azure, Databricks, Snowflake)", kind: nice_to_have, status: missing, evidence: null}
+    - {text: "English fluently", kind: must_have, status: covered, evidence: "English (C1, IELTS 7.5)"}
+    - {text: "French", kind: nice_to_have, status: missing, evidence: null}
+    - {text: "Agreement issued by your school/university", kind: must_have, status: missing, evidence: null}   # TODO: agree. NZ: {text: "Internship agreement from school/ university", kind: must_have, status: partial, evidence: "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected)"}
+    - {text: "Critical evaluation of model outputs", kind: must_have, status: partial, evidence: "logistic regression and random forest in Python (pandas, scikit-learn) on a 50k-row telecom dataset; AUC 0.84."}   # TODO: agree. Only LE listed it
+    - {text: "Putting models into production", kind: nice_to_have, status: partial, evidence: "Spark word-count pipeline (university course, 2026): PySpark on a Docker cluster."}   # TODO: agree. Only LE listed it
+
+T4:
+  labelled_by: [CB, NZ]
+  requirements:
+    - {text: "Master's in Computer Science, Engineering, Telecom, Data Science, Maths, Physics or equivalent STEM", kind: must_have, status: partial, evidence: "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected)"}
+    - {text: "Fluent Python incl. NumPy and Pandas, practical application development", kind: must_have, status: partial, evidence: "Python (pandas, scikit-learn, matplotlib)"}
+    - {text: "ML/DL foundations (neural networks, Transformers)", kind: must_have, status: partial, evidence: "logistic regression and random forest in Python (pandas, scikit-learn)"}   # evidence of CB; NZ wrote "Customer churn prediction (university course, 2025): logistic regression and random forest in Python (pandas, scikit-learn) on a 50k-row telecom dataset; AUC 0.84"
+    - {text: "Thesis or projects in AI (e.g. on GitHub)", kind: must_have, status: covered, evidence: "Customer churn prediction (university course, 2025): logistic regression and random forest in Python... AUC 0.84"}   # evidence of CB; NZ wrote "Customer churn prediction (university course, 2025): logistic regression and random forest in Python (pandas, scikit-learn) on a 50k-row telecom dataset; AUC 0.84"
+    - {text: "Familiarity with REST APIs and integrating external services", kind: must_have, status: missing, evidence: null}
+    - {text: "Prompt and context engineering", kind: must_have, status: missing, evidence: null}
+    - {text: "GenAI frameworks (LangChain, LangGraph, Deep Agents, Pydantic AI)", kind: nice_to_have, status: missing, evidence: null}
+    - {text: "Graph databases (Neo4j, Neptune) and vector databases (pgVector, OpenSearch)", kind: nice_to_have, status: missing, evidence: null}
+    - {text: "Docker and containers", kind: nice_to_have, status: covered, evidence: "PySpark on a Docker cluster"}   # evidence of CB; NZ wrote "Spark word-count pipeline (university course, 2026): PySpark on a Docker cluster"
+    - {text: "Cloud provider familiarity (AWS)", kind: nice_to_have, status: missing, evidence: null}
+    - {text: "Vector databases (pgVector, OpenSearch)", kind: nice_to_have, status: missing, evidence: null}   # TODO: agree. Only NZ listed it
 
 T5:
   labelled_by: [CB, LE]
@@ -32,6 +74,50 @@ E1:
     - {text: "Experience with a BI tool (Power BI or Tableau)", kind: must_have, status: covered, evidence: "Power BI dashboards for 40 stores"}
     - {text: "Fluent English", kind: must_have, status: covered, evidence: "English C1, IELTS 7.5"}
     - {text: "Fluent German (C1 or above)", kind: must_have, status: missing, evidence: null}
+    - {text: "Python for data analysis", kind: nice_to_have, status: covered, evidence: "Python (pandas, scikit-learn, matplotlib)"}
+    - {text: "Cloud data platforms (BigQuery, Snowflake)", kind: nice_to_have, status: missing, evidence: null}
+    - {text: "Italian language", kind: nice_to_have, status: covered, evidence: "Italian (native)"}
+
+E2:
+  labelled_by: [CB, NZ]
+  requirements:
+    - {text: "Master's in Engineering or related, focus on energy topics", kind: must_have, status: partial, evidence: "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected)"}
+    - {text: "Quantitative analysis, synthesis and written communication", kind: must_have, status: covered, evidence: "Thesis: \"Forecasting regional electricity demand with ARIMA models\""}   # TODO: agree. NZ: {text: "Synthesis and written communication", kind: must_have, status: partial, evidence: "Presented findings to the regional sales manager every two weeks"}
+    - {text: "Process data and information, structure it and identify trends", kind: must_have, status: covered, evidence: "Built weekly sales dashboards in Power BI for 40 stores"}   # evidence of CB; NZ wrote "Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL)"
+    - {text: "Fluent English", kind: must_have, status: covered, evidence: "English (C1, IELTS 7.5)"}
+    - {text: "Mastery of Excel", kind: must_have, status: covered, evidence: "Excel"}   # evidence of CB; NZ wrote "Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL)"
+    - {text: "Mastery of PowerPoint", kind: must_have, status: missing, evidence: null}
+    - {text: "Familiarity with AI tools", kind: must_have, status: partial, evidence: "logistic regression and random forest in Python (pandas, scikit-learn)"}   # evidence of CB; NZ wrote "Python (pandas, scikit-learn, matplotlib)"
+    - {text: "Academic or project experience in market monitoring, modelling, market analysis or sector studies", kind: nice_to_have, status: partial, evidence: "Thesis: \"Forecasting regional electricity demand with ARIMA models\""}   # TODO: agree. NZ: {text: "Academic/ project experience in market monitoring, modelling, market analysis or sector studies", kind: nice_to_have, status: covered, evidence: "Thesis: \"Forecasting regional electricity demand with ARIMA models\""}
+    - {text: "Quantitative analysis", kind: must_have, status: covered, evidence: "Thesis: \"Forecasting regional electricity demand with ARIMA models\""}   # TODO: agree. Only NZ listed it
+
+E3:
+  labelled_by: [LE, NZ]
+  requirements:
+    - {text: "Enrolled in a university degree during the program", kind: must_have, status: covered, evidence: "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected)"}
+    - {text: "Class standing sophomore or above", kind: must_have, status: covered, evidence: "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected)"}   # evidence of LE; NZ wrote "BSc Economics and Management, Università di Bologna. 2021–2024. Final grade 105/110"
+    - {text: "Strong academic record", kind: must_have, status: covered, evidence: "Current GPA 28.5/30; Final grade 105/110"}   # evidence of LE; NZ wrote "Current GPA 28.5/30"
+    - {text: "Available for the entire length of the program", kind: must_have, status: missing, evidence: null}
+    - {text: "Own housing and transportation", kind: must_have, status: missing, evidence: null}
+    - {text: "On-site in New York", kind: must_have, status: missing, evidence: null}
+
+A1:
+  labelled_by: [CB, NZ]
+  requirements:
+    - {text: "3+ years of professional experience with Apache Spark in production", kind: must_have, status: partial, evidence: "Spark word-count pipeline (university course, 2026): PySpark on a Docker cluster; Basic: PySpark"}   # evidence of CB; NZ wrote "Spark word-count pipeline (university course, 2026): PySpark on a Docker cluster"
+    - {text: "Strong Scala or Java", kind: must_have, status: missing, evidence: null}
+    - {text: "Experience with Airflow and Kubernetes", kind: must_have, status: missing, evidence: null}
+    - {text: "Fluent English", kind: must_have, status: covered, evidence: "English C1, IELTS 7.5"}   # evidence of CB; NZ wrote "English (C1, IELTS 7.5)"
+    - {text: "Python", kind: nice_to_have, status: covered, evidence: "Python (pandas, scikit-learn, matplotlib)"}
+    - {text: "Experience with Kubernetes", kind: must_have, status: missing, evidence: null}   # TODO: agree. Only NZ listed it
+
+A2:
+  labelled_by: [LE, NZ]
+  requirements:
+    - {text: "Enrolled in a Master's in Data Science, Statistics, Economics or similar", kind: must_have, status: covered, evidence: "MSc Data Science and Management, LUISS (2025–2027)"}   # evidence of LE; NZ wrote "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected)"
+    - {text: "Good knowledge of SQL", kind: must_have, status: covered, evidence: "Excel and SQL (PostgreSQL) in the internship; SQL in skills"}   # evidence of LE; NZ wrote "Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL)"
+    - {text: "Experience with a BI tool (Power BI or Tableau)", kind: must_have, status: covered, evidence: "Power BI dashboards for 40 stores"}   # evidence of LE; NZ wrote "Built weekly sales dashboards in Power BI for 40 stores"
+    - {text: "Fluent English", kind: must_have, status: covered, evidence: "English C1, IELTS 7.5"}   # evidence of LE; NZ wrote "English (C1, IELTS 7.5)"
     - {text: "Python for data analysis", kind: nice_to_have, status: covered, evidence: "Python (pandas, scikit-learn, matplotlib)"}
     - {text: "Cloud data platforms (BigQuery, Snowflake)", kind: nice_to_have, status: missing, evidence: null}
     - {text: "Italian language", kind: nice_to_have, status: covered, evidence: "Italian (native)"}
