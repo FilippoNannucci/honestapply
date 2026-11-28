@@ -5,7 +5,8 @@ University project work for *AI Frontiers: Large Language Models (EM84)*, LUISS.
 Prof. Lomonaco grades; Prof. Di Somma runs the labs and the project work.
 Technical questions (agents, architecture, evaluation) go to Prof. Lomonaco; Prof. Di Somma looks at the
 product and business side (he said so at the 19 Nov clinic).
-Team: Group E, three members since 18 Nov 2026: Chiara Baldoni (CB), Linus Tristan Eickmeier (LE), Filippo Nannucci (FN).
+Team: Group E, four members: Chiara Baldoni (CB), Linus Tristan Eickmeier (LE), Filippo Nannucci (FN),
+Nurkhanym Ziyabek (NZ). Nurkhanym joined later and took over Filippo's labelling.
 Filippo talks to Claude in Italian. Repo files are in English because the team is international.
 
 HonestApply helps a student apply on Workday honestly. It reads the posting, scores the match against the CV,
