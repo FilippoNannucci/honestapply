@@ -178,7 +178,6 @@
   .bx.ok { background: var(--green-bg); color: var(--green); border: 2px solid var(--green); }
   .bx.bad { background: var(--red-bg); color: var(--red); border: 2px solid var(--red); }
   .bx.empty { background: #fff; color: var(--muted); border: 2px solid #b9c1cc; }
-  .bx.unk { background: #fff; color: var(--muted); border: 2px dashed #b9c1cc; font-size: 16px; }
   .legend { display: flex; gap: 22px; flex-wrap: wrap; font-size: 14px; color: var(--navy-2); }
   .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 7px; vertical-align: -2px; }
   .panel h3 { margin: 0 0 4px 0; font-size: 20px; }
@@ -305,9 +304,9 @@
 <!-- ================= 2 · PROBLEM: WORKDAY AUTOFILL ================= -->
 <section class="slide" data-title="Workday autofill">
   <div class="section">01 · Problem</div>
-  <h1>Workday's own autofill got 4 of 10 fields right and 0 of 9 questions</h1>
+  <h1>Workday's own autofill got 4 of 9 fields right and 0 of 9 questions</h1>
   <div class="body" data-render="autofill">
-    <div class="placeholder fill"><span class="tbd">TBD</span>My Information: 4 right, 3 wrong, 2 empty of 10 fields; Application Questions: 0 of 9 filled (all legal questions). Marked "one real run, an example, not a statistic". Step 3.</div>
+    <div class="placeholder fill"><span class="tbd">TBD</span>My Information: 4 right, 3 wrong, 2 empty of 9 fields; Application Questions: 0 of 9 filled (all legal questions). Marked "one real run, an example, not a statistic". Step 3.</div>
   </div>
   <div class="source">Source: one real run of Workday's "Autofill with Resume", 20 Nov 2026 · <code>docs/05_handover.md</code> §5</div>
 </section>
@@ -671,18 +670,16 @@
   R.autofill = function () {
     var a = D.workday_autofill;
     if (!ok(a.fields, a.right, a.wrong, a.empty, a.questions, a.questions_filled)) return null;
-    var unk = a.fields - a.right - a.wrong - a.empty, b = '';
+    var b = '';
     for (var i = 0; i < a.right; i++) b += '<div class="bx ok">✓</div>';
     for (i = 0; i < a.wrong; i++) b += '<div class="bx bad">✕</div>';
     for (i = 0; i < a.empty; i++) b += '<div class="bx empty"></div>';
-    for (i = 0; i < unk; i++) b += '<div class="bx unk">?</div>';
     var q = '';
     for (i = 0; i < a.questions; i++) q += '<div class="bx ' + (i < a.questions_filled ? 'ok">✓' : 'empty">') + '</div>';
     return '<div class="grid" style="grid-template-columns: 1.15fr 1fr; gap: 64px">' +
       '<div class="panel"><h3>My Information</h3><div class="sub2">the ' + a.fields + ' fields a CV can fill</div>' +
         '<div class="boxes">' + b + '</div>' +
-        '<div style="margin-top:16px">' + legend([[C.greenBg, a.right + ' right', C.green], [C.redBg, a.wrong + ' wrong', C.red], ['#fff', a.empty + ' empty', '#b9c1cc']]
-          .concat(unk > 0 ? [['#fff', unk + ' not reported', '#b9c1cc', 'dashed']] : [])) + '</div>' +
+        '<div style="margin-top:16px">' + legend([[C.greenBg, a.right + ' right', C.green], [C.redBg, a.wrong + ' wrong', C.red], ['#fff', a.empty + ' empty', '#b9c1cc']]) + '</div>' +
         (a.wrong_examples ? '<div class="note" style="margin-top:16px">Wrong: ' + esc(a.wrong_examples) + '.</div>' : '') +
       '</div>' +
       '<div class="panel"><h3>Application Questions</h3><div class="sub2">' + a.questions_filled + ' of ' + a.questions + ' filled</div>' +

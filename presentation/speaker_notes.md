@@ -35,9 +35,10 @@ Slides 17–20 are the appendix: shown only in Q&A.
 - 7 of 7 who used an autofill saw it fill fields wrongly; 4 of 8 say AI wrote something untrue or exaggerated about them.
 - They all use chatbots; none uses an autofill extension.
 
-### 3 · Workday's own autofill got 4 of 10 fields right and 0 of 9 questions · NZ · 0:35
+### 3 · Workday's own autofill got 4 of 9 fields right and 0 of 9 questions · NZ · 0:35
 - One real run on a team member's application, 20 Nov: an example, not a statistic.
-- Of the 10 fields a CV can fill: 4 right, 3 wrong (the name in capitals, the phone with the prefix inside), 2 empty. The handover does not say what happened to the tenth.
+- Of the 9 fields a CV can fill: 4 correct, 3 wrong (the name in capitals, the phone with the prefix inside), 2 empty. A tenth field, Phone Device Type, was filled with "Main"; we left it out because it is a profile fact, not a CV fact.
+- "Correct" means the team member kept the value; nobody checked it against the CV file. One run on one application: an example, not a statistic.
 - The 9 Application Questions stayed empty. They were the legal ones (work permit, non-compete, conflicts of interest), where a wrong answer costs most.
 
 ### 4 · It proposes, you approve, it stops at Review · CB · 0:40

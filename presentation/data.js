@@ -36,7 +36,7 @@ window.DATA = {
  },
  "workday_autofill": {
   "date": "20 Nov",
-  "fields": 10,
+  "fields": 9,
   "right": 4,
   "wrong": 3,
   "wrong_examples": "name in capitals twice, phone with the prefix inside",
