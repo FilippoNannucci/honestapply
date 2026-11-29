@@ -711,7 +711,14 @@
   R.agreement = function () {
     var g = D.agreement;
     if (!ok(g.total, g.kappa)) return null;
-    var cases = g.cases.map(function (c) { return '<tr><td>' + esc(c.case) + '</td><td>' + esc(c.labellers) + '</td><td>' + c.disagreements[0] + ' of ' + c.disagreements[1] + '</td></tr>'; }).join('');
+    var rowsOf = function (cs) { return cs.map(function (c) { return '<tr><td>' + esc(c.case) + '</td><td>' + esc(c.labellers) + '</td><td>' + c.disagreements[0] + ' of ' + c.disagreements[1] + '</td></tr>'; }).join(''); };
+    var head = '<tr><th>Case</th><th>Labellers</th><th>Disagreements</th></tr>';
+    var half = Math.ceil(g.cases.length / 2);
+    var tables = g.cases.length > 5
+      ? '<div style="display:flex; gap:16px; margin-top:22px; align-items:flex-start">' +
+          '<table class="t compact" style="font-size:15px">' + head + rowsOf(g.cases.slice(0, half)) + '</table>' +
+          '<table class="t compact" style="font-size:15px">' + head + rowsOf(g.cases.slice(half)) + '</table></div>'
+      : '<table class="t compact" style="margin-top:22px; font-size:15px">' + head + rowsOf(g.cases) + '</table>';
     var b10 = D.baseline10 ? '' : tbd('Single call vs pipeline on the 10 cases: requirement labels, invented ids, injection flagged, score by code. Run once the labels are agreed.');
     return '<div class="grid" style="grid-template-columns: 1fr 1fr; gap: 56px; height:100%">' +
       '<div class="panel"><h3>Requirement labels, two labellers</h3><div class="sub2">labelled separately, then compared by script</div>' +
@@ -719,7 +726,7 @@
           '<div><div class="kpi">' + g.total[0] + '<span style="font-size:24px;color:' + C.muted + '"> of ' + g.total[1] + '</span></div><div class="kpi-l">requirements labelled differently (' + g.pct + ' %)</div></div>' +
           '<div><div class="kpi">' + g.kappa.toFixed(2) + '</div><div class="kpi-l">Cohen\'s kappa on status<br>(' + g.kappa_pairs + ' pairs: rough)</div></div>' +
         '</div>' +
-        '<table class="t compact" style="margin-top:22px; font-size:15px"><tr><th>Case</th><th>Labellers</th><th>Disagreements</th></tr>' + cases + '</table>' +
+        tables +
         (g.waiting && g.waiting.length ? '<div class="note" style="margin-top:12px">' + tbd(g.waiting.join(', ') + ': waiting for the second labeller') + '</div>' : '') +
       '</div>' +
       '<div class="placeholder" style="align-items:flex-start; flex-direction:column; gap:12px"><div>' + b10 + '</div>' +
