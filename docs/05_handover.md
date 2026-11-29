@@ -139,7 +139,7 @@ Tests: `uv run pytest` (fast), `uv run pytest -m nli`, `uv run pytest -m ollama`
   - Tools: chatbots 8/8, autofill extensions 0/8.
   - AI: 4/8 say AI wrote something untrue or exaggerated about them.
 - **Workday's own "Autofill with Resume"**, one real run on a team member's real application (20 Nov; an example, not a statistic):
-  - My Information: of the 10 fields a CV can fill, 4 correct, 3 wrong (name in capitals twice, phone with the prefix inside), 2 empty.
+  - My Information: of the 9 fields a CV can fill, 4 correct, 3 wrong (name in capitals twice, phone with the prefix inside), 2 empty. A tenth field, Phone Device Type, was filled with "Main"; we took it out because it is a profile fact, not a CV fact.
   - My Experience: the 2 jobs were created with broken formatting; Education, Skills, Certifications and Websites were left empty.
   - Application Questions: 0 of 9 filled. All 9 were legal questions: work permit, non-compete, conflicts of interest.
 
