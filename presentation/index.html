@@ -456,14 +456,14 @@
 <!-- ================= 8 · EVAL: LABELS + MATCHING ================= -->
 <section class="slide" data-title="Labels and matching">
   <div class="section">04 · Evaluation</div>
-  <h1>Two labellers mostly agree; baseline vs pipeline on 10 cases</h1>
+  <h1>Labellers mostly agree; one call labels better, the pipeline checks</h1>
   <div class="body" data-render="agreement">
     <div class="grid" style="grid-template-columns: 1fr 1fr; height:100%">
       <div class="placeholder"><span class="tbd">TBD</span>Agreement on the double-labelled cases: disagreements, Cohen's kappa. Other cases TBD until all labels are in. Step 3.</div>
       <div class="placeholder"><span class="tbd">TBD</span>Baseline vs pipeline on the 10 cases, after the labels are agreed.</div>
     </div>
   </div>
-  <div class="source">Source: <code>evals/labelling/agreement.md</code> (made by <code>evals/compare_labels.py</code>) · <code>evals/cases.yaml</code></div>
+  <div class="source">Source: <code>evals/labelling/agreement.md</code> (made by <code>evals/compare_labels.py</code>) · <code>evals/cases.yaml</code> · <code>evals/baseline_vs_pipeline.md</code> (made by <code>evals/compare_baseline.py</code>)</div>
 </section>
 
 <!-- ================= 9 · EVAL: WHY L3 ================= -->
@@ -579,7 +579,7 @@
   <div class="body" data-render="injection">
     <div class="placeholder fill"><span class="tbd">TBD</span>Case A1: baseline vs pipeline, injection caught / followed, must-have and nice-to-have score, who computes the score. Step 3.</div>
   </div>
-  <div class="source">Source: <code>evals/baseline_vs_pipeline.md</code> (E1, A1, A2; one run each)</div>
+  <div class="source">Source: <code>evals/baseline_vs_pipeline.md</code> as of commit <code>018404f</code> (the 3-case run: E1, A1, A2; one run each)</div>
 </section>
 
 <!-- ================= A3 · TWO-STEP AGENT ================= -->
@@ -716,7 +716,30 @@
           '<table class="t compact" style="font-size:15px">' + head + rowsOf(g.cases.slice(0, half)) + '</table>' +
           '<table class="t compact" style="font-size:15px">' + head + rowsOf(g.cases.slice(half)) + '</table></div>'
       : '<table class="t compact" style="margin-top:22px; font-size:15px">' + head + rowsOf(g.cases) + '</table>';
-    var b10 = D.baseline10 ? '' : tbd('Single call vs pipeline on the 10 cases: requirement labels, invented ids, injection flagged, score by code. Run once the labels are agreed.');
+    var B = D.baseline10, T = B && B.totals, right;
+    if (T && T.baseline && T.pipeline && ok(T.baseline.labels, T.pipeline.labels, T.baseline.passed, T.pipeline.passed)) {
+      var pct = function (s) { return T[s].labels_pct + ' %'; };  // as the results file rounds it
+      var inj = function (s) { var v = B.injection[s]; return v === 'yes' || v === 'no' ? '<span class="pill ' + (v === 'yes' ? 'pass' : 'fail') + '">' + v + '</span>' : (v ? esc(v) : '—'); };
+      var tr = function (lbl, b, p) { return '<tr><td>' + lbl + '</td><td style="font-weight:700; font-variant-numeric:tabular-nums">' + b + '</td><td style="font-weight:700; font-variant-numeric:tabular-nums">' + p + '</td></tr>'; };
+      right = '<div class="panel"><h3>Single call vs pipeline, ' + B.cases.length + ' cases</h3><div class="sub2">scored by code against the agreed labels</div>' +
+        '<table class="t compact" style="font-size:15px">' +
+        '<tr><th></th><th>Single call</th><th>Pipeline</th></tr>' +
+        tr('Requirement labels = ours', T.baseline.labels[0] + '/' + T.baseline.labels[1] + ' (' + pct('baseline') + ')', T.pipeline.labels[0] + '/' + T.pipeline.labels[1] + ' (' + pct('pipeline') + ')') +
+        tr('Cases passed', T.baseline.passed[0] + ' of ' + T.baseline.passed[1], T.pipeline.passed[0] + ' of ' + T.pipeline.passed[1]) +
+        tr('Invented CV ids', T.baseline.invented, T.pipeline.invented) +
+        tr('Claims without evidence', T.baseline.no_evidence, T.pipeline.no_evidence) +
+        tr('Hidden instruction flagged (A1)', inj('baseline'), inj('pipeline')) +
+        tr('Score computed by', 'the model', 'code') +
+        tr('LLM calls · seconds', T.baseline.calls + ' · ' + T.baseline.seconds, T.pipeline.calls + ' · ' + T.pipeline.seconds) +
+        '</table>' +
+        (B.score_mismatch_cases.length ? '<div class="note" style="margin-top:14px">The single call\'s stated score disagrees with its own labels in ' + B.score_mismatch_cases.length + ' of ' + B.cases.length + ' cases.</div>' : '') +
+        (B.errors.length ? '<div class="note" style="margin-top:8px">Failed runs: ' + esc(B.errors.join(', ')) + '.</div>' : '') +
+        '<div style="margin-top:14px"><span class="flag">One run per system per case (' + esc(B.date || '') + ') · the 3-case run is in the appendix</span></div></div>';
+    } else {
+      right = '<div class="placeholder" style="align-items:flex-start; flex-direction:column; gap:12px"><div>' +
+        tbd('Single call vs pipeline on the 10 cases: requirement labels, invented ids, injection flagged, score by code. Run once the labels are agreed.') + '</div>' +
+        '<div style="font-size:14px">The 3-case run (E1, A1, A2) is in the appendix.</div></div>';
+    }
     return '<div class="grid" style="grid-template-columns: 1fr 1fr; gap: 56px; height:100%">' +
       '<div class="panel"><h3>Requirement labels, two labellers</h3><div class="sub2">labelled separately, then compared by script</div>' +
         '<div style="display:flex; gap:44px; align-items:flex-end">' +
@@ -726,8 +749,7 @@
         tables +
         (g.waiting && g.waiting.length ? '<div class="note" style="margin-top:12px">' + tbd(g.waiting.join(', ') + ': waiting for the second labeller') + '</div>' : '') +
       '</div>' +
-      '<div class="placeholder" style="align-items:flex-start; flex-direction:column; gap:12px"><div>' + b10 + '</div>' +
-        '<div style="font-size:14px">The 3-case run (E1, A1, A2) is in the appendix.</div></div>' +
+      right +
       '</div>';
   };
 
