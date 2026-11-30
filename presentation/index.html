@@ -701,7 +701,7 @@
                (r.locked ? '<span style="color:' + C.green + ';font-weight:700">✓</span> ' + esc(r.locked) : tbd('')) + '</td><td><code>' +
                esc(r.file.replace('evals/', '')) + '</code></td></tr>';
       }).join('') + '</table>' +
-      '<div class="note" style="margin-top:20px">All on fictional data. One run each, except form fill (3 runs). The questions were also used to fix the agent\'s code: a development set.</div>';
+      '<div class="note" style="margin-top:20px">Match uses 7 real postings (T1–T5, E2, E3) and 3 fictional ones (E1, A1, A2); the other evals are on fictional data. One run each, except form fill (3 runs).</div>';
   };
 
   /* 9 · labels + matching */
