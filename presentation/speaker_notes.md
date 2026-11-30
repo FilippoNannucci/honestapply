@@ -71,10 +71,10 @@ Slides 17–20 are the appendix: shown only in Q&A.
 - All on fictional data, one run each except form fill (3 runs).
 - The 17 questions were also used to fix the agent's code, so they are a development set, not a test set.
 
-### 9 · Two labellers mostly agree; baseline vs pipeline on 10 cases · LE · 0:40
+### 9 · Labellers mostly agree; one call labels better, the pipeline checks · LE · 0:40
 - Two of us labelled each posting's requirements separately; a script compared them.
-- 2 of 23 requirements were labelled differently (9 %); Cohen's kappa on status is 0.90 on 22 pairs, which is a rough number on a sample this small.
-- 7 cases still wait for the second labeller (TBD), and so does the 10-case baseline vs pipeline. The 3-case run is in the appendix.
+- 14 of 81 requirements were labelled differently (17 %); Cohen's kappa on status is 0.84 on 74 pairs, which is a rough number on a sample this small.
+- On labels the single call was ahead (65 % vs 57 %); the pipeline's value is control (score matches labels, injection flagged, evidence for every label); it made one forbidden claim (Tableau, T5). The 3-case run is in the appendix.
 
 ### 10 · Checks in code remove the wrong answers; the agent adds little · LE · 1:10
 - Same 17 questions, three versions: a single call, a pipeline, and the agent.
