@@ -104,11 +104,13 @@ Slides 17–20 are the appendix: shown only in Q&A.
 - The NLI check is strict, and the local model is slow.
 - Role Descriptions are faithful but often not tailored to the posting.
 
-### 15 · Lessons and next steps · all · 0:30
-- TBD: the team writes the title and three bullets.
+### 15 · What we learned, and what we would do next · all · 0:30
+- A single call labelled as well as our pipeline; the pipeline's value is control, not accuracy.
+- Fictional test postings made the pipeline look better than the real ones did.
+- Next: fix the requirement extraction, then fix the seed and run each case several times.
 
-### 16 · Who built what · all · 0:10
-- TBD: the team fills the table.
+### 16 · Thank you. Questions? · all · 0:10
+- Thank the audience. The QR code leads to the code and the contributors; then open for questions.
 
 ## Appendix (Q&A only)
 
