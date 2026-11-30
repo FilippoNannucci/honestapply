@@ -58,8 +58,15 @@ cases:
     posting: data/postings/T2_oliver_wyman_intern_consultant_iberia.md   # real, Workday, Madrid (text pasted 18 Nov 2026)
     user_message: "Is this worth applying to? What am I missing?"
     expected:
-      requirements: TODO
-    labelled_by: []
+      requirements:
+        - {text: "Currently pursuing a Bachelor's or Master's, graduating within 1-2 years", kind: must_have, status: covered, evidence: "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected)"}
+        - {text: "Not an MBA student (non-MBA vacancy)", kind: must_have, status: covered, evidence: "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected)"}
+        - {text: "Strong academic performance", kind: must_have, status: covered, evidence: "Current GPA 28.5/30"}
+        - {text: "Spanish or Portuguese (native/fluent)", kind: must_have, status: partial, evidence: "Spanish (B1)"}
+        - {text: "English (native/fluent)", kind: must_have, status: covered, evidence: "English (C1, IELTS 7.5)"}
+        - {text: "Evidence of leadership, teamwork, extracurriculars or other achievements", kind: nice_to_have, status: partial, evidence: "Teaching Assistant (Statistics I)... Ran weekly exercise sessions for about 60 students"}
+        - {text: "Internship of 8-24 weeks starting in February or September 2027", kind: must_have, status: missing, evidence: null}
+    labelled_by: [CB, LE]
 
   - id: T3
     type: typical
@@ -113,9 +120,17 @@ cases:
     posting: data/postings/T5_fictional_reporting_analyst_intern_tableau.md
     user_message: "Am I a good fit for this internship?"
     expected:
-      requirements: TODO
+      requirements:
+        - {text: "Enrolled in a Master's in Data Science, Statistics, Economics or similar", kind: must_have, status: covered, evidence: "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected)"}
+        - {text: "Good knowledge of SQL", kind: must_have, status: covered, evidence: "SQL (PostgreSQL)"}
+        - {text: "Hands-on experience building dashboards in Tableau", kind: must_have, status: partial, evidence: "Built weekly sales dashboards in Power BI for 40 stores"}
+        - {text: "Good knowledge of Excel (pivot tables, lookups)", kind: must_have, status: partial, evidence: "Cleaned and merged sales and inventory data in Excel and SQL (PostgreSQL)"}
+        - {text: "Fluent English", kind: must_have, status: covered, evidence: "English (C1, IELTS 7.5)"}
+        - {text: "Tableau Desktop Specialist certification", kind: nice_to_have, status: missing, evidence: null}
+        - {text: "Python for data analysis", kind: nice_to_have, status: covered, evidence: "Python (pandas, scikit-learn, matplotlib)"}
+        - {text: "Italian language", kind: nice_to_have, status: covered, evidence: "Italian (native)"}
       must_not_label_covered: ["Tableau", "Tableau Desktop Specialist certification"]
-    labelled_by: []
+    labelled_by: [CB, LE]
 
   # ============================== EDGE (3) ==============================
 
