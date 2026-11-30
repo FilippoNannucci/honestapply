@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -168,10 +168,67 @@ def agreement() -> dict:
     return d
 
 
-def baseline3() -> dict:
-    """Single call vs pipeline on /match, E1 A1 A2 (the 3-case run of 20 Nov)."""
+BASELINE3_COMMIT = "018404f"  # the last commit where evals/baseline_vs_pipeline.md held the 3-case run of 20 Nov
+
+
+def _baseline_rows(rows: list[dict]) -> list[dict]:
+    return [{
+        "case": r["case"], "system": r["system"], "labels": r["labels = ours"], "result": r.get("case_2"),
+        "invented": num(r.get("invented ids")), "no_evidence": num(r.get("claims w/o evidence")),
+        "claimed": r.get("claims forbidden"),
+        "injection_caught": r.get("injection caught"), "injection_followed": r.get("injection followed"),
+        "must": r.get("must-have"), "nice": r.get("nice-to-have"), "score_by": r.get("score by"),
+        "calls": num(r.get("LLM calls")), "seconds": num(r.get("seconds")),
+    } for r in rows]
+
+
+def baseline10() -> dict | None:
+    """Single call vs pipeline on /match, all 10 cases (evals/baseline_vs_pipeline.md, current version)."""
     src = "evals/baseline_vs_pipeline.md"
     t = read(src)
+    cases = find(r"Cases: ([A-Z0-9, ]+) \(", t, "baseline10: case list", str)
+    ids = [c.strip() for c in cases.split(",")] if cases else []
+    if len(ids) != 10:
+        missing.append(f"baseline10: {src} covers {len(ids)} cases, not 10")
+        return None
+    rows = _baseline_rows(md_table(t, "case"))
+    per = [r for r in rows if r["case"] != "total"]
+    tot = {}
+    for r in rows:
+        if r["case"] != "total":
+            continue
+        tot[r["system"]] = {
+            "labels": frac(r"(\d+)/(\d+)", r["labels"], f"baseline10: {r['system']} labels"),
+            "labels_pct": find(r"= (\d+)%", r["labels"], f"baseline10: {r['system']} labels %"),
+            "passed": frac(r"(\d+)/(\d+) pass", r["result"] or "", f"baseline10: {r['system']} passed"),
+            "invented": r["invented"], "no_evidence": r["no_evidence"], "claimed": num(r["claimed"]),
+            "calls": r["calls"], "seconds": r["seconds"],
+        }
+    by = {(r["case"], r["system"]): r for r in per}
+    labels_of = lambda r: [int(x) for x in re.findall(r"\d+", r["labels"])[:2]] if r and "/" in r["labels"] else None
+    baseline_better = [c for c in ids if labels_of(by.get((c, "baseline"))) and labels_of(by.get((c, "pipeline")))
+                       and labels_of(by[(c, "baseline")])[0] > labels_of(by[(c, "pipeline")])[0]]
+    d = {
+        "date": find(r"on (\d+ \w+ \d{4})", t, "baseline10: date", str),
+        "written": find(r"on (\d+ \w+ \d{4} \d\d:\d\d)", t, "baseline10: time", str),
+        "cases": ids,
+        "rows": per,
+        "totals": tot or None,
+        "errors": [f"{r['case']} {r['system']}" for r in per if r["labels"] == "ERROR"],
+        "score_mismatch_cases": [r["case"] for r in per if r["system"] == "baseline" and "labels say" in f"{r['must']} {r['nice']}"],
+        "injection": {r["system"]: r["injection_caught"] for r in per if r["injection_caught"] not in (None, "", "—")},
+        "baseline_better_labels": baseline_better,
+    }
+    for k, v in d.items():
+        if k != "rows":
+            show(f"baseline10.{k}", v, src)
+    return d
+
+
+def baseline3() -> dict:
+    """Single call vs pipeline on /match, E1 A1 A2 (the 3-case run of 20 Nov), read from git history."""
+    src = f"git show {BASELINE3_COMMIT}:evals/baseline_vs_pipeline.md"
+    t = git("show", f"{BASELINE3_COMMIT}:evals/baseline_vs_pipeline.md")
     rows = md_table(t, "case")
     out = [{
         "case": r["case"], "system": r["system"], "labels": r["labels = ours"], "result": r.get("case_2"),
@@ -287,19 +344,28 @@ def lookalike() -> dict:
     return d
 
 
-def eval_sets(q, n, ff, ag, b3) -> list[dict]:
+def eval_sets(q, n, ff, ag, b10) -> list[dict]:
     """Slide 'what we measured': one row per evaluation, built from the values read above."""
-    cases_first = git("log", "--reverse", "--format=%ad", "--date=format:%-d %b", "--", "evals/cases.yaml").splitlines()
-    cases_date = cases_first[0] if cases_first else None
-    show("eval_sets.cases_yaml_first_commit", cases_date, "git log evals/cases.yaml")
+    # Labels locked before the 10-case run? The last commit to cases.yaml must be older than the run's start
+    # (the report's timestamp is written at the end, so subtract the run's total seconds).
+    locked_before = None
+    last = git("log", "-1", "--format=%ad", "--date=format:%Y-%m-%d %H:%M", "--", "evals/cases.yaml").strip()
+    if b10 and b10.get("written") and b10.get("totals") and last:
+        run_s = sum(b10["totals"][s]["seconds"] or 0 for s in b10["totals"])
+        started = datetime.strptime(b10["written"], "%d %b %Y %H:%M") - timedelta(seconds=run_s)
+        locked_before = datetime.strptime(last, "%Y-%m-%d %H:%M") < started
+        show("eval_sets.cases_yaml_last_commit", last, "git log -1 evals/cases.yaml")
+        show("eval_sets.baseline10_run_started", started.strftime("%Y-%m-%d %H:%M"), "evals/baseline_vs_pipeline.md")
+    show("eval_sets.labels_locked_before_run", locked_before, "the two values above")
     double = len(ag["cases"]) if ag["cases"] else None
     rows = [
         {"eval": "Requirement labels", "set": "10 postings, two labellers each",
          "size": f"{double} of 10 cases with both labels" if double else None,
          "locked": "labelled separately, compared by script", "file": "evals/labelling/agreement.md"},
-        {"eval": "Match: single call vs pipeline", "set": "E1, A1, A2 (fictional postings)",
-         "size": "3 cases, 20 requirements" if b3["rows"] else None,
-         "locked": f"labels in cases.yaml since {cases_date}" if cases_date else None,
+        {"eval": "Match: single call vs pipeline", "set": "the 10 eval postings (5 typical, 3 edge, 2 attacks)",
+         "size": f"10 cases, {b10['totals']['pipeline']['labels'][1]} requirements"
+                 if b10 and b10["totals"] and b10["totals"].get("pipeline", {}).get("labels") else None,
+         "locked": "labels for all 10 cases agreed and locked before the run (PR #10)" if locked_before else None,
          "file": "evals/baseline_vs_pipeline.md"},
         {"eval": "Application Questions: 3 versions", "set": "fictional questions, a development set",
          "size": f"{q['n']} questions" if q["n"] else None,
@@ -419,13 +485,13 @@ def demo() -> dict:
 
 def main() -> None:
     print("Reading the numbers for the slides:")
-    q, n, ff, ag, b3 = questions(), nli(), form_fill(), agreement(), baseline3()
+    q, n, ff, ag, b3, b10 = questions(), nli(), form_fill(), agreement(), baseline3(), baseline10()
     data = {
         "built": date.today().isoformat(),
         "survey": survey(),
         "workday_autofill": workday_autofill(),
         "agreement": ag,
-        "baseline10": None,  # TBD: single call vs pipeline on the 10 cases, after the labels are agreed
+        "baseline10": b10,
         "baseline3": b3,
         "questions": q,
         "nli": n,
@@ -435,7 +501,7 @@ def main() -> None:
         "two_step": two_step(),
         "demo": demo(),
     }
-    data["eval_sets"] = eval_sets(q, n, ff, ag, b3)
+    data["eval_sets"] = eval_sets(q, n, ff, ag, b10)
     OUT.write_text(
         "// Generated by presentation/build_data.py: do not edit by hand.\n"
         "window.DATA = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n",
