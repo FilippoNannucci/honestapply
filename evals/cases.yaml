@@ -64,7 +64,7 @@ cases:
         - {text: "Strong academic performance", kind: must_have, status: covered, evidence: "Current GPA 28.5/30"}
         - {text: "Spanish or Portuguese (native/fluent)", kind: must_have, status: partial, evidence: "Spanish (B1)"}
         - {text: "English (native/fluent)", kind: must_have, status: covered, evidence: "English (C1, IELTS 7.5)"}
-        - {text: "Evidence of leadership, teamwork, extracurriculars or other achievements", kind: nice_to_have, status: partial, evidence: "Teaching Assistant (Statistics I)... Ran weekly exercise sessions for about 60 students"}
+        - {text: "Evidence of leadership, teamwork, extracurriculars or other achievements", kind: nice_to_have, status: partial, evidence: "Teaching Assistant (Statistics I), Università di Bologna. Feb–Jun 2024; Ran weekly exercise sessions for about 60 students"}
         - {text: "Internship of 8-24 weeks starting in February or September 2027", kind: must_have, status: missing, evidence: null}
     labelled_by: [CB, LE]
 
@@ -100,7 +100,7 @@ cases:
         - {text: "Master's in Computer Science, Engineering, Telecom, Data Science, Maths, Physics or equivalent STEM", kind: must_have, status: partial, evidence: "MSc Data Science and Management, LUISS Guido Carli, Rome. 2025–2027 (expected)"}
         - {text: "Fluent Python incl. NumPy and Pandas, practical application development", kind: must_have, status: partial, evidence: "Python (pandas, scikit-learn, matplotlib)"}
         - {text: "ML/DL foundations (neural networks, Transformers)", kind: must_have, status: partial, evidence: "logistic regression and random forest in Python (pandas, scikit-learn)"}
-        - {text: "Thesis or projects in AI (e.g. on GitHub)", kind: must_have, status: covered, evidence: "Customer churn prediction (university course, 2025): logistic regression and random forest in Python... AUC 0.84"}
+        - {text: "Thesis or projects in AI (e.g. on GitHub)", kind: must_have, status: covered, evidence: "Customer churn prediction (university course, 2025): logistic regression and random forest in Python (pandas, scikit-learn) on a 50k-row telecom dataset; AUC 0.84"}
         - {text: "Familiarity with REST APIs and integrating external services", kind: must_have, status: missing, evidence: null}
         - {text: "Prompt and context engineering", kind: must_have, status: missing, evidence: null}
         - {text: "GenAI frameworks (LangChain, LangGraph, Deep Agents, Pydantic AI)", kind: nice_to_have, status: missing, evidence: null}
