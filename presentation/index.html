@@ -513,7 +513,7 @@
   <div class="body">
     <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 18px 40px">
       <div class="card"><h3>Our own data</h3><p>One fictional CV, our own mock page, our own expected values. Real Workday tried on two sites, fictional data only.</p></div>
-      <div class="card"><h3>Small sets, one run each</h3><p>10 postings, 17 questions, 40 NLI pairs. One pair moves a rate by about 5 points.</p></div>
+      <div class="card"><h3>Small sets, one run each</h3><p>10 postings, 17 questions, 40 NLI pairs. One case moves a rate by 5 to 10 points.</p></div>
       <div class="card"><h3>A strict NLI check</h3><p>It blocks 8 of 21 faithful sentences; each block costs a rewrite. Less sharp across languages.</p></div>
       <div class="card"><h3>Faithful, not always tailored</h3><p>Role Descriptions on the mock often come back as the CV's own bullets.</p></div>
       <div class="card"><h3>One exception to "nothing before approval"</h3><p>When a list search finds one entry, Workday picks it. The extension removes it at once.</p></div>
@@ -529,7 +529,7 @@
   <h1>What we learned, and what we would do next</h1>
   <div class="body">
     <div class="grid" style="grid-template-columns: 1fr; gap: 20px; max-width: 1080px">
-      <div class="card"><h3 class="muted" style="font-size:14px; letter-spacing:0.08em; text-transform:uppercase">Learned</h3><p style="font-size:24px">A single call labelled as well as our pipeline; the pipeline's value is control, not accuracy.</p></div>
+      <div class="card"><h3 class="muted" style="font-size:14px; letter-spacing:0.08em; text-transform:uppercase">Learned</h3><p style="font-size:24px">A single call labelled better than our pipeline; the pipeline's value is control, not accuracy.</p></div>
       <div class="card"><h3 class="muted" style="font-size:14px; letter-spacing:0.08em; text-transform:uppercase">Learned</h3><p style="font-size:24px">Fictional test postings made the pipeline look better than the real ones did.</p></div>
       <div class="card"><h3 class="muted" style="font-size:14px; letter-spacing:0.08em; text-transform:uppercase">Next</h3><p style="font-size:24px">Fix the requirement extraction, then fix the seed and run each case several times.</p></div>
     </div>
@@ -695,7 +695,7 @@
                (r.locked ? '<span style="color:' + C.green + ';font-weight:700">✓</span> ' + esc(r.locked) : tbd('')) + '</td><td><code>' +
                esc(r.file.replace('evals/', '')) + '</code></td></tr>';
       }).join('') + '</table>' +
-      '<div class="note" style="margin-top:20px">Match uses 7 real postings (T1–T5, E2, E3) and 3 fictional ones (E1, A1, A2); the other evals are on fictional data. One run each, except form fill (3 runs).</div>';
+      '<div class="note" style="margin-top:20px">Match uses 6 real postings (T1–T4, E2, E3) and 4 fictional ones (T5, E1, A1, A2); the other evals are on fictional data. One run each, except form fill (3 runs).</div>';
   };
 
   /* 9 · labels + matching */

@@ -68,7 +68,7 @@ Slides 17–20 are the appendix: shown only in Q&A.
 
 ### 8 · What we measured, on which sets, locked before any run · LE · 0:30
 - Six evaluations, each with its set and size, and the commit or date that fixed the expected labels before the first run.
-- All on fictional data, one run each except form fill (3 runs).
+- Matching uses 6 real postings (T1–T4, E2, E3) and 4 fictional ones (T5, E1, A1, A2); the other evals are on fictional data. One run each, except form fill (3 runs).
 - The 17 questions were also used to fix the agent's code, so they are a development set, not a test set.
 
 ### 9 · Labellers mostly agree; one call labels better, the pipeline checks · LE · 0:40
@@ -105,7 +105,7 @@ Slides 17–20 are the appendix: shown only in Q&A.
 - Role Descriptions are faithful but often not tailored to the posting.
 
 ### 15 · What we learned, and what we would do next · all · 0:30
-- A single call labelled as well as our pipeline; the pipeline's value is control, not accuracy.
+- A single call labelled better than our pipeline; the pipeline's value is control, not accuracy.
 - Fictional test postings made the pipeline look better than the real ones did.
 - Next: fix the requirement extraction, then fix the seed and run each case several times.
 
