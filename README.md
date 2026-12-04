@@ -1,9 +1,10 @@
 # HonestApply
 
-**AI Frontiers: Large Language Models (EM84) · LUISS · Project work · Group E**
-Chiara Baldoni · Linus Tristan Eickmeier · Filippo Nannucci · Nurkhanym Ziyabek
+**AI Frontiers: Large Language Models (EM84) 
+Group E**
+Chiara Baldoni, Linus Tristan Eickmeier, Filippo Nannucci, Nurkhanym Ziyabek
 
-An **honest job application agent** for Workday. See the team proposal for the idea.
+An **honest job application agent** for Workday
 **Status (26 Nov):**
 - **Working:**
   - the posting → requirements → CV evidence → match score pipeline;
